@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/identity";
@@ -11,7 +12,9 @@ export default function Catalogo() {
   const query = params.toString();
   useEffect(() => {
     const c = new AbortController();
-    api("/catalogos/materiales", { signal: c.signal })
+    api("/catalogos/materiales", {
+      signal: c.signal,
+    })
       .then(setMeta)
       .catch((e) => {
         if (e.name !== "AbortError") setError("No pudimos cargar los filtros.");
@@ -30,11 +33,18 @@ export default function Catalogo() {
       const found = meta.categorias.find((c) => c.nombre === category);
       if (found) q.set("categoria_id", found.id);
       else {
-        setData({ ofertas: [], total: 0, pagina: 1, paginas: 1 });
+        setData({
+          ofertas: [],
+          total: 0,
+          pagina: 1,
+          paginas: 1,
+        });
         return () => c.abort();
       }
     }
-    api("/catalogo/ofertas?" + q, { signal: c.signal })
+    api("/catalogo/ofertas?" + q, {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -57,14 +67,15 @@ export default function Catalogo() {
     <section className="section materials-page">
       <div className="material-heading">
         <div>
-          <h1>Materiales disponibles</h1>
+          <h1>{uiText("Materiales disponibles")}</h1>
           <p>
-            Ofertas publicadas por empresas. Revisá características y
-            condiciones antes de coordinar.
+            {uiText(
+              "Ofertas publicadas por empresas. Revis\xE1 caracter\xEDsticas y condiciones antes de coordinar.",
+            )}
           </p>
         </div>
         <Link className="button" to="/mi-espacio/ofertas/nueva">
-          Publicar material
+          {uiText("Publicar material")}
         </Link>
       </div>
       {meta && (
@@ -74,16 +85,16 @@ export default function Catalogo() {
           onSubmit={filter}
         >
           <label>
-            Buscar material
+            {uiText("Buscar material")}
             <input
               name="q"
               maxLength={120}
               defaultValue={params.get("q") || ""}
-              placeholder="Madera, cartón, textiles…"
+              placeholder={uiText("Madera, cart\xF3n, textiles\u2026")}
             />
           </label>
           <label>
-            Categoría
+            {uiText("Categor\xEDa")}
             <select
               name="categoria_id"
               defaultValue={
@@ -94,7 +105,7 @@ export default function Catalogo() {
                 ""
               }
             >
-              <option value="">Todas</option>
+              <option value="">{uiText("Todas")}</option>
               {meta.categorias.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nombre}
@@ -103,7 +114,7 @@ export default function Catalogo() {
             </select>
           </label>
           <label>
-            Ubicación aproximada
+            {uiText("Ubicaci\xF3n aproximada")}
             <input
               name="ubicacion"
               maxLength={160}
@@ -111,43 +122,45 @@ export default function Catalogo() {
             />
           </label>
           <label>
-            Modalidad
+            {uiText("Modalidad")}
             <select
               name="modalidad"
               defaultValue={params.get("modalidad") || ""}
             >
-              <option value="">Todas</option>
-              <option value="venta">Venta</option>
-              <option value="donacion">Donación</option>
-              <option value="intercambio">Intercambio</option>
+              <option value="">{uiText("Todas")}</option>
+              <option value="venta">{uiText("Venta")}</option>
+              <option value="donacion">{uiText("Donaci\xF3n")}</option>
+              <option value="intercambio">{uiText("Intercambio")}</option>
             </select>
           </label>
           <label>
-            Estado del material
+            {uiText("Estado del material")}
             <select
               name="estado_material"
               defaultValue={params.get("estado_material") || ""}
             >
-              <option value="">Todos</option>
-              <option value="retazo">Retazo</option>
-              <option value="sobrante">Sobrante</option>
-              <option value="usado_aprovechable">Usado aprovechable</option>
-              <option value="nuevo_sin_uso">Nuevo sin uso</option>
+              <option value="">{uiText("Todos")}</option>
+              <option value="retazo">{uiText("Retazo")}</option>
+              <option value="sobrante">{uiText("Sobrante")}</option>
+              <option value="usado_aprovechable">
+                {uiText("Usado aprovechable")}
+              </option>
+              <option value="nuevo_sin_uso">{uiText("Nuevo sin uso")}</option>
             </select>
           </label>
           <label>
-            Frecuencia
+            {uiText("Frecuencia")}
             <select
               name="frecuencia"
               defaultValue={params.get("frecuencia") || ""}
             >
-              <option value="">Todas</option>
-              <option value="puntual">Puntual</option>
-              <option value="recurrente">Recurrente</option>
+              <option value="">{uiText("Todas")}</option>
+              <option value="puntual">{uiText("Puntual")}</option>
+              <option value="recurrente">{uiText("Recurrente")}</option>
             </select>
           </label>
           <label>
-            Cantidad mínima
+            {uiText("Cantidad m\xEDnima")}
             <input
               name="minimo"
               inputMode="decimal"
@@ -156,12 +169,12 @@ export default function Catalogo() {
             />
           </label>
           <label>
-            Unidad
+            {uiText("Unidad")}
             <select
               name="unidad_id"
               defaultValue={params.get("unidad_id") || ""}
             >
-              <option value="">Elegí unidad</option>
+              <option value="">{uiText("Eleg\xED unidad")}</option>
               {meta.unidades.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.nombre} ({u.codigo})
@@ -170,44 +183,47 @@ export default function Catalogo() {
             </select>
           </label>
           <label>
-            Orden
+            {uiText("Orden")}
             <select
               name="orden"
               defaultValue={params.get("orden") || "reciente"}
             >
-              <option value="reciente">Más recientes</option>
-              <option value="titulo">Título</option>
+              <option value="reciente">{uiText("M\xE1s recientes")}</option>
+              <option value="titulo">{uiText("T\xEDtulo")}</option>
             </select>
           </label>
           <div className="material-actions">
-            <button className="button">Aplicar filtros</button>
+            <button className="button">{uiText("Aplicar filtros")}</button>
             <button
               className="button secondary"
               type="button"
               onClick={() => setParams({})}
             >
-              Limpiar
+              {uiText("Limpiar")}
             </button>
           </div>
         </form>
       )}
       {error ? (
         <div role="alert">
-          <p>{error}</p>
+          <p>{uiText(error)}</p>
           <button
             className="button secondary"
             onClick={() => retry((v) => v + 1)}
           >
-            Reintentar
+            {uiText("Reintentar")}
           </button>
         </div>
       ) : !data ? (
-        <p role="status">Cargando materiales…</p>
+        <p role="status">{uiText("Cargando materiales\u2026")}</p>
       ) : (
         <>
           <p role="status">
-            {data.total} ofertas encontradas. No se convierten cantidades entre
-            unidades.
+            {data.total}
+            {" " +
+              uiText(
+                "ofertas encontradas. No se convierten cantidades entre unidades.",
+              )}
           </p>
           {data.ofertas.length ? (
             <div className="materials-grid">
@@ -217,10 +233,11 @@ export default function Catalogo() {
             </div>
           ) : (
             <div className="material-empty">
-              <h2>No encontramos materiales con esos filtros</h2>
+              <h2>{uiText("No encontramos materiales con esos filtros")}</h2>
               <p>
-                Probá otra categoría o ubicación. Solo aparecen ofertas reales
-                publicadas y disponibles.
+                {uiText(
+                  "Prob\xE1 otra categor\xEDa o ubicaci\xF3n. Solo aparecen ofertas reales publicadas y disponibles.",
+                )}
               </p>
             </div>
           )}
@@ -234,10 +251,13 @@ export default function Catalogo() {
                 })
               }
             >
-              Anterior
+              {uiText("Anterior")}
             </button>
             <span>
-              Página {data.pagina} de {data.paginas}
+              {uiText("P\xE1gina") + " "}
+              {data.pagina}
+              {" " + uiText("de") + " "}
+              {data.paginas}
             </span>
             <button
               disabled={data.pagina >= data.paginas}
@@ -248,7 +268,7 @@ export default function Catalogo() {
                 })
               }
             >
-              Siguiente
+              {uiText("Siguiente")}
             </button>
           </div>
         </>

@@ -1,9 +1,22 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import logo from "../assets/brand/nuevo-origen-logo.png";
+import logo from "../assets/brand/nuevo-origen-logo.webp";
 import { useSession } from "./SessionProvider";
-
+import Notifications from "./Notifications";
+import Accessibility from "./Accessibility";
+import ReadingProvider from "./ReadingProvider";
+import ReadingShortcuts, { ReadingButton } from "./ReadingShortcuts";
+import RouteContent from "./RouteContent.jsx";
+import "../styles/utilities.css";
 export default function LayoutPublico() {
+  return (
+    <ReadingProvider>
+      <PublicLayoutContent />
+    </ReadingProvider>
+  );
+}
+function PublicLayoutContent() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const dialog = useRef(null);
@@ -28,19 +41,19 @@ export default function LayoutPublico() {
   const accessActions = session ? (
     <>
       <Link className="button" to="/mi-espacio">
-        Mi espacio
+        {uiText("Mi espacio")}
       </Link>
       <button className="text-button" disabled={closing} onClick={signOut}>
-        {closing ? "Cerrando…" : "Cerrar sesión"}
+        {closing ? uiText("Cerrando\u2026") : uiText("Cerrar sesi\xF3n")}
       </button>
     </>
   ) : (
     <>
       <Link className="text-button" to={"/acceso?volver=" + returnPath}>
-        Iniciar sesión
+        {uiText("Iniciar sesi\xF3n")}
       </Link>
       <Link className="button" to={"/registro?volver=" + returnPath}>
-        Registrar mi empresa
+        {uiText("Registrar mi empresa")}
       </Link>
     </>
   );
@@ -60,28 +73,46 @@ export default function LayoutPublico() {
   }
   const navigation = (
     <>
-      <Link to="/catalogo">Materiales</Link>
-      <Link to="/#como-funciona">Cómo funciona</Link>
-      <Link to="/#sobre-nuevo-origen">Sobre Nuevo Origen</Link>
+      <Link to="/catalogo">{uiText("Materiales")}</Link>
+      <Link to="/#como-funciona">{uiText("C\xF3mo funciona")}</Link>
+      <Link to="/#sobre-nuevo-origen">{uiText("Sobre Nuevo Origen")}</Link>
     </>
   );
   return (
     <>
       <a className="skip" href="#contenido">
-        Saltar al contenido
+        {uiText("Saltar al contenido")}
       </a>
+      <a className="skip" href="#listen-current-page">
+        {uiText("Saltar a lectura en voz alta")}
+      </a>
+
       <header className="site-header">
         <div className="site-header__inner">
-          <Link className="site-logo" to="/" aria-label="Nuevo Origen, inicio">
-            <img src={logo} width="1802" height="409" alt="Nuevo Origen" />
+          <Link
+            className="site-logo"
+            to="/"
+            aria-label={uiText("Nuevo Origen, inicio")}
+          >
+            <img src={logo} width="1802" height="409" alt={"Nuevo Origen"} />
           </Link>
-          <nav className="desktop-nav" aria-label="Navegación principal">
+          <nav
+            className="desktop-nav"
+            aria-label={uiText("Navegaci\xF3n principal")}
+          >
             {navigation}
           </nav>
           <div className="desktop-actions">{accessActions}</div>
+          <div className="header-utilities">
+            <Notifications />
+            <ReadingButton />
+            <Accessibility />
+          </div>
           <button
             className="menu-toggle"
-            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={
+              menuOpen ? uiText("Cerrar men\xFA") : uiText("Abrir men\xFA")
+            }
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -98,7 +129,7 @@ export default function LayoutPublico() {
         <nav
           id="mobile-navigation"
           className="mobile-nav"
-          aria-label="Navegación móvil"
+          aria-label={uiText("Navegaci\xF3n m\xF3vil")}
           hidden={!menuOpen}
           onKeyDown={(event) => {
             if (event.key === "Escape") setMenuOpen(false);
@@ -109,12 +140,19 @@ export default function LayoutPublico() {
         </nav>
         {logoutError && (
           <p className="page-width" role="alert">
-            {logoutError}
+            {uiText(logoutError)}
           </p>
         )}
       </header>
       <main className="site-main" id="contenido" tabIndex="-1">
-        <Outlet context={{ pending }} />
+        <ReadingShortcuts />
+        <RouteContent>
+          <Outlet
+            context={{
+              pending,
+            }}
+          />
+        </RouteContent>
       </main>
       <footer className="site-footer">
         <div className="page-width">
@@ -123,47 +161,44 @@ export default function LayoutPublico() {
               <Link
                 className="site-logo"
                 to="/"
-                aria-label="Nuevo Origen, inicio"
+                aria-label={uiText("Nuevo Origen, inicio")}
               >
-                <img src={logo} width="1802" height="409" alt="Nuevo Origen" />
+                <img
+                  src={logo}
+                  width="1802"
+                  height="409"
+                  alt={"Nuevo Origen"}
+                />
               </Link>
               <p>
-                Plataforma empresarial para conectar materiales aprovechables
-                entre empresas y pymes mediante acuerdos trazables.
+                {uiText(
+                  "Plataforma empresarial para conectar materiales aprovechables entre empresas y pymes mediante acuerdos trazables.",
+                )}
               </p>
             </div>
-            <nav aria-label="Enlaces del pie de página">
-              <Link to="/catalogo">Materiales</Link>
-              <Link to="/#como-funciona">Cómo funciona</Link>
-              <button
-                onClick={() =>
-                  pending(
-                    "La política de privacidad definitiva todavía no está publicada.",
-                  )
-                }
-              >
-                Privacidad
-              </button>
-              <button
-                onClick={() =>
-                  pending(
-                    "Los términos y la política de uso de IA definitivos todavía no están publicados.",
-                  )
-                }
-              >
-                Términos y uso de IA
-              </button>
+            <nav aria-label={uiText("Enlaces del pie de p\xE1gina")}>
+              <Link to="/catalogo">{uiText("Materiales")}</Link>
+              <Link to="/#como-funciona">{uiText("C\xF3mo funciona")}</Link>
+              <Link to="/politicas/privacidad">{uiText("Privacidad")}</Link>
+              <Link to="/politicas/terminos">
+                {uiText("T\xE9rminos y uso de IA")}
+              </Link>
             </nav>
           </div>
           <div className="site-footer__bottom">
             <span>
-              Nuevo Origen · Vista de presentación con ejemplos ficticios.
+              {uiText(
+                "Nuevo Origen \xB7 Nuevas oportunidades para tus materiales.",
+              )}
             </span>
             <span>
-              Los pagos y el transporte se coordinan directamente entre las
-              empresas.
+              {uiText(
+                "Los pagos y el transporte se coordinan directamente entre las empresas.",
+              )}
             </span>
-            <Link to="/estado">Estado local</Link>
+            {session?.permisos.includes("plataforma.configurar") && (
+              <Link to="/estado">{uiText("Estado del sistema")}</Link>
+            )}
           </div>
         </div>
       </footer>
@@ -173,10 +208,12 @@ export default function LayoutPublico() {
         onClose={() => setNotice("")}
         aria-labelledby="availability-title"
       >
-        <h2 id="availability-title">Todavía no está disponible</h2>
-        <p>{notice}</p>
+        <h2 id="availability-title">
+          {uiText("Todav\xEDa no est\xE1 disponible")}
+        </h2>
+        <p>{uiText(notice)}</p>
         <form method="dialog">
-          <button className="button">Entendido</button>
+          <button className="button">{uiText("Entendido")}</button>
         </form>
       </dialog>
     </>

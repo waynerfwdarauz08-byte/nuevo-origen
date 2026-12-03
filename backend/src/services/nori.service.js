@@ -2,6 +2,7 @@ const { Op, Transaction } = require("sequelize");
 const { IdentityError } = require("./identity.service");
 const { createAgentsService, contextHash } = require("./agents.service");
 const { createTools, has } = require("./agents/tools");
+const { STALE_AFTER_MS } = require("./deadline");
 const fail = (status, code, message) => {
   throw new IdentityError(status, code, message);
 };
@@ -19,24 +20,65 @@ function createNoriService(m, { provider } = {}) {
     actualizada_en: row.actualizada_en,
   });
   const executionInput = (c, t) => ({
-    ...c.contexto_json,
-    pregunta: t.pregunta,
+    ...(t.ruta_json?.contexto || c.contexto_json),
+    pregunta: t.ruta_json?.consulta || t.pregunta,
     clave_cliente: t.clave_cliente,
   });
   async function access(auth, id) {
     const c = await m.ConversacionIA.findOne({ where: { id, ...owner(auth) } });
     if (!c) fail(404, "NOT_FOUND", "No encontramos esta conversación.");
-    const prepared = await tools.prepare(auth, {
-      ...c.contexto_json,
-      pregunta: "Conversación con Nori",
-    });
-    if (contextHash(prepared.sources) !== c.contexto_hash)
-      fail(
-        409,
-        "AI_CONTEXT_CHANGED",
-        "La información o tus permisos cambiaron. Iniciá un nuevo chat para consultar los datos actuales.",
-      );
     return c;
+  }
+  async function visible(auth, c, t, e) {
+    const frame =
+      t.ruta_json?.contexto ||
+      (t.ruta_json?.agente ? { agente: t.ruta_json.agente } : c.contexto_json);
+    if (!has(auth, frame.agente)) return false;
+    if (frame.agente === "AG-08" && frame.caso_id) {
+      const incident = await m.Incidencia.findOne({
+        where: { id: frame.caso_id, revisor_id: auth.user.id },
+      });
+      if (!incident) return false;
+    }
+    const materials = require("./materials.service").createMaterialsService(m),
+      ops = require("./operations.service").createOperationsService(m);
+    try {
+      for (const action of t.ruta_json?.acciones || []) {
+        if (action.tipo === "oferta" || action.tipo === "necesidad")
+          await materials.get(auth, action.tipo, action.id);
+        else if (action.tipo === "solicitud")
+          await ops.requestAccess(auth, action.id);
+        else if (action.tipo === "caso") {
+          if (
+            !(await m.Incidencia.findOne({
+              where: { id: action.id, revisor_id: auth.user.id },
+            }))
+          )
+            return false;
+        } else return false;
+      }
+      for (const s of e?.fuentes_json || []) {
+        const [kind, id] = s.id.split(":");
+        if (kind === "oferta") {
+          if (s.ruta.startsWith("/mi-espacio/ofertas/"))
+            await materials.get(auth, "oferta", id);
+          else await materials.publicGet(id);
+        } else if (kind === "necesidad")
+          await materials.get(auth, "necesidad", id);
+        else if (kind === "solicitud") await ops.requestAccess(auth, id);
+        else if (kind === "acuerdo") await ops.agreementAccess(auth, id);
+        else if (kind === "fragmento")
+          await require("./documents.service")
+            .createDocumentsService(m)
+            .sourceAccess(auth, id);
+        else if (!["capacidades", "catalogos", "indicadores"].includes(kind))
+          return false;
+      }
+      return true;
+    } catch (error) {
+      if (error instanceof IdentityError) return false;
+      throw error;
+    }
   }
   async function reconcile(c, t) {
     let e = t.ejecucion_id
@@ -49,10 +91,19 @@ function createNoriService(m, { provider } = {}) {
       if (
         String(e.usuario_id) !== String(t.usuario_id) ||
         e.entrada_hash !== contextHash(input) ||
-        e.contexto_hash !== c.contexto_hash ||
         !e.version_prompt.endsWith("+nori-1")
       )
         e = null;
+      if (
+        e?.estado === "pendiente" &&
+        Date.now() - new Date(e.fecha).getTime() > STALE_AFTER_MS
+      ) {
+        await m.EjecucionIA.update(
+          { estado: "fallida", error_codigo: "AI_INTERRUPTED" },
+          { where: { id: e.id, estado: "pendiente" } },
+        );
+        await e.reload();
+      }
       if (e && (!t.ejecucion_id || t.estado !== e.estado))
         await t.update({ ejecucion_id: e.id, estado: e.estado });
     }
@@ -62,14 +113,24 @@ function createNoriService(m, { provider } = {}) {
     const stale =
       (!e || e.estado === "pendiente") &&
       t.estado === "pendiente" &&
-      Date.now() - new Date(t.fecha).getTime() > 120000;
+      Date.now() - new Date(t.fecha).getTime() > STALE_AFTER_MS;
     return {
       id: String(t.id),
       clave_cliente: t.clave_cliente,
       pregunta: t.pregunta,
       fecha: t.fecha,
-      estado: stale ? "interrumpida" : e?.estado || t.estado,
-      respuesta: e?.estado === "completada" ? e.respuesta_json : null,
+      estado:
+        stale || e?.error_codigo === "AI_INTERRUPTED"
+          ? "interrumpida"
+          : e?.estado || t.estado,
+      respuesta:
+        e?.estado === "completada"
+          ? e.respuesta_json
+          : t.estado === "completada"
+            ? t.ruta_json?.respuesta || null
+            : null,
+      acciones: t.ruta_json?.acciones || [],
+      especialista: t.ruta_json?.agente || null,
       error_codigo:
         e?.error_codigo || t.error_codigo || (stale ? "AI_INTERRUPTED" : null),
       reintentar_en:
@@ -163,17 +224,38 @@ function createNoriService(m, { provider } = {}) {
           limit: 21,
         });
       const turns = [];
-      for (const row of rows.slice(0, 20).reverse())
-        turns.push(turnDto(row, await reconcile(c, row)));
+      for (const row of rows.slice(0, 20).reverse()) {
+        const e = await reconcile(c, row);
+        turns.push(
+          (await visible(auth, c, row, e))
+            ? turnDto(row, e)
+            : {
+                id: String(row.id),
+                clave_cliente: row.clave_cliente,
+                pregunta: "Contenido no disponible con tus permisos actuales.",
+                fecha: row.fecha,
+                estado: "restringida",
+                respuesta: null,
+                acciones: [],
+                error_codigo: "AI_HISTORY_RESTRICTED",
+              },
+        );
+      }
       return {
         conversacion: dto(c),
         turnos: turns,
         anterior: rows.length > 20 ? String(rows[19].id) : null,
       };
     },
-    async send(auth, id, data, refresh = async () => auth) {
+    async send(auth, id, data, refresh = async () => auth, deadline) {
+      deadline?.check();
       const c = await access(auth, id);
+      await require("./ai-administration.service").enabled(
+        m,
+        c.contexto_json.agente,
+      );
       const turn = await m.sequelize.transaction(async (transaction) => {
+        deadline?.check();
         await m.ConversacionIA.findByPk(c.id, {
           transaction,
           lock: transaction.LOCK.UPDATE,
@@ -188,7 +270,9 @@ function createNoriService(m, { provider } = {}) {
         if (prior) {
           if (
             String(prior.conversacion_id) !== String(c.id) ||
-            prior.pregunta !== data.pregunta
+            prior.pregunta !== data.pregunta ||
+            contextHash(prior.ruta_json?.seleccion || null) !==
+              contextHash(data.seleccion || null)
           )
             fail(
               409,
@@ -216,7 +300,7 @@ function createNoriService(m, { provider } = {}) {
             where: {
               conversacion_id: c.id,
               estado: "pendiente",
-              fecha: { [Op.gte]: new Date(Date.now() - 60000) },
+              fecha: { [Op.gte]: new Date(Date.now() - STALE_AFTER_MS) },
             },
             transaction,
           })
@@ -228,6 +312,7 @@ function createNoriService(m, { provider } = {}) {
             usuario_id: auth.user.id,
             clave_cliente: data.clave_cliente,
             pregunta: data.pregunta,
+            ruta_json: data.seleccion ? { seleccion: data.seleccion } : null,
             estado: "pendiente",
             fecha: new Date(),
           },
@@ -238,23 +323,75 @@ function createNoriService(m, { provider } = {}) {
       });
       if (turn.existing) {
         const e = await reconcile(c, turn.row);
-        await access(await refresh(), id);
+        const fresh = await refresh();
+        await access(fresh, id);
+        if (!(await visible(fresh, c, turn.row, e)))
+          fail(
+            403,
+            "AI_FORBIDDEN",
+            "Tu función no permite recuperar esta respuesta.",
+          );
         return { turno: turnDto(turn.row, e), reutilizado: true };
       }
       try {
-        const previous = await m.TurnoIA.findAll({
-          where: {
-            conversacion_id: c.id,
-            id: { [Op.lt]: turn.row.id },
-            estado: "completada",
-          },
-          order: [["id", "DESC"]],
-          limit: 2,
-        });
+        deadline?.check();
+        if (c.contexto_json.agente === "AG-01") {
+          const previous = await m.TurnoIA.findOne({
+            where: {
+              conversacion_id: c.id,
+              id: { [Op.lt]: turn.row.id },
+              estado: "completada",
+            },
+            order: [["id", "DESC"]],
+          });
+          const plan = await require("./agents/orchestrator")
+            .createOrchestrator(m)
+            .route(await refresh(), data, previous);
+          deadline?.check();
+          await turn.row.update({
+            ruta_json: {
+              ...plan,
+              ...(data.seleccion ? { seleccion: data.seleccion } : {}),
+            },
+          });
+          await m.Auditoria.create({
+            actor_id: auth.user.id,
+            empresa_id: auth.company?.id || null,
+            accion: "ia.orquestacion",
+            recurso_tipo: "turno_ia",
+            recurso_id: turn.row.id,
+            request_id: data.clave_cliente,
+            fecha: new Date(),
+            motivo: "Derivación de Nori con herramientas permitidas",
+            detalle: {
+              agente: "AG-01",
+              especialista: plan.agente,
+              tipo: plan.respuesta ? "aclaracion" : "derivacion",
+            },
+          });
+          if (plan.respuesta) {
+            deadline?.check();
+            await turn.row.update({ estado: "completada" });
+            return { turno: turnDto(turn.row, null), reutilizado: false };
+          }
+        }
+        const previous = require("./agents/orchestrator").isGreeting(
+          data.pregunta,
+        )
+          ? []
+          : await m.TurnoIA.findAll({
+              where: {
+                conversacion_id: c.id,
+                id: { [Op.lt]: turn.row.id },
+                estado: "completada",
+              },
+              order: [["id", "DESC"]],
+              limit: 2,
+            });
         const conversation = [];
         for (const t of previous.reverse()) {
           const e = await reconcile(c, t);
-          if (e?.estado === "completada")
+          if (e?.estado === "completada" && (await visible(auth, c, t, e)))
             conversation.push({
               usuario: t.pregunta.slice(0, 1000),
               nori: e.respuesta_json.respuesta.slice(0, 3000),
@@ -268,8 +405,21 @@ function createNoriService(m, { provider } = {}) {
           fresh,
           executionInput(c, turn.row),
           refresh,
-          { conversation, chat: true },
+          { conversation, chat: true, deadline },
         );
+        if (
+          c.contexto_json.agente === "AG-01" &&
+          !result.agentes_usados.includes("AG-01")
+        ) {
+          result.agentes_usados.unshift("AG-01");
+          const execution = await m.EjecucionIA.findByPk(result.ejecucion.id);
+          await execution.update({
+            respuesta_json: {
+              ...execution.respuesta_json,
+              agentes_usados: result.agentes_usados,
+            },
+          });
+        }
         await turn.row.update({
           estado: "completada",
           ejecucion_id: result.ejecucion.id,

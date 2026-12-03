@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import StatusBadge from "../components/StatusBadge";
 import { statusLabel } from "../services/presentation";
 import { useEffect, useState } from "react";
@@ -33,7 +35,9 @@ export function CrearSolicitud() {
     if (!allowed) return;
     const c = new AbortController();
     setError("");
-    api("/catalogo/ofertas/" + id, { signal: c.signal })
+    api("/catalogo/ofertas/" + id, {
+      signal: c.signal,
+    })
       .then(setOffer)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -45,7 +49,9 @@ export function CrearSolicitud() {
     if (!allowed) return;
     const c = new AbortController();
     if (offer?.modalidad !== "intercambio") return () => c.abort();
-    api("/ofertas?pagina=" + page, { signal: c.signal })
+    api("/ofertas?pagina=" + page, {
+      signal: c.signal,
+    })
       .then((r) => {
         setOwn((old) => (page === 1 ? r.registros : [...old, ...r.registros]));
         setHasMore(r.pagina < r.paginas);
@@ -57,35 +63,45 @@ export function CrearSolicitud() {
     return () => c.abort();
   }, [allowed, page, offer?.modalidad, loadAttempt]);
   async function save(body) {
-    const r = await op.run("/solicitudes", { ...body, oferta_id: id });
+    const r = await op.run("/solicitudes", {
+      ...body,
+      oferta_id: id,
+    });
     if (r) navigate("/mi-espacio/solicitudes/" + r.id);
   }
   return (
     <section className="section identity-page">
-      <Link to={"/materiales/" + id}>Volver al material</Link>
-      <h1>Solicitar material</h1>
+      <Link to={"/materiales/" + id}>{uiText("Volver al material")}</Link>
+      <h1>{uiText("Solicitar material")}</h1>
       <OperationStatus operation={op} />
       {!allowed ? (
-        <p role="alert">Tu función no permite gestionar solicitudes.</p>
+        <p role="alert">
+          {uiText("Tu funci\xF3n no permite gestionar solicitudes.")}
+        </p>
       ) : error ? (
         <div role="alert">
-          <p>{error}</p>
-          <button onClick={() => reload((v) => v + 1)}>Reintentar</button>
+          <p>{uiText(error)}</p>
+          <button onClick={() => reload((v) => v + 1)}>
+            {uiText("Reintentar")}
+          </button>
         </div>
       ) : !offer ? (
-        <p role="status">Cargando material…</p>
+        <p role="status">{uiText("Cargando material\u2026")}</p>
       ) : offer.empresa.id === session.empresa.id ? (
-        <p>No podés solicitar a tu propia empresa.</p>
+        <p>{uiText("No pod\xE9s solicitar a tu propia empresa.")}</p>
       ) : (
         <>
           <h2>{offer.titulo}</h2>
           <p>
-            Disponible: {offer.cantidad_disponible} {offer.unidad.codigo}.
-            Empresa: {offer.empresa.nombre}.
+            {uiText("Disponible:") + " "}
+            {offer.cantidad_disponible} {offer.unidad.codigo}
+            {uiText(". Empresa:") + " "}
+            {offer.empresa.nombre}.
           </p>
           <p>
-            Enviar una solicitud no reserva cantidades. Las condiciones se
-            revisan antes del acuerdo.
+            {uiText(
+              "Enviar una solicitud no reserva cantidades. Las condiciones se revisan antes del acuerdo.",
+            )}
           </p>
           <ProposalForm
             offer={offer}
@@ -95,7 +111,7 @@ export function CrearSolicitud() {
           />
           {hasMore && (
             <button onClick={() => setPage((v) => v + 1)}>
-              Cargar más ofertas propias para intercambio
+              {uiText("Cargar m\xE1s ofertas propias para intercambio")}
             </button>
           )}
         </>
@@ -115,7 +131,9 @@ export default function Solicitudes() {
     const c = new AbortController();
     setData(null);
     setError("");
-    api("/solicitudes?pagina=" + page, { signal: c.signal })
+    api("/solicitudes?pagina=" + page, {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -125,60 +143,71 @@ export default function Solicitudes() {
   }, [allowed, page, attempt]);
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio">Volver a mi espacio</Link>
+      <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
       <div className="material-heading">
-        <h1>Solicitudes y seguimiento</h1>
+        <h1>{uiText("Solicitudes y seguimiento")}</h1>
         <Link className="button" to="/catalogo">
-          Buscar materiales
+          {uiText("Buscar materiales")}
         </Link>
       </div>
       {!allowed ? (
         <p role="alert">
-          Tu función no permite consultar negociaciones privadas.
+          {uiText("Tu funci\xF3n no permite consultar negociaciones privadas.")}
         </p>
       ) : error ? (
         <div role="alert">
-          <p>{error}</p>
-          <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+          <p>{uiText(error)}</p>
+          <button onClick={() => retry((v) => v + 1)}>
+            {uiText("Reintentar")}
+          </button>
         </div>
       ) : !data ? (
-        <p role="status">Cargando solicitudes…</p>
+        <p role="status">{uiText("Cargando solicitudes\u2026")}</p>
       ) : (
         <>
           <p>
-            {data.total} solicitudes propias y recibidas. La propuesta no
-            reserva stock.
+            {data.total}
+            {" " +
+              uiText(
+                "solicitudes propias y recibidas. La propuesta no reserva stock.",
+              )}
           </p>
           <div className="team-grid">
             {data.solicitudes.map((r) => (
               <article className="team-card" key={r.id}>
                 <p>
                   {r.solicitante.id === session.empresa.id
-                    ? "Enviada"
-                    : "Recibida"}{" "}
+                    ? uiText("Enviada")
+                    : uiText("Recibida")}{" "}
                   · <StatusBadge value={r.estado} />
                 </p>
                 <h2>{r.titulo}</h2>
                 <p>
-                  Cantidad solicitada: {r.cantidad} · Versión {r.version}
+                  {uiText("Cantidad solicitada:") + " "}
+                  {r.cantidad}
+                  {" " + uiText("\xB7 Versi\xF3n") + " "}
+                  {r.version}
                 </p>
-                <p>Empresa solicitante: {r.solicitante.nombre}</p>
+                <p>
+                  {uiText("Empresa solicitante:") + " "}
+                  {r.solicitante.nombre}
+                </p>
                 <div className="material-actions">
                   <Link
                     className="button secondary"
                     to={"/mi-espacio/solicitudes/" + r.id}
                   >
-                    Ver solicitud
+                    {uiText("Ver solicitud")}
                   </Link>
                   <Link
                     className="button secondary"
                     to={"/mi-espacio/mensajes/" + r.id}
                   >
-                    Abrir chat
+                    {uiText("Abrir chat")}
                   </Link>
                   {r.acuerdo && (
                     <Link to={"/mi-espacio/acuerdos/" + r.acuerdo.id}>
-                      Ver acuerdo
+                      {uiText("Ver acuerdo")}
                     </Link>
                   )}
                 </div>
@@ -187,22 +216,26 @@ export default function Solicitudes() {
           </div>
           {!data.total && (
             <p>
-              No hay solicitudes todavía. Podés iniciar una desde un material
-              publicado por otra empresa.
+              {uiText(
+                "No hay solicitudes todav\xEDa. Pod\xE9s iniciar una desde un material publicado por otra empresa.",
+              )}
             </p>
           )}
           <div className="material-actions">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Anterior
+              {uiText("Anterior")}
             </button>
             <span>
-              Página {page} de {data.paginas}
+              {uiText("P\xE1gina") + " "}
+              {page}
+              {" " + uiText("de") + " "}
+              {data.paginas}
             </span>
             <button
               disabled={page >= data.paginas}
               onClick={() => setPage(page + 1)}
             >
-              Siguiente
+              {uiText("Siguiente")}
             </button>
           </div>
         </>
@@ -223,7 +256,9 @@ export function SolicitudDetalle() {
     const c = new AbortController();
     setError("");
     setData(null);
-    api("/solicitudes/" + id, { signal: c.signal })
+    api("/solicitudes/" + id, {
+      signal: c.signal,
+    })
       .then((r) => {
         if (!c.signal.aborted) setData(r);
       })
@@ -245,34 +280,40 @@ export function SolicitudDetalle() {
     proponent = data?.proponente_empresa_id === session.empresa?.id;
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio/solicitudes">Volver a solicitudes</Link>
-      <h1>Solicitud #{id}</h1>
-      {error && <p role="alert">{error}</p>}
+      <Link to="/mi-espacio/solicitudes">{uiText("Volver a solicitudes")}</Link>
+      <h1>
+        {uiText("Solicitud #")}
+        {id}
+      </h1>
+      {error && <p role="alert">{uiText(error)}</p>}
       <OperationStatus operation={op} />
       {!data ? (
         <p role="status">
           {error ? (
-            <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+            <button onClick={() => retry((v) => v + 1)}>
+              {uiText("Reintentar")}
+            </button>
           ) : (
-            "Cargando…"
+            uiText("Cargando\u2026")
           )}
         </p>
       ) : (
         <>
           <p>
-            {data.titulo} · <StatusBadge value={data.estado} /> · Versión{" "}
-            {data.version}
+            {data.titulo} · <StatusBadge value={data.estado} />
+            {" " + uiText("\xB7 Versi\xF3n")} {data.version}
           </p>
           <div className="request-chat-link">
             <div>
-              <h2>Conversación de esta solicitud</h2>
+              <h2>{uiText("Conversaci\xF3n de esta solicitud")}</h2>
               <p>
-                Coordiná detalles con la otra empresa. Los mensajes no modifican
-                las condiciones aceptadas.
+                {uiText(
+                  "Coordin\xE1 detalles con la otra empresa. Los mensajes no modifican las condiciones aceptadas.",
+                )}
               </p>
             </div>
             <Link className="button" to={"/mi-espacio/mensajes/" + id}>
-              Abrir chat
+              {uiText("Abrir chat")}
             </Link>
           </div>
           <ProposalSummary proposal={data.propuesta} />
@@ -282,7 +323,7 @@ export function SolicitudDetalle() {
                 className="button"
                 to={"/mi-espacio/acuerdos/" + data.acuerdo.id}
               >
-                Ver acuerdo y entregas
+                {uiText("Ver acuerdo y entregas")}
               </Link>
             </p>
           )}
@@ -290,8 +331,12 @@ export function SolicitudDetalle() {
             <>
               <p>
                 {proponent
-                  ? "Tu empresa presentó esta propuesta. Falta la revisión de la contraparte."
-                  : "La contraparte presentó estas condiciones. Revisá la versión antes de aceptar."}
+                  ? uiText(
+                      "Tu empresa present\xF3 esta propuesta. Falta la revisi\xF3n de la contraparte.",
+                    )
+                  : uiText(
+                      "La contraparte present\xF3 estas condiciones. Revis\xE1 la versi\xF3n antes de aceptar.",
+                    )}
               </p>
               {!proponent && (
                 <form
@@ -307,13 +352,17 @@ export function SolicitudDetalle() {
                   <label className="check-label">
                     <input type="checkbox" required />
                     <span>
-                      Revisé y acepto las cantidades, precios y condiciones de
-                      la versión {data.version}. La aceptación reservará el
-                      material.
+                      {uiText(
+                        "Revis\xE9 y acepto las cantidades, precios y condiciones de la versi\xF3n",
+                      ) + " "}
+                      {data.version}
+                      {uiText(". La aceptaci\xF3n reservar\xE1 el material.")}
                     </span>
                   </label>
                   <button className="button" disabled={op.busy}>
-                    Aceptar versión {data.version} y crear acuerdo
+                    {uiText("Aceptar versi\xF3n") + " "}
+                    {data.version}
+                    {" " + uiText("y crear acuerdo")}
                   </button>
                 </form>
               )}
@@ -322,8 +371,8 @@ export function SolicitudDetalle() {
                 onClick={() => setRevising((v) => !v)}
               >
                 {revising
-                  ? "Cerrar edición de propuesta"
-                  : "Proponer otras condiciones"}
+                  ? uiText("Cerrar edici\xF3n de propuesta")
+                  : uiText("Proponer otras condiciones")}
               </button>
               {revising && (
                 <ProposalForm
@@ -338,8 +387,8 @@ export function SolicitudDetalle() {
               <ReasonForm
                 title={
                   data.solicitante.id === session.empresa.id
-                    ? "Cancelar solicitud"
-                    : "Rechazar solicitud"
+                    ? uiText("Cancelar solicitud")
+                    : uiText("Rechazar solicitud")
                 }
                 explanation="Cierra la solicitud sin reservar ni borrar el historial."
                 busy={op.busy}
@@ -353,18 +402,19 @@ export function SolicitudDetalle() {
             </>
           )}
           <section className="request-history">
-            <h2>Historial</h2>
+            <h2>{uiText("Historial")}</h2>
             {data.historial.map((h) => (
               <article className="team-card" key={h.id}>
                 <p>
                   {h.estado_anterior
                     ? statusLabel(h.estado_anterior)
-                    : "Inicio"}{" "}
+                    : uiText("Inicio")}{" "}
                   → {statusLabel(h.estado_nuevo)}
                 </p>
                 <p>{h.motivo}</p>
                 <p className="presentation-note">
-                  {new Date(h.fecha).toLocaleString("es-CR")} · Actor #
+                  {new Date(h.fecha).toLocaleString(dateLocale())}
+                  {" " + uiText("\xB7 Actor #")}
                   {h.actor_id}
                 </p>
               </article>

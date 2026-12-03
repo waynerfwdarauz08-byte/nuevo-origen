@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.js";
 const states = {
   borrador: "Borrador",
   publicada: "Publicada",
@@ -26,9 +27,12 @@ const states = {
   en_revision: "En revisión",
   resuelta: "Resuelta",
   recibida: "Recibida",
+  completada: "Completada",
+  fallida: "No se pudo completar",
+  interrumpida: "Interrumpida",
 };
 export const statusLabel = (value) =>
-  states[value] || String(value || "").replaceAll("_", " ");
+  uiText(states[value] || String(value || "").replaceAll("_", " "));
 const roles = {
   administrador_empresa: "Administración empresarial",
   gestor_materiales: "Gestión de materiales",
@@ -38,7 +42,7 @@ const roles = {
   moderador: "Moderación",
 };
 export const roleLabel = (value) =>
-  roles[value] || String(value).replaceAll("_", " ");
+  uiText(roles[value] || String(value).replaceAll("_", " "));
 export function mergeMessages(current, incoming) {
   const map = new Map(current.map((m) => [m.id, m]));
   for (const m of incoming) map.set(m.id, m);

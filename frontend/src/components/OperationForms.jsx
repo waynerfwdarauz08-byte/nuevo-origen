@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useState } from "react";
 import { api } from "../services/identity";
 import { useSession } from "./SessionProvider";
@@ -11,7 +13,11 @@ export function useOperation() {
     setError("");
     setNotice("");
     try {
-      const result = await api(path, { method, body, formData });
+      const result = await api(path, {
+        method,
+        body,
+        formData,
+      });
       setNotice("Operación registrada.");
       return result;
     } catch (e) {
@@ -26,17 +32,22 @@ export function useOperation() {
       setBusy(false);
     }
   }
-  return { busy, error, notice, run };
+  return {
+    busy,
+    error,
+    notice,
+    run,
+  };
 }
 export function OperationStatus({ operation }) {
   return (
     <>
       {operation.error && (
         <p className="form-error" role="alert">
-          {operation.error}
+          {uiText(operation.error)}
         </p>
       )}
-      {operation.notice && <p role="status">{operation.notice}</p>}
+      {operation.notice && <p role="status">{uiText(operation.notice)}</p>}
     </>
   );
 }
@@ -75,17 +86,27 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
       oferta_intercambio_id: mode === "intercambio" ? swap : null,
       cantidad_intercambio: mode === "intercambio" ? swapQty : null,
       ...(mode === "venta"
-        ? { precio_unitario_acordado: price, moneda: currency }
+        ? {
+            precio_unitario_acordado: price,
+            moneda: currency,
+          }
         : {}),
     };
-    onSave(request ? { ...payload, version: request.version } : payload);
+    onSave(
+      request
+        ? {
+            ...payload,
+            version: request.version,
+          }
+        : payload,
+    );
   }
   return (
     <form className="identity-form" onSubmit={submit}>
       <fieldset disabled={busy}>
-        <legend>Condiciones que revisará la contraparte</legend>
+        <legend>{uiText("Condiciones que revisar\xE1 la contraparte")}</legend>
         <label>
-          Cantidad solicitada
+          {uiText("Cantidad solicitada")}
           <input
             required
             inputMode="decimal"
@@ -97,7 +118,7 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
         {mode === "venta" && (
           <div className="material-form-grid">
             <label>
-              Precio propuesto por unidad
+              {uiText("Precio propuesto por unidad")}
               <input
                 required
                 inputMode="decimal"
@@ -107,13 +128,13 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
               />
             </label>
             <label>
-              Moneda
+              {uiText("Moneda")}
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
               >
-                <option value="CRC">CRC</option>
-                <option value="USD">USD</option>
+                <option value="CRC">{uiText("CRC")}</option>
+                <option value="USD">{uiText("USD")}</option>
               </select>
             </label>
           </div>
@@ -121,14 +142,14 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
         {mode === "intercambio" && (
           <>
             <label>
-              Oferta de intercambio de la empresa solicitante
+              {uiText("Oferta de intercambio de la empresa solicitante")}
               <select
                 required
                 value={swap}
                 onChange={(e) => setSwap(e.target.value)}
               >
                 <option value="" disabled>
-                  Seleccionar oferta publicada
+                  {uiText("Seleccionar oferta publicada")}
                 </option>
                 {request?.propuesta.lineas[1] &&
                   !ownOffers.some(
@@ -153,11 +174,12 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
               </select>
             </label>
             <p className="presentation-note">
-              La contraprestación pertenece a la empresa solicitante. Ambas
-              cantidades se reservarán al aceptar.
+              {uiText(
+                "La contraprestaci\xF3n pertenece a la empresa solicitante. Ambas cantidades se reservar\xE1n al aceptar.",
+              )}
             </p>
             <label>
-              Cantidad de la contraprestación
+              {uiText("Cantidad de la contraprestaci\xF3n")}
               <input
                 required
                 inputMode="decimal"
@@ -169,7 +191,7 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
           </>
         )}
         <label>
-          Fecha prevista (opcional)
+          {uiText("Fecha prevista (opcional)")}
           <input
             type="datetime-local"
             value={date}
@@ -177,7 +199,7 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
           />
         </label>
         <label>
-          Condiciones de retiro, transporte y operación
+          {uiText("Condiciones de retiro, transporte y operaci\xF3n")}
           <textarea
             required
             maxLength={4000}
@@ -188,17 +210,18 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
         <label className="check-label">
           <input type="checkbox" required />
           <span>
-            Revisé cantidades y condiciones. Entiendo que la propuesta requiere
-            aceptación de la contraparte.
+            {uiText(
+              "Revis\xE9 cantidades y condiciones. Entiendo que la propuesta requiere aceptaci\xF3n de la contraparte.",
+            )}
           </span>
         </label>
       </fieldset>
       <button className="button" disabled={busy}>
         {busy
-          ? "Guardando…"
+          ? uiText("Guardando\u2026")
           : request
-            ? "Presentar nueva versión"
-            : "Enviar solicitud sin reservar"}
+            ? uiText("Presentar nueva versi\xF3n")
+            : uiText("Enviar solicitud sin reservar")}
       </button>
     </form>
   );
@@ -206,36 +229,46 @@ export function ProposalForm({ offer, request, ownOffers = [], onSave, busy }) {
 export function ProposalSummary({ proposal }) {
   return (
     <section className="team-card">
-      <h2>Condiciones propuestas</h2>
+      <h2>{uiText("Condiciones propuestas")}</h2>
       <p className="operation-copy">{proposal.condiciones}</p>
       <p>
-        Modalidad: {proposal.modalidad}. Fecha prevista:{" "}
+        {uiText("Modalidad:") + " "}
+        {proposal.modalidad}
+        {uiText(". Fecha prevista:")}{" "}
         {proposal.fecha_prevista
-          ? new Date(proposal.fecha_prevista).toLocaleString("es-CR")
-          : "Por coordinar"}
+          ? new Date(proposal.fecha_prevista).toLocaleString(dateLocale())
+          : uiText("Por coordinar")}
         .
       </p>
       {proposal.lineas.map((l) => (
         <div key={l.oferta_id}>
           <h3>{l.ficha.titulo}</h3>
           <p>
-            {l.cantidad} {l.ficha.unidad} · Empresa oferente #
-            {l.empresa_oferente_id} → receptora #{l.empresa_receptora_id}
+            {l.cantidad} {l.ficha.unidad}
+            {" " + uiText("\xB7 Empresa oferente #")}
+            {l.empresa_oferente_id}
+            {" " + uiText("\u2192 receptora #")}
+            {l.empresa_receptora_id}
           </p>
           <p>
             {l.precio_unitario_acordado !== null
-              ? `${l.precio_unitario_acordado} ${l.moneda} por unidad`
-              : "Sin precio monetario"}
+              ? uiText("{p0} {p1} por unidad", {
+                  p0: l.precio_unitario_acordado,
+                  p1: l.moneda,
+                })
+              : uiText("Sin precio monetario")}
             .
           </p>
           <p className="operation-copy">
-            Composición de la ficha revisada: {l.ficha.composicion}
+            {uiText("Composici\xF3n de la ficha revisada:") + " "}
+            {l.ficha.composicion}
           </p>
         </div>
       ))}
       <p className="presentation-note">
-        La ficha es una instantánea para revisión. La aceptación verifica
-        disponibilidad y reserva las líneas; no procesa pagos.
+        {uiText(
+          "La ficha es una instant\xE1nea para revisi\xF3n. La aceptaci\xF3n verifica disponibilidad y reserva las l\xEDneas; no procesa pagos.",
+        )}
       </p>
     </section>
   );
@@ -246,18 +279,20 @@ export function ReasonForm({ title, onSave, busy, explanation }) {
       className="identity-form draft-notice"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ motivo: new FormData(e.currentTarget).get("motivo") });
+        onSave({
+          motivo: new FormData(e.currentTarget).get("motivo"),
+        });
       }}
     >
       <h3>{title}</h3>
       <p>{explanation}</p>
       <label>
-        Motivo
+        {uiText("Motivo")}
         <input name="motivo" required maxLength={1000} />
       </label>
       <label className="check-label">
         <input type="checkbox" required />
-        <span>Revisé el efecto de esta acción.</span>
+        <span>{uiText("Revis\xE9 el efecto de esta acci\xF3n.")}</span>
       </label>
       <button className="button danger" disabled={busy} aria-busy={busy}>
         {title}

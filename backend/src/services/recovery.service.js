@@ -147,10 +147,13 @@ async function capture(db, { files = true } = {}) {
   );
   if (files) {
     const referenced = new Map(
-      (result.tablas.archivos?.rows || []).map((r) => [
-        r.clave_objeto,
-        r.estado,
-      ]),
+      [
+        ...(result.tablas.archivos?.rows || []),
+        ...(result.tablas.documentos?.rows || []).map((r) => ({
+          ...r,
+          estado: "activo",
+        })),
+      ].map((r) => [r.clave_objeto, r.estado]),
     );
     const found = new Set();
     for (const folder of ["uploads", "documents"]) {
@@ -163,9 +166,22 @@ async function capture(db, { files = true } = {}) {
       }
       for (const e of entries) {
         if (!referenced.has(e.name)) continue;
-        if (!e.isFile() || e.isSymbolicLink())
+        const filename = path.join(root, e.name);
+        // OneDrive can report a cloud placeholder as a Dirent symlink while
+        // lstat correctly identifies the regular file. Check the actual entry
+        // and canonical confinement instead of trusting the directory hint.
+        const stat = await fs.lstat(filename),
+          real = await fs.realpath(filename);
+        const realRoot = await fs.realpath(root),
+          expectedRoot = path.join(await fs.realpath(local), folder);
+        if (
+          !stat.isFile() ||
+          stat.isSymbolicLink() ||
+          realRoot.toLowerCase() !== expectedRoot.toLowerCase() ||
+          path.dirname(real).toLowerCase() !== realRoot.toLowerCase()
+        )
           throw new Error("Archivo local inesperado");
-        const data = await fs.readFile(path.join(root, e.name));
+        const data = await fs.readFile(filename);
         found.add(e.name);
         result.archivos.push({
           folder,
@@ -185,7 +201,13 @@ async function capture(db, { files = true } = {}) {
   result.sources = {};
   for (const name of result.migraciones) {
     if (!/^[\w-]+\.js$/.test(name)) throw new Error("Migración inválida");
-    const p = path.resolve(__dirname, "../../migrations", name);
+    const p = path.resolve(
+      __dirname,
+      db.getDialect() === "postgres"
+        ? "../../migrations-postgres"
+        : "../../migrations",
+      name,
+    );
     try {
       result.sources[name] = digest(await fs.readFile(p));
     } catch {
@@ -293,9 +315,10 @@ async function compare(db, snapshot) {
     diferencias: differences,
   };
 }
-async function insert(db, snapshot) {
+async function insert(db, snapshot, { bootstrapConfiguration = false } = {}) {
   const q = db.getQueryInterface();
   const initialized = new Set();
+  let replaceBootstrap = false;
   for (const name of Object.keys(snapshot.tablas)) {
     const [count] = await db.query(
       "SELECT COUNT(*) AS n FROM " + q.queryGenerator.quoteTable(name),
@@ -309,10 +332,46 @@ async function insert(db, snapshot) {
           .coinciden
       )
         initialized.add(name);
-      else throw new Error("Destino contiene datos; no se sobrescribe.");
+      else if (bootstrapConfiguration && name === "configuracion_ia") {
+        const [rows] = await db.query(
+          "SELECT * FROM " + q.queryGenerator.quoteTable(name),
+        );
+        const row = rows[0],
+          active =
+            typeof row?.agentes_activos === "string"
+              ? JSON.parse(row.agentes_activos)
+              : row?.agentes_activos;
+        if (
+          rows.length !== 1 ||
+          row.id !== 1 ||
+          row.usuario_dia !== 20 ||
+          row.empresa_dia !== 100 ||
+          JSON.stringify(active) !==
+            JSON.stringify(
+              Array.from({ length: 8 }, (_, i) => "AG-0" + (i + 1)),
+            )
+        )
+          throw new Error(
+            "Destino contiene configuración ajena; no se sobrescribe.",
+          );
+        replaceBootstrap = true;
+      } else throw new Error("Destino contiene datos; no se sobrescribe.");
     }
   }
   await db.transaction(async (transaction) => {
+    if (replaceBootstrap) {
+      const saved = snapshot.tablas.configuracion_ia.rows;
+      if (saved.length !== 1 || saved[0].id !== 1)
+        throw new Error("Configuración de respaldo inválida");
+      await q.bulkUpdate(
+        "configuracion_ia",
+        { ...saved[0], actualizada_en: new Date(saved[0].actualizada_en) },
+        { id: 1 },
+        { transaction },
+        { agentes_activos: { type: DataTypes.JSON() } },
+      );
+      initialized.add("configuracion_ia");
+    }
     for (const name of ordered(snapshot)) {
       if (initialized.has(name)) continue;
       const t = snapshot.tablas[name],

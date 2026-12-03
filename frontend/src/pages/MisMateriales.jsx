@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import StatusBadge from "../components/StatusBadge";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -20,7 +21,9 @@ export default function MisMateriales({ kind }) {
     const c = new AbortController();
     setData(null);
     setError("");
-    api("/" + route + "?pagina=" + page, { signal: c.signal })
+    api("/" + route + "?pagina=" + page, {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -88,47 +91,60 @@ export default function MisMateriales({ kind }) {
   }
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio">Volver a mi espacio</Link>
+      <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
       <div className="material-heading">
-        <h1>Mis {route}</h1>
+        <h1>
+          {uiText("Mis") + " "}
+          {route}
+        </h1>
         {write && (
           <Link className="button" to={`/mi-espacio/${route}/nueva`}>
-            Crear {kind}
+            {uiText("Crear") + " "}
+            {kind}
           </Link>
         )}
       </div>
       <p>
         {kind === "oferta"
-          ? "Solo las ofertas publicadas y disponibles aparecen en el catálogo."
-          : "Las necesidades son privadas de tu empresa en esta etapa."}
+          ? uiText(
+              "Solo las ofertas publicadas y disponibles aparecen en el cat\xE1logo.",
+            )
+          : uiText("Las necesidades son privadas de tu empresa en esta etapa.")}
       </p>
       {!read ? (
-        <p role="alert">No tenés permiso para consultar estas fichas.</p>
+        <p role="alert">
+          {uiText("No ten\xE9s permiso para consultar estas fichas.")}
+        </p>
       ) : (
         <>
-          {error && <p role="alert">{error}</p>}
-          {notice && <p role="status">{notice}</p>}
+          {error && <p role="alert">{uiText(error)}</p>}
+          {notice && <p role="status">{uiText(notice)}</p>}
           {confirm && (
             <form className="identity-form draft-notice" onSubmit={change}>
-              <h2>Confirmar cambio a {confirm.estado}</h2>
+              <h2>
+                {uiText("Confirmar cambio a") + " "}
+                {confirm.estado}
+              </h2>
               <p>
-                {confirm.titulo}. Archivar es definitivo; pausar retira la
-                oferta del catálogo.
+                {confirm.titulo}
+                {uiText(
+                  ". Archivar es definitivo; pausar retira la oferta del cat\xE1logo.",
+                )}
               </p>
               <label>
-                Motivo
+                {uiText("Motivo")}
                 <input name="motivo" required maxLength={500} />
               </label>
               <div className="material-actions">
                 <button className="button" disabled={busy}>
-                  Confirmar cambio
+                  {uiText("Confirmar cambio")}
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => setConfirm(null)}
                 >
-                  Cancelar
+                  {uiText("Cancelar")}
                 </button>
               </div>
             </form>
@@ -136,9 +152,11 @@ export default function MisMateriales({ kind }) {
           {!data ? (
             <div role="status">
               {error ? (
-                <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+                <button onClick={() => retry((v) => v + 1)}>
+                  {uiText("Reintentar")}
+                </button>
               ) : (
-                "Cargando fichas…"
+                uiText("Cargando fichas\u2026")
               )}
             </div>
           ) : (
@@ -166,15 +184,15 @@ export default function MisMateriales({ kind }) {
                         !["archivada", "cerrada", "agotada"].includes(
                           row.estado,
                         )
-                          ? "Editar ficha"
-                          : "Consultar ficha"}
+                          ? uiText("Editar ficha")
+                          : uiText("Consultar ficha")}
                       </Link>
                       {kind === "oferta" && row.estado === "publicada" && (
                         <Link
                           className="button secondary"
                           to={"/materiales/" + row.id}
                         >
-                          Ver en catálogo
+                          {uiText("Ver en cat\xE1logo")}
                         </Link>
                       )}
                       {write &&
@@ -191,7 +209,7 @@ export default function MisMateriales({ kind }) {
                               })
                             }
                           >
-                            {label}
+                            {uiText(label)}
                           </button>
                         ))}
                     </div>
@@ -200,22 +218,29 @@ export default function MisMateriales({ kind }) {
               </div>
               {!data.total && (
                 <p>
-                  No hay {route} registradas. Podés crear la primera si tu
-                  función lo permite.
+                  {uiText("No hay") + " "}
+                  {route}
+                  {" " +
+                    uiText(
+                      "registradas. Pod\xE9s crear la primera si tu funci\xF3n lo permite.",
+                    )}
                 </p>
               )}
               <div className="material-actions">
                 <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  Anterior
+                  {uiText("Anterior")}
                 </button>
                 <span>
-                  Página {page} de {data.paginas}
+                  {uiText("P\xE1gina") + " "}
+                  {page}
+                  {" " + uiText("de") + " "}
+                  {data.paginas}
                 </span>
                 <button
                   disabled={page >= data.paginas}
                   onClick={() => setPage(page + 1)}
                 >
-                  Siguiente
+                  {uiText("Siguiente")}
                 </button>
               </div>
             </>

@@ -1,9 +1,13 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
 const today = () =>
-  new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" });
+  new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Costa_Rica",
+  });
 export default function Indicadores() {
   const { session } = useSession(),
     [period, setPeriod] = useState(() => ({
@@ -25,10 +29,16 @@ export default function Indicadores() {
     setError("");
     setData(null);
     Promise.all([
-      api("/indicadores?" + new URLSearchParams(period), { signal: c.signal }),
-      api("/seguimiento/embudo", { signal: c.signal }),
+      api("/indicadores?" + new URLSearchParams(period), {
+        signal: c.signal,
+      }),
+      api("/seguimiento/embudo", {
+        signal: c.signal,
+      }),
       session.permisos.includes("acuerdos.gestionar")
-        ? api("/seguimiento/atencion?dias=3", { signal: c.signal })
+        ? api("/seguimiento/atencion?dias=3", {
+            signal: c.signal,
+          })
         : Promise.resolve(null),
     ])
       .then(([m, f, a]) => {
@@ -48,7 +58,9 @@ export default function Indicadores() {
     try {
       const blob = await api(
           "/indicadores/exportacion?" + new URLSearchParams(period),
-          { responseType: "blob" },
+          {
+            responseType: "blob",
+          },
         ),
         url = URL.createObjectURL(blob),
         a = document.createElement("a");
@@ -64,10 +76,12 @@ export default function Indicadores() {
   }
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio">Volver a mi espacio</Link>
-      <h1>Indicadores y seguimiento</h1>
+      <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
+      <h1>{uiText("Indicadores y seguimiento")}</h1>
       {!allowed ? (
-        <p role="alert">Tu función no permite consultar indicadores.</p>
+        <p role="alert">
+          {uiText("Tu funci\xF3n no permite consultar indicadores.")}
+        </p>
       ) : (
         <>
           <form
@@ -75,11 +89,14 @@ export default function Indicadores() {
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              setPeriod({ desde: f.get("desde"), hasta: f.get("hasta") });
+              setPeriod({
+                desde: f.get("desde"),
+                hasta: f.get("hasta"),
+              });
             }}
           >
             <label>
-              Desde
+              {uiText("Desde")}
               <input
                 type="date"
                 name="desde"
@@ -88,7 +105,7 @@ export default function Indicadores() {
               />
             </label>
             <label>
-              Hasta
+              {uiText("Hasta")}
               <input
                 type="date"
                 name="hasta"
@@ -96,22 +113,26 @@ export default function Indicadores() {
                 required
               />
             </label>
-            <button className="button">Consultar periodo</button>
+            <button className="button">{uiText("Consultar periodo")}</button>
           </form>
           {error ? (
             <div role="alert">
-              <p>{error}</p>
-              <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+              <p>{uiText(error)}</p>
+              <button onClick={() => retry((v) => v + 1)}>
+                {uiText("Reintentar")}
+              </button>
             </div>
           ) : !data ? (
-            <p role="status">Calculando desde datos persistidos…</p>
+            <p role="status">
+              {uiText("Calculando desde datos persistidos\u2026")}
+            </p>
           ) : (
             <>
               <p>{data.criterio}</p>
               <p>
-                {data.entregas_con_uso_confirmado} entregas y{" "}
-                {data.acuerdos_con_uso_confirmado} acuerdos con uso confirmado
-                (Costa Rica).
+                {data.entregas_con_uso_confirmado}
+                {" " + uiText("entregas y")} {data.acuerdos_con_uso_confirmado}
+                {" " + uiText("acuerdos con uso confirmado (Costa Rica).")}
               </p>
               <div className="team-grid">
                 {data.grupos.map((g) => (
@@ -123,18 +144,31 @@ export default function Indicadores() {
                       {g.direccion} · {g.unidad}
                     </h2>
                     <p>
-                      Cantidad: {g.cantidad} {g.unidad}
+                      {uiText("Cantidad:") + " "}
+                      {g.cantidad} {g.unidad}
                     </p>
-                    <p>Masa medida: {g.masa_medida_kg} kg</p>
-                    <p>Masa estimada: {g.masa_estimada_kg} kg</p>
-                    <p>{g.lineas_sin_masa} líneas sin masa declarada</p>
+                    <p>
+                      {uiText("Masa medida:") + " "}
+                      {g.masa_medida_kg}
+                      {" " + uiText("kg")}
+                    </p>
+                    <p>
+                      {uiText("Masa estimada:") + " "}
+                      {g.masa_estimada_kg}
+                      {" " + uiText("kg")}
+                    </p>
+                    <p>
+                      {g.lineas_sin_masa}
+                      {" " + uiText("l\xEDneas sin masa declarada")}
+                    </p>
                   </article>
                 ))}
               </div>
               {!data.grupos.length && (
                 <p>
-                  No hay aprovechamientos confirmados en el periodo. Entregar
-                  todavía no demuestra uso.
+                  {uiText(
+                    "No hay aprovechamientos confirmados en el periodo. Entregar todav\xEDa no demuestra uso.",
+                  )}
                 </p>
               )}
               {session.permisos.includes("reportes.exportar") && (
@@ -143,16 +177,16 @@ export default function Indicadores() {
                   disabled={busy}
                   onClick={download}
                 >
-                  Exportar CSV
+                  {uiText("Descargar informe")}
                 </button>
               )}
               {!!data.tendencia_diaria?.length && (
                 <section>
-                  <h2>Tendencia diaria</h2>
+                  <h2>{uiText("Tendencia diaria")}</h2>
                   <p>
-                    Fecha de la entrega en Costa Rica; cada unidad y dirección
-                    se muestran por separado. Días sin registros no se
-                    interpretan como mediciones.
+                    {uiText(
+                      "Fecha de la entrega en Costa Rica; cada unidad y direcci\xF3n se muestran por separado. D\xEDas sin registros no se interpretan como mediciones.",
+                    )}
                   </p>
                   <div className="team-grid">
                     {data.tendencia_diaria.map((p) => (
@@ -167,15 +201,18 @@ export default function Indicadores() {
                           {p.cantidad} {p.unidad}
                         </p>
                         <p>
-                          Masa medida: {p.masa_medida_kg} kg · estimada:{" "}
-                          {p.masa_estimada_kg} kg
+                          {uiText("Masa medida:") + " "}
+                          {p.masa_medida_kg}
+                          {" " + uiText("kg \xB7 estimada:")}{" "}
+                          {p.masa_estimada_kg}
+                          {" " + uiText("kg")}
                         </p>
                       </article>
                     ))}
                   </div>
                 </section>
               )}
-              <h2>Seguimiento por etapas</h2>
+              <h2>{uiText("Seguimiento por etapas")}</h2>
               <p>{funnel.criterio}</p>
               <div className="team-grid">
                 {Object.entries(funnel.conteos).map(([name, value]) => (
@@ -186,17 +223,20 @@ export default function Indicadores() {
                 ))}
               </div>
               <p>
-                Conversión solicitud → acuerdo:{" "}
+                {uiText("Conversi\xF3n solicitud \u2192 acuerdo:")}{" "}
                 {funnel.conversion_solicitud_acuerdo_pct === null
-                  ? "Sin solicitudes"
+                  ? uiText("Sin solicitudes")
                   : funnel.conversion_solicitud_acuerdo_pct + " %"}
                 .
               </p>
               {attention && (
                 <section>
-                  <h2>Qué atender</h2>
+                  <h2>{uiText("Qu\xE9 atender")}</h2>
                   <p>
-                    {attention.criterio} Hasta {attention.limite} pendientes.
+                    {attention.criterio}
+                    {" " + uiText("Hasta") + " "}
+                    {attention.limite}
+                    {" " + uiText("pendientes.")}
                   </p>
                   {attention.pendientes.length ? (
                     attention.pendientes.map((r) => (
@@ -205,11 +245,17 @@ export default function Indicadores() {
                           {r.titulo}
                         </Link>{" "}
                         · {r.estado} ·{" "}
-                        {new Date(r.ultimo_movimiento).toLocaleString("es-CR")}
+                        {new Date(r.ultimo_movimiento).toLocaleString(
+                          dateLocale(),
+                        )}
                       </p>
                     ))
                   ) : (
-                    <p>No hay solicitudes sin avance durante tres días.</p>
+                    <p>
+                      {uiText(
+                        "No hay solicitudes sin avance durante tres d\xEDas.",
+                      )}
+                    </p>
                   )}
                 </section>
               )}

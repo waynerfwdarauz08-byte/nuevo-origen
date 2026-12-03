@@ -4,7 +4,7 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 test(
   "SQL real: migraciones aditivas, seed repetible, permisos mínimos y FK sin reiniciar datos",
-  { skip: process.env.RUN_MYSQL_TESTS !== "1" },
+  { skip: process.env.RUN_SQL_TESTS !== "1" },
   async () => {
     // Exclusivamente una base desechable de pruebas; nunca heredar DB_* de desarrollo.
     process.env.NODE_ENV = "test";

@@ -36,6 +36,12 @@ module.exports = (models, config, aiProvider) => {
   };
   const ipLimit = limiter(config.ipLimit);
   router.use(
+    require("./documents.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./ai-administration.routes")({ models, auth, protection }),
+  );
+  router.use(
     require("./agents.routes")({
       models,
       config,
@@ -145,6 +151,12 @@ module.exports = (models, config, aiProvider) => {
   );
   router.use(
     require("./platform.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./support.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./announcements.routes")({ models, auth, protection, limiter }),
   );
   return router;
 };

@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
 const { createApp } = require("../src/app");
-test("salud de proceso no depende de MySQL; caída devuelve 503 sin filtrar errores", async () => {
+test("salud de proceso no depende de PostgreSQL; caída devuelve 503 sin filtrar errores", async () => {
   const app = createApp({
     identity: false,
     database: {
@@ -18,7 +18,7 @@ test("salud de proceso no depende de MySQL; caída devuelve 503 sin filtrar erro
   assert.equal(ready.body.requestId, ready.headers["x-request-id"]);
   assert.doesNotMatch(ready.text, /secreto|SELECT|password/);
 });
-test("MySQL disponible devuelve 200 y referencia independiente por petición", async () => {
+test("PostgreSQL disponible devuelve 200 y referencia independiente por petición", async () => {
   const app = createApp({
     identity: false,
     database: { authenticate: async () => {} },

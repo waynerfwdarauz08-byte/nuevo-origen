@@ -28,6 +28,7 @@ module.exports = (sequelize) => {
       usuario_id: req(D.BIGINT.UNSIGNED),
       clave_cliente: req(D.STRING(36)),
       pregunta: req(D.TEXT),
+      ruta_json: D.JSON,
       estado: req(D.STRING(30)),
       error_codigo: D.STRING(60),
       ejecucion_id: D.BIGINT.UNSIGNED,

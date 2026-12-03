@@ -40,5 +40,16 @@ module.exports = (sequelize) => {
     },
     { tableName: "ejecuciones_ia", timestamps: false },
   );
-  return { Agente, EjecucionIA };
+  const ConfiguracionIA = sequelize.define(
+    "ConfiguracionIA",
+    {
+      id: { ...required(D.INTEGER), primaryKey: true },
+      usuario_dia: required(D.INTEGER),
+      empresa_dia: required(D.INTEGER),
+      agentes_activos: required(D.JSON),
+      actualizada_en: required(D.DATE),
+    },
+    { tableName: "configuracion_ia", timestamps: false },
+  );
+  return { Agente, EjecucionIA, ConfiguracionIA };
 };

@@ -1,34 +1,58 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { lazy } from "react";
+import { uiText } from "../services/i18n.js";
+import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 import LayoutPublico from "../components/LayoutPublico.jsx";
-import Inicio from "../pages/Inicio.jsx";
-import Estado from "../pages/Estado.jsx";
+const Inicio = lazy(() => import("../pages/Inicio.jsx"));
+const Estado = lazy(() => import("../pages/Estado.jsx"));
 import SessionProvider from "../components/SessionProvider.jsx";
 import RequireSession from "./RequireSession.jsx";
-import Acceso from "../pages/Acceso.jsx";
-import Registro from "../pages/Registro.jsx";
-import EspacioPrivado from "../pages/EspacioPrivado.jsx";
-import PoliticaLocal from "../pages/PoliticaLocal.jsx";
-import Equipo from "../pages/Equipo.jsx";
-import AceptarInvitacion from "../pages/AceptarInvitacion.jsx";
-import Catalogo from "../pages/Catalogo.jsx";
-import MaterialDetalle from "../pages/MaterialDetalle.jsx";
-import EmpresaPublica from "../pages/EmpresaPublica.jsx";
-import MisMateriales from "../pages/MisMateriales.jsx";
-import MaterialFormulario from "../pages/MaterialFormulario.jsx";
-import AdministrarCatalogos from "../pages/AdministrarCatalogos.jsx";
-import Solicitudes, {
-  CrearSolicitud,
-  SolicitudDetalle,
-} from "../pages/Solicitudes.jsx";
-import AcuerdoDetalle from "../pages/AcuerdoDetalle.jsx";
-import Indicadores from "../pages/Indicadores.jsx";
-import Avisos from "../pages/Avisos.jsx";
-import Incidencias from "../pages/Incidencias.jsx";
-import Derechos, { Recuperacion, Restablecer } from "../pages/Derechos.jsx";
-import Plataforma from "../pages/Plataforma.jsx";
-import Mensajeria from "../pages/Mensajeria.jsx";
-import CentroIA from "../pages/CentroIA.jsx";
+const Acceso = lazy(() => import("../pages/Acceso.jsx"));
+const Registro = lazy(() => import("../pages/Registro.jsx"));
+const EspacioPrivado = lazy(() => import("../pages/EspacioPrivado.jsx"));
+const PoliticaLocal = lazy(() => import("../pages/PoliticaLocal.jsx"));
+const Equipo = lazy(() => import("../pages/Equipo.jsx"));
+const AceptarInvitacion = lazy(() => import("../pages/AceptarInvitacion.jsx"));
+const Catalogo = lazy(() => import("../pages/Catalogo.jsx"));
+const MaterialDetalle = lazy(() => import("../pages/MaterialDetalle.jsx"));
+const EmpresaPublica = lazy(() => import("../pages/EmpresaPublica.jsx"));
+const MisMateriales = lazy(() => import("../pages/MisMateriales.jsx"));
+const MaterialFormulario = lazy(
+  () => import("../pages/MaterialFormulario.jsx"),
+);
+const AdministrarCatalogos = lazy(
+  () => import("../pages/AdministrarCatalogos.jsx"),
+);
+const Solicitudes = lazy(() => import("../pages/Solicitudes.jsx"));
+const CrearSolicitud = lazy(() =>
+  import("../pages/Solicitudes.jsx").then((m) => ({
+    default: m.CrearSolicitud,
+  })),
+);
+const SolicitudDetalle = lazy(() =>
+  import("../pages/Solicitudes.jsx").then((m) => ({
+    default: m.SolicitudDetalle,
+  })),
+);
+const AcuerdoDetalle = lazy(() => import("../pages/AcuerdoDetalle.jsx"));
+const Indicadores = lazy(() => import("../pages/Indicadores.jsx"));
+const Incidencias = lazy(() => import("../pages/Incidencias.jsx"));
+const Derechos = lazy(() => import("../pages/Derechos.jsx"));
+const Recuperacion = lazy(() =>
+  import("../pages/Derechos.jsx").then((m) => ({ default: m.Recuperacion })),
+);
+const Restablecer = lazy(() =>
+  import("../pages/Derechos.jsx").then((m) => ({ default: m.Restablecer })),
+);
+const Plataforma = lazy(() => import("../pages/Plataforma.jsx"));
+const Mensajeria = lazy(() => import("../pages/Mensajeria.jsx"));
+const CentroIA = lazy(() => import("../pages/CentroIA.jsx"));
+const Documentos = lazy(() => import("../pages/Documentos.jsx"));
+const SupervisionIA = lazy(() => import("../pages/SupervisionIA.jsx"));
+const Soporte = lazy(() => import("../pages/Soporte.jsx"));
+const AvisosPlataforma = lazy(() => import("../pages/AvisosPlataforma.jsx"));
+import { useLanguage } from "../services/i18n";
 export default function AppRouter() {
+  useLanguage();
   return (
     <BrowserRouter>
       <SessionProvider>
@@ -47,6 +71,11 @@ export default function AppRouter() {
             <Route path="politicas/:tipo" element={<PoliticaLocal />} />
             <Route element={<RequireSession />}>
               <Route path="mi-espacio/ia" element={<CentroIA />} />
+              <Route path="mi-espacio/documentos" element={<Documentos />} />
+              <Route
+                path="mi-espacio/ia/supervision"
+                element={<SupervisionIA />}
+              />
               <Route path="mi-espacio/mensajes" element={<Mensajeria />} />
               <Route path="mi-espacio/mensajes/:id" element={<Mensajeria />} />
               <Route path="mi-espacio/incidencias" element={<Incidencias />} />
@@ -66,7 +95,15 @@ export default function AppRouter() {
                 element={<AcuerdoDetalle />}
               />
               <Route path="mi-espacio/indicadores" element={<Indicadores />} />
-              <Route path="mi-espacio/avisos" element={<Avisos />} />
+              <Route
+                path="mi-espacio/avisos"
+                element={<Navigate to="/mi-espacio?notificaciones=1" replace />}
+              />
+              <Route path="mi-espacio/soporte" element={<Soporte />} />
+              <Route
+                path="mi-espacio/avisos-plataforma"
+                element={<AvisosPlataforma />}
+              />
               <Route path="mi-espacio" element={<EspacioPrivado />} />
               <Route path="mi-espacio/equipo" element={<Equipo />} />
               <Route
@@ -106,8 +143,8 @@ export default function AppRouter() {
               path="*"
               element={
                 <section className="section">
-                  <h1>No encontramos esta página</h1>
-                  <Link to="/">Volver al inicio</Link>
+                  <h1>{uiText("No encontramos esta p\xE1gina")}</h1>
+                  <Link to="/">{uiText("Volver al inicio")}</Link>
                 </section>
               }
             />

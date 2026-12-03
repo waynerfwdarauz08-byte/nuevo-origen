@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import StatusBadge from "../components/StatusBadge";
 import { ReportarIncidencia } from "./Incidencias";
 import { useEffect, useState } from "react";
@@ -18,7 +20,13 @@ function DeliveryForm({ agreement, onSave, busy }) {
         .slice(0, 16),
     );
   const set = (id, k, v) =>
-    setEntries((old) => ({ ...old, [id]: { ...old[id], [k]: v } }));
+    setEntries((old) => ({
+      ...old,
+      [id]: {
+        ...old[id],
+        [k]: v,
+      },
+    }));
   async function submit(e) {
     e.preventDefault();
     const lineas = agreement.lineas.flatMap((l) => {
@@ -49,13 +57,14 @@ function DeliveryForm({ agreement, onSave, busy }) {
   }
   return (
     <form className="identity-form draft-notice" onSubmit={submit}>
-      <h2>Registrar entrega</h2>
+      <h2>{uiText("Registrar entrega")}</h2>
       <p>
-        Conserva la reserva hasta que ambas empresas confirmen recepción. No
-        suma aprovechamiento automáticamente.
+        {uiText(
+          "Conserva la reserva hasta que ambas empresas confirmen recepci\xF3n. No suma aprovechamiento autom\xE1ticamente.",
+        )}
       </p>
       <label>
-        Fecha y hora
+        {uiText("Fecha y hora")}
         <input
           type="datetime-local"
           required
@@ -71,10 +80,11 @@ function DeliveryForm({ agreement, onSave, busy }) {
             <fieldset key={l.id} disabled={busy}>
               <legend>{l.ficha.titulo}</legend>
               <p>
-                Pendiente: {l.cantidad_pendiente_registro} {l.ficha.unidad}.
+                {uiText("Pendiente:") + " "}
+                {l.cantidad_pendiente_registro} {l.ficha.unidad}.
               </p>
               <label>
-                Cantidad (vacío si no se entrega esta línea)
+                {uiText("Cantidad (vac\xEDo si no se entrega esta l\xEDnea)")}
                 <input
                   inputMode="decimal"
                   pattern="(0|[1-9][0-9]*)(\.[0-9]{1,3})?"
@@ -83,19 +93,21 @@ function DeliveryForm({ agreement, onSave, busy }) {
                 />
               </label>
               <label>
-                Masa
+                {uiText("Masa")}
                 <select
                   value={v.metodo || ""}
                   onChange={(e) => set(l.id, "metodo", e.target.value)}
                 >
-                  <option value="">No medida ni estimada</option>
-                  <option value="medido">Medida en kg</option>
-                  <option value="estimado">Estimada con factor</option>
+                  <option value="">{uiText("No medida ni estimada")}</option>
+                  <option value="medido">{uiText("Medida en kg")}</option>
+                  <option value="estimado">
+                    {uiText("Estimada con factor")}
+                  </option>
                 </select>
               </label>
               {v.metodo === "medido" && (
                 <label>
-                  Masa medida en kg
+                  {uiText("Masa medida en kg")}
                   <input
                     required
                     inputMode="decimal"
@@ -107,7 +119,7 @@ function DeliveryForm({ agreement, onSave, busy }) {
               {v.metodo === "estimado" && (
                 <>
                   <label>
-                    Factor kg por unidad
+                    {uiText("Factor kg por unidad")}
                     <input
                       required
                       inputMode="decimal"
@@ -116,7 +128,7 @@ function DeliveryForm({ agreement, onSave, busy }) {
                     />
                   </label>
                   <label>
-                    Fuente del factor
+                    {uiText("Fuente del factor")}
                     <input
                       required
                       maxLength={255}
@@ -125,7 +137,9 @@ function DeliveryForm({ agreement, onSave, busy }) {
                     />
                   </label>
                   <p>
-                    La masa la calcula el servidor y se conserva como estimada.
+                    {uiText(
+                      "La masa la calcula el servidor y se conserva como estimada.",
+                    )}
                   </p>
                 </>
               )}
@@ -134,10 +148,10 @@ function DeliveryForm({ agreement, onSave, busy }) {
         })}
       <label className="check-label">
         <input type="checkbox" required />
-        <span>Revisé cantidades y método de masa.</span>
+        <span>{uiText("Revis\xE9 cantidades y m\xE9todo de masa.")}</span>
       </label>
       <button className="button" disabled={busy}>
-        Registrar entrega
+        {uiText("Registrar entrega")}
       </button>
     </form>
   );
@@ -148,10 +162,13 @@ function Delivery({ delivery, agreement, run, busy }) {
   const [value, setValue] = useState("");
   return (
     <article className="team-card">
-      <h2>Entrega #{delivery.id}</h2>
+      <h2>
+        {uiText("Entrega #")}
+        {delivery.id}
+      </h2>
       <p>
         <StatusBadge value={delivery.estado} /> ·{" "}
-        {new Date(delivery.fecha).toLocaleString("es-CR")}
+        {new Date(delivery.fecha).toLocaleString(dateLocale())}
       </p>
       {delivery.lineas.map((l) => (
         <p key={l.id}>
@@ -159,26 +176,28 @@ function Delivery({ delivery, agreement, run, busy }) {
             agreement.lineas.find((a) => a.id === l.acuerdo_linea_id)?.ficha
               .titulo
           }
-          : {l.cantidad}. Masa:{" "}
+          : {l.cantidad}
+          {uiText(". Masa:")}{" "}
           {l.masa_kg === null
-            ? "No declarada"
+            ? uiText("No declarada")
             : l.masa_kg + " kg (" + l.metodo_masa + ")"}
           {l.fuente_factor ? " · Fuente: " + l.fuente_factor : ""}
         </p>
       ))}
-      <h3>Confirmaciones independientes</h3>
+      <h3>{uiText("Confirmaciones independientes")}</h3>
       {delivery.confirmaciones.length ? (
         delivery.confirmaciones.map((c) => (
           <div key={c.empresa_id + ":" + c.tipo}>
             <p>
-              Empresa #{c.empresa_id} · {c.tipo} ·{" "}
-              {c.conforme ? "Conforme" : "No confirmado"}
+              {uiText("Empresa #")}
+              {c.empresa_id} · {c.tipo} ·{" "}
+              {c.conforme ? uiText("Conforme") : uiText("No confirmado")}
             </p>
             <p className="operation-copy">{c.observacion}</p>
           </div>
         ))
       ) : (
-        <p>Sin confirmaciones todavía.</p>
+        <p>{uiText("Sin confirmaciones todav\xEDa.")}</p>
       )}
       {!["disputada", "anulada", "aprovechamiento_confirmado"].includes(
         delivery.estado,
@@ -196,35 +215,35 @@ function Delivery({ delivery, agreement, run, busy }) {
             }}
           >
             <p>
-              Qué confirmás:{" "}
+              {uiText("Qu\xE9 confirm\xE1s:")}{" "}
               <strong>
                 {type === "recepcion"
-                  ? "Recepción o entrega del material"
-                  : "Aprovechamiento real del material"}
+                  ? uiText("Recepci\xF3n o entrega del material")
+                  : uiText("Aprovechamiento real del material")}
               </strong>
             </p>
             <label>
-              Resultado
+              {uiText("Resultado")}
               <select
                 required
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
               >
-                <option value="">Elegí resultado</option>
+                <option value="">{uiText("Eleg\xED resultado")}</option>
                 <option value="si">
                   {type === "recepcion"
-                    ? "Recibí o entregué conforme"
-                    : "El material fue aprovechado"}
+                    ? uiText("Recib\xED o entregu\xE9 conforme")
+                    : uiText("El material fue aprovechado")}
                 </option>
                 <option value="no">
                   {type === "recepcion"
-                    ? "Hay una discrepancia en la entrega"
-                    : "Todavía no se aprovechó"}
+                    ? uiText("Hay una discrepancia en la entrega")
+                    : uiText("Todav\xEDa no se aprovech\xF3")}
                 </option>
               </select>
             </label>
             <label>
-              Observación
+              {uiText("Observaci\xF3n")}
               <textarea
                 name="observacion"
                 maxLength={4000}
@@ -232,15 +251,16 @@ function Delivery({ delivery, agreement, run, busy }) {
               />
             </label>
             <p>
-              Recepción no conforme abre incidencia. Uso no confirmado conserva
-              la entrega sin contabilizar aprovechamiento; podés declararlo
-              después.
+              {uiText(
+                "Recepci\xF3n no conforme abre incidencia. Uso no confirmado conserva la entrega sin contabilizar aprovechamiento; pod\xE9s declararlo despu\xE9s.",
+              )}
             </p>
             <label className="check-label">
               <input type="checkbox" required />
               <span>
-                Verifiqué el resultado y confirmo esta declaración en nombre de
-                mi empresa.
+                {uiText(
+                  "Verifiqu\xE9 el resultado y confirmo esta declaraci\xF3n en nombre de mi empresa.",
+                )}
               </span>
             </label>
             <button
@@ -248,21 +268,25 @@ function Delivery({ delivery, agreement, run, busy }) {
               disabled={busy}
               aria-busy={busy}
             >
-              Registrar mi confirmación
+              {uiText("Registrar mi confirmaci\xF3n")}
             </button>
           </form>
         )}
       {delivery.estado === "disputada" && (
         <p role="status">
-          Hay una discrepancia. Las cantidades siguen reservadas hasta revisión
-          humana.
+          {uiText(
+            "Hay una discrepancia. Las cantidades siguen reservadas hasta revisi\xF3n humana.",
+          )}
         </p>
       )}
-      <h3>Evidencias privadas</h3>
+      <h3>{uiText("Evidencias privadas")}</h3>
       <div className="material-photo-grid">
         {delivery.evidencias.map((f) => (
           <a key={f.id} href={f.url} target="_blank" rel="noopener noreferrer">
-            <img src={f.url} alt={f.descripcion || "Evidencia de entrega"} />
+            <img
+              src={f.url}
+              alt={f.descripcion || uiText("Evidencia de entrega")}
+            />
           </a>
         ))}
       </div>
@@ -286,7 +310,7 @@ function Delivery({ delivery, agreement, run, busy }) {
           }}
         >
           <label>
-            Evidencia JPEG/PNG/WebP, hasta 5 MiB
+            {uiText("Evidencia JPEG/PNG/WebP, hasta 5 MiB")}
             <input
               type="file"
               name="foto"
@@ -295,7 +319,7 @@ function Delivery({ delivery, agreement, run, busy }) {
             />
           </label>
           <button className="button secondary" disabled={busy}>
-            Adjuntar evidencia privada
+            {uiText("Adjuntar evidencia privada")}
           </button>
         </form>
       )}
@@ -312,7 +336,9 @@ export default function AcuerdoDetalle() {
     const c = new AbortController();
     setError("");
     setData(null);
-    api("/acuerdos/" + id, { signal: c.signal })
+    api("/acuerdos/" + id, {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -327,36 +353,42 @@ export default function AcuerdoDetalle() {
   }
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio/solicitudes">Volver a solicitudes</Link>
-      <h1>Acuerdo #{id}</h1>
+      <Link to="/mi-espacio/solicitudes">{uiText("Volver a solicitudes")}</Link>
+      <h1>
+        {uiText("Acuerdo #")}
+        {id}
+      </h1>
       <OperationStatus operation={op} />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
       {!data ? (
         <p role="status">
           {error ? (
-            <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+            <button onClick={() => retry((v) => v + 1)}>
+              {uiText("Reintentar")}
+            </button>
           ) : (
-            "Cargando…"
+            uiText("Cargando\u2026")
           )}
         </p>
       ) : (
         <>
           <p>
-            Estado: <StatusBadge value={data.estado} /> · Versión aceptada{" "}
-            {data.version_aceptada}
+            {uiText("Estado:") + " "}
+            <StatusBadge value={data.estado} />
+            {" " + uiText("\xB7 Versi\xF3n aceptada")} {data.version_aceptada}
           </p>
           <div className="operation-actions">
             <Link
               className="button"
               to={"/mi-espacio/mensajes/" + data.solicitud_id}
             >
-              Abrir chat
+              {uiText("Abrir chat")}
             </Link>
             <Link
               className="button secondary"
               to={"/mi-espacio/solicitudes/" + data.solicitud_id}
             >
-              Ver solicitud e historial
+              {uiText("Ver solicitud e historial")}
             </Link>
           </div>
           <ProposalSummary
@@ -378,7 +410,7 @@ export default function AcuerdoDetalle() {
               />
             )}
           <ReportarIncidencia acuerdoId={id} />
-          <h2>Entregas y aprovechamiento</h2>
+          <h2>{uiText("Entregas y aprovechamiento")}</h2>
           {data.entregas.length ? (
             data.entregas.map((d) => (
               <Delivery
@@ -390,11 +422,11 @@ export default function AcuerdoDetalle() {
               />
             ))
           ) : (
-            <p>No hay entregas registradas.</p>
+            <p>{uiText("No hay entregas registradas.")}</p>
           )}
           {["confirmado", "entrega_pendiente"].includes(data.estado) && (
             <ReasonForm
-              title="Cancelar cantidades pendientes"
+              title={uiText("Cancelar cantidades pendientes")}
               explanation="Libera solo la reserva restante. No borra entregas confirmadas; primero deben resolverse entregas pendientes y discrepancias."
               busy={op.busy}
               onSave={(body) => run(`/acuerdos/${id}/cancelar`, body)}

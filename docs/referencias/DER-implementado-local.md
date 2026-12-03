@@ -1,9 +1,10 @@
-# DER implementado local — 2026-11-26
+# DER implementado local — actualizado 2026-12-03
 
-Subconjunto implementado del DER del anteproyecto v1.2. No representa todavía
-acuerdos, entregas, documentos/RAG, agentes ni gobernanza completa. Se conservan
-los PDF originales. Diagrama editable; las migraciones especifican columnas,
-tipos, FK, índices y restricciones.
+El diagrama inicial siguiente conserva el subconjunto histórico del 2026-11-26.
+Las ampliaciones de acuerdos, entregas, documentos/RAG, agentes y soporte se
+describen en las secciones posteriores. PostgreSQL es el único motor vigente;
+el esquema completo se define en migraciones y modelos. No se declara gobernanza
+o integraciones completas. Se conservan los PDF originales.
 
 ```mermaid
 erDiagram
@@ -133,10 +134,9 @@ Diccionario de ampliación:
   Recibir/revisar no ejecuta supresión; no se registra cierre ficticio.
 
 Las migraciones son la definición exhaustiva de tipos, nulabilidad, índices,
-FK y CHECK. No hay `sync` destructivo. Modelos documentales, agentes e
-integraciones del DER del anteproyecto siguen pendientes de sus entregas.
-La migración PostgreSQL necesita un baseline y verificación independientes;
-este esquema documenta la implementación MySQL local actual.
+FK y CHECK. No hay `sync` destructivo. Esta sección describe el corte histórico;
+PostgreSQL es el único motor actual desde ADR 0022. Baseline y corte local ya
+verificados; consultar ampliaciones siguientes. Integraciones externas pendientes.
 ## Extensión de mensajería — 2026-11-27
 
 `20261127000100-mensajeria-idempotente.js` añade `clave_cliente VARCHAR(36)`
@@ -169,4 +169,33 @@ Migración `20261127000300-agentes-ejecuciones.js`:
 Sin preguntas/prompts completos ni claves. Historial público de API limitado al
 titular y a metadatos. Campos del DER documental, `ejecucion_fuentes` con
 fragmentos, recomendaciones y reportes vinculados siguen pendientes de RAG y
-evaluación, no se sustituyen por tablas ficticias. Ver ADR 0017.
+evaluación en este corte histórico, no se sustituyen por tablas ficticias. Ver ADR 0017.
+
+## Estado PostgreSQL y ampliaciones — 2026-12-03
+
+Hay 46 tablas de dominio tras ADR 0028 (45 en el corte previo de soporte).
+El baseline de `migrations-postgres/` y las migraciones
+aditivas son la fuente de tipos, restricciones e índices vigentes. No se ejecutan
+migraciones antiguas de otro motor como motor activo ni se reescribe su historia.
+
+- `turnos_ia.ruta_json`: coordinación/selección por turno, no permisos del navegador.
+- `documentos`: empresa nullable para ámbito global, titular, versión, categoría,
+  estado, roles autorizados, original privado, hash y páginas extraídas; aprobación
+  y retiro registrados. `fragmentos_documento`: FK documento, ordinal, página,
+  sección, texto y vector JSON de 384 dimensiones con modelo/revisión fijados.
+- `configuracion_ia`: cuotas y agentes activos con cambios autorizados/auditados.
+- `soporte_casos` y `soporte_respuestas`: empresa, autor, categoría, estado y
+  conversación de asistencia; no sustituyen mensajes de solicitudes/acuerdos.
+
+La implementación de estas entidades no acredita las integraciones externas,
+la evaluación semántica completa ni políticas definitivas. ADR 0020–0022/0027.
+
+## Avisos generales — ADR 0028, 2026-12-03
+
+`avisos_plataforma`: autor FK usuario, clave cliente UUID única por autor,
+título/mensaje, estado, versión y fechas de creación/actualización/publicación/
+vencimiento/retiro. CHECK de estado, versión y coherencia de fechas.
+`notificaciones.aviso_id` es FK nullable RESTRICT; notificaciones anteriores
+conservan NULL. Se reutiliza unicidad usuario/canal/evento para lectura individual
+y entrega sin duplicados, sin almacenar listas de destinatarios en memoria.
+Avisos publicados no se editan; historial/auditoría se conservan al retirarlos.

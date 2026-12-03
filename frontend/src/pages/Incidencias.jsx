@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
@@ -5,10 +6,10 @@ import { useOperation, OperationStatus } from "../components/OperationForms";
 export function ReportarIncidencia({ ofertaId, acuerdoId }) {
   const { session } = useSession(),
     op = useOperation();
-  if (!session||(acuerdoId&&!session.empresa)) return null;
+  if (!session || (acuerdoId && !session.empresa)) return null;
   return (
     <details className="identity-card">
-      <summary>Reportar un problema</summary>
+      <summary>{uiText("Reportar un problema")}</summary>
       <form
         className="identity-form"
         onSubmit={async (e) => {
@@ -16,22 +17,27 @@ export function ReportarIncidencia({ ofertaId, acuerdoId }) {
           const f = e.currentTarget;
           const r = await op.run("/incidencias", {
             ...(acuerdoId
-              ? { acuerdo_id: acuerdoId }
-              : { oferta_id: ofertaId }),
+              ? {
+                  acuerdo_id: acuerdoId,
+                }
+              : {
+                  oferta_id: ofertaId,
+                }),
             motivo: new FormData(f).get("motivo"),
           });
           if (r) f.reset();
         }}
       >
         <label>
-          Describí el problema
+          {uiText("Describ\xED el problema")}
           <textarea name="motivo" required minLength={5} maxLength={4000} />
         </label>
         <p>
-          El equipo de revisión podrá consultar los datos y evidencias
-          necesarios para este caso. No compartás contraseñas ni datos ajenos.
+          {uiText(
+            "El equipo de revisi\xF3n podr\xE1 consultar los datos y evidencias necesarios para este caso. No compart\xE1s contrase\xF1as ni datos ajenos.",
+          )}
         </p>
-        <button disabled={op.busy}>Enviar reporte</button>
+        <button disabled={op.busy}>{uiText("Enviar reporte")}</button>
         <OperationStatus operation={op} />
       </form>
     </details>
@@ -52,7 +58,9 @@ export default function Incidencias() {
     if (!allowed) return;
     const c = new AbortController();
     setError("");
-    api("/administracion/incidencias?pagina=" + page, { signal: c.signal })
+    api("/administracion/incidencias?pagina=" + page, {
+      signal: c.signal,
+    })
       .then(setList)
       .catch((e) => {
         if (!c.signal.aborted) setError(e.message);
@@ -71,28 +79,31 @@ export default function Incidencias() {
   if (!allowed)
     return (
       <section className="section">
-        <h1>Casos</h1>
-        <p>Tu función no permite revisar casos.</p>
+        <h1>{uiText("Casos")}</h1>
+        <p>{uiText("Tu funci\xF3n no permite revisar casos.")}</p>
       </section>
     );
   return (
     <section className="section">
-      <h1>Revisión de casos</h1>
+      <h1>{uiText("Revisi\xF3n de casos")}</h1>
       <p>
-        La lista muestra solo referencias. Asignate un caso para consultar sus
-        detalles; cada consulta queda auditada. Las empresas confirman sus
-        propias entregas.
+        {uiText(
+          "La lista muestra solo referencias. Asignate un caso para consultar sus detalles; cada consulta queda auditada. Las empresas confirman sus propias entregas.",
+        )}
       </p>
       <OperationStatus operation={op} />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
       {!list ? (
-        <p role="status">Cargando casos…</p>
+        <p role="status">{uiText("Cargando casos\u2026")}</p>
       ) : (
         <>
           <div className="operation-list">
             {list.casos.map((c) => (
               <article className="identity-card" key={c.id}>
-                <h2>Caso #{c.id}</h2>
+                <h2>
+                  {uiText("Caso #")}
+                  {c.id}
+                </h2>
                 <p>
                   {c.estado} ·{" "}
                   {c.entrega_id
@@ -116,51 +127,67 @@ export default function Incidencias() {
                       }
                     }}
                   >
-                    Asignarme
+                    {uiText("Asignarme")}
                   </button>
                 ) : (
-                  <button onClick={() => open(c.id)}>Revisar caso</button>
+                  <button onClick={() => open(c.id)}>
+                    {uiText("Revisar caso")}
+                  </button>
                 )}
               </article>
             ))}
           </div>
-          {!list.casos.length && <p>No hay casos disponibles.</p>}
+          {!list.casos.length && <p>{uiText("No hay casos disponibles.")}</p>}
           <div className="material-actions">
             <button disabled={page === 1} onClick={() => setPage((v) => v - 1)}>
-              Anterior
+              {uiText("Anterior")}
             </button>
             <span>
-              Página {page} de {list.paginas}
+              {uiText("P\xE1gina") + " "}
+              {page}
+              {" " + uiText("de") + " "}
+              {list.paginas}
             </span>
             <button
               disabled={page >= list.paginas}
               onClick={() => setPage((v) => v + 1)}
             >
-              Siguiente
+              {uiText("Siguiente")}
             </button>
           </div>
         </>
       )}
       {selected && (
         <article className="identity-card">
-          <h2>Caso #{selected.id}</h2>
+          <h2>
+            {uiText("Caso #")}
+            {selected.id}
+          </h2>
           <p>{selected.motivo}</p>
-          {selected.resolucion && <p>Resolución: {selected.resolucion}</p>}
+          {selected.resolucion && (
+            <p>
+              {uiText("Resoluci\xF3n:") + " "}
+              {selected.resolucion}
+            </p>
+          )}
           {selected.entrega && (
             <>
               <h3>
-                Entrega #{selected.entrega.id}: {selected.entrega.estado}
+                {uiText("Entrega #")}
+                {selected.entrega.id}: {selected.entrega.estado}
               </h3>
               {selected.entrega.confirmaciones.map((c) => (
                 <p key={c.empresa_id + c.tipo}>
-                  Empresa {c.empresa_id}: {c.tipo} ·{" "}
-                  {c.conforme ? "Conforme" : "No conforme"} · {c.observacion}
+                  {uiText("Empresa") + " "}
+                  {c.empresa_id}: {c.tipo} ·{" "}
+                  {c.conforme ? uiText("Conforme") : uiText("No conforme")} ·{" "}
+                  {c.observacion}
                 </p>
               ))}
               <div className="material-gallery">
                 {selected.entrega.evidencias.map((f) => (
                   <img
-                    alt="Evidencia privada del caso"
+                    alt={uiText("Evidencia privada del caso")}
                     key={f.id}
                     src={`/api/administracion/incidencias/${selected.id}/evidencias/${f.id}`}
                   />
@@ -178,7 +205,10 @@ export default function Incidencias() {
                 if (
                   await op.run(
                     `/administracion/incidencias/${selected.id}/resolver`,
-                    { accion: data.get("accion"), motivo: data.get("motivo") },
+                    {
+                      accion: data.get("accion"),
+                      motivo: data.get("motivo"),
+                    },
                   )
                 ) {
                   setSelected(null);
@@ -187,34 +217,38 @@ export default function Incidencias() {
               }}
             >
               <label>
-                Acción
+                {uiText("Acci\xF3n")}
                 <select name="accion" required defaultValue="">
                   <option value="" disabled>
-                    Seleccionar
+                    {uiText("Seleccionar")}
                   </option>
                   {selected.entrega_id ? (
                     <>
                       <option value="retomar_entrega">
-                        Volver a revisión por ambas empresas
+                        {uiText("Volver a revisi\xF3n por ambas empresas")}
                       </option>
                       <option value="anular_entrega">
-                        Anular registro disputado; conservar evidencia
+                        {uiText(
+                          "Anular registro disputado; conservar evidencia",
+                        )}
                       </option>
                     </>
                   ) : (
                     <>
                       <option value="sin_cambio">
-                        Cerrar sin cambiar la operación
+                        {uiText("Cerrar sin cambiar la operaci\xF3n")}
                       </option>
                       {selected.oferta_id && (
-                        <option value="pausar_oferta">Pausar oferta</option>
+                        <option value="pausar_oferta">
+                          {uiText("Pausar oferta")}
+                        </option>
                       )}
                     </>
                   )}
                 </select>
               </label>
               <label>
-                Motivo y explicación
+                {uiText("Motivo y explicaci\xF3n")}
                 <textarea
                   required
                   name="motivo"
@@ -224,9 +258,13 @@ export default function Incidencias() {
               </label>
               <label className="check-row">
                 <input type="checkbox" required />
-                Revisé la evidencia y confirmo esta resolución.
+                {uiText(
+                  "Revis\xE9 la evidencia y confirmo esta resoluci\xF3n.",
+                )}
               </label>
-              <button disabled={op.busy}>Registrar resolución</button>
+              <button disabled={op.busy}>
+                {uiText("Registrar resoluci\xF3n")}
+              </button>
             </form>
           )}
         </article>

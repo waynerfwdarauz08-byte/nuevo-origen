@@ -1,8 +1,11 @@
 # PLAN.md — Plan de implementación
 
 Fecha base: 2026-11-24
-Estado: base, identidad, equipo, materiales y operación locales con evidencia API/MySQL en TASKS.md. Revisión manual nueva y ajustes visuales pendientes.
+Estado vigente 2026-12-03: PostgreSQL como único motor de aplicación (ADR 0022). Notificaciones, soporte y accesibilidad en verificación; ver TASKS.md. Las evidencias históricas identifican su motor original.
 Autorización vigente: ADR 0007–0009 para etapas previas; ADR 0010–0013 para destino PostgreSQL, operación y gobernanza local.
+ADR 0022 sustituye la coexistencia de motores: PostgreSQL único, notificaciones
+en cabecera, soporte empresarial y preferencias de accesibilidad. Las menciones
+MySQL de entregas anteriores describen evidencia histórica, no el entorno actual.
 Groq autorizado e integrado localmente según ADR 0015/0017; sin publicación.
 
 ## Objetivo
@@ -14,8 +17,7 @@ conforme al anteproyecto.
 ## Reglas de ejecución
 
 - Desarrollar con React + Vite + JavaScript/JSX + React Router y
-  Node.js + Express + Sequelize, respetando AGENTS.md. MySQL aislado sigue
-  operativo; PostgreSQL/Supabase es el destino autorizado, pendiente de migración verificada.
+  Node.js + Express + Sequelize, respetando AGENTS.md. PostgreSQL local es el único motor; Supabase continúa pendiente para producción.
 - No trasladar, reutilizar ni adaptar código, configuración o dependencias
   del prototipo de AI Studio; inspeccionarlo como referencia visual concreta
   según ADR 0006. Se permite reutilizar sus archivos visuales PNG/JPG.
@@ -47,7 +49,8 @@ Decisión indicada por el responsable el 2026-11-24:
   permitido. ADR 0010 concilia motor, alojamiento y alcance del taller CRM.
   Comparación de proveedores, costos y pruebas públicas siguen pendientes.
 
-Resolver según la etapa que lo requiera:
+Resolver según la etapa que lo requiera (secuencia inicial histórica; PostgreSQL
+sustituye la preparación MySQL indicada originalmente):
 - Entorno MySQL exclusivo de desarrollo y pruebas antes de verificar la base técnica.
 - Proveedor y modelo de IA antes de integrar IA real.
 - Para toda integración: tratamiento de datos, ubicación, permisos y configuración
@@ -66,7 +69,7 @@ No se exige contratar infraestructura para completar esta etapa.
 - Construir una página inicial y navegación mínima según el libro de marca.
 - Incorporar React Router y capa de servicios.
 - Configurar Express y manejo de errores.
-- Preparar conexión MySQL.
+- Preparar conexión PostgreSQL.
 - Preparar migraciones iniciales de roles, permisos y rol_permiso;
   seeders de los seis roles y su matriz, sin cuentas de acceso de demostración.
 - Incorporar las restantes entidades del DER con su módulo en etapas posteriores.
@@ -89,8 +92,9 @@ con instrucciones reproducibles.
   models/RolPermiso.js, routes/health.routes.js, controllers/health.controller.js,
   services/health.service.js, middlewares/requestId.js, middlewares/notFound.js
   y middlewares/errorHandler.js.
-- backend/migrations/ y seeders/: catálogos iniciales de roles y permisos.
-- backend/tests/: salud HTTP, errores seguros y migraciones contra MySQL de pruebas.
+- backend/migrations-postgres/ y seeders/: catálogos iniciales de roles y permisos;
+  conservar definiciones históricas usadas por el baseline.
+- backend/tests/: salud HTTP, errores seguros y migraciones contra PostgreSQL de pruebas.
 - Crear y mantener las carpetas controllers/, schemas/, services/agents/ y prompts/,
   así como docs/agentes/, docs/api/ y workflows/, según la estructura objetivo;
   no crear implementaciones ficticias para llenarlas.
@@ -102,12 +106,12 @@ con instrucciones reproducibles.
 - React Router permite navegación y recarga de rutas; el frontend consulta la API propia.
 - Base visual nueva conforme al libro de marca; comprobar 360, 768 y 1440 px,
   teclado, etiquetas y foco. Integrar el logo solo si está disponible el recurso aprobado.
-- Salud de proceso y disponibilidad de MySQL distinguibles; errores HTTP seguros,
+- Salud de proceso y disponibilidad de PostgreSQL distinguibles; errores HTTP seguros,
   sin SQL, secretos ni stack trace y con requestId.
 - Migraciones y seeders inicializan una base vacía de desarrollo/pruebas;
   repetición y reversión documentadas y verificadas solo en base desechable.
 - Variables ficticias por aplicación; ningún secreto en frontend ni repositorio.
-- Pruebas HTTP e integración MySQL ejecutadas con resultados registrados en TASKS.md.
+- Pruebas HTTP e integración PostgreSQL ejecutadas con resultados registrados en TASKS.md.
 - No incluye todavía registro, sesión, catálogo operativo, IA ni integraciones;
   todas esas funciones permanecen pendientes.
 
@@ -115,7 +119,7 @@ con instrucciones reproducibles.
 
 No hay decisión de lenguaje ni disponibilidad del prototipo pendiente.
 Puede iniciarse la estructura sin elegir proveedores externos. Para completar
-la verificación de esta etapa se necesita una instancia MySQL de desarrollo
+la verificación de esta etapa se necesita una instancia PostgreSQL de desarrollo
 y otra base exclusiva de pruebas, credenciales locales y permisos de migración.
 Las versiones y compatibilidad se verificarán al iniciar la construcción.
 La falta de recursos gráficos oficiales limita su integración, no la base técnica.
@@ -258,11 +262,12 @@ Integraciones ejecutadas y controles de gobernanza probados.
 
 Ensayo local PostgreSQL y recuperación ejecutado según ADR 0016 y
 `docs/gobernanza/ensayo-recuperacion-2026-11-27.md`. Coincidieron tablas, registros
-y archivo del respaldo. MySQL sigue activo. Corte, Supabase real, backups externos
-programados y publicación continúan pendientes; no reemplazar datos existentes.
+y archivo del respaldo. El corte local se completó según ADR 0022: PostgreSQL
+activo y origen anterior detenido. Supabase real, backups externos programados
+y publicación continúan pendientes; no reemplazar datos existentes.
 
 Destino elegido: frontend Vercel, Express Render y PostgreSQL Supabase. No
-publicado ni migrado. Antes del cambio: ensayo PostgreSQL separado, comparación
+publicado; datos locales migrados. Antes del cambio productivo: ensayo separado, comparación
 de datos/constraints/decimales, regresión, respaldo y reversión. Ver
 `docs/gobernanza/preparacion-produccion.md` para bloqueos de configuración,
 accesos, almacenamiento y tratamiento de datos. No instalar o conectar un
@@ -282,7 +287,53 @@ Salida:
 URL operativa y evidencias reproducibles.
 No presentar simulaciones como integraciones reales.
 
+## Notificaciones, soporte y accesibilidad — ADR 0022
+
+ADR 0024: bloqueo compartido del desplazamiento de fondo, modo oscuro,
+español/inglés, espaciado/enlaces y voz local por acción explícita. Catálogo de
+interfaz y fechas localizadas, sin alterar documentos o contratos de negocio.
+Verificar voces locales disponibles; no usar síntesis remota por defecto.
+ADR 0025: botón de lectura visible, acceso contextual al seleccionar texto,
+reproductor compartido y paletas alternativas con estados identificables sin color.
+Verificar exclusión de campos/ocultos, teclado y contraste de controles revisados;
+validación humana de pronunciación, daltonismo y accesibilidad integral pendiente.
+ADR 0026 sustituye el botón grande por icono en cabecera y añade perfiles de visión
+del color con paletas iniciales ajustables, sin diagnóstico ni cambios de backend.
+
+ADR 0027 confirma documentación de Nuevo Origen y corpus privado de cada empresa:
+Groq genera respuestas a partir de fragmentos autorizados; E5 ejecuta embeddings
+en el backend. Interfaz por ámbitos, aprobación y permisos actuales en cada
+recuperación. Corpus real, evaluación semántica y recursos productivos pendientes.
+
+Actualización ADR 0023: las notificaciones se consultan exclusivamente en un
+cuadro desplegable junto a la campanita, sin modal central ni módulo separado.
+Conserva lectura, contador rojo e historial paginado dentro del mismo cuadro.
+
+Entrega local con evidencia en TASKS.md: campanita con contador rojo y avisos
+privados; soporte empresarial con atención de plataforma e historial; preferencias
+de lectura públicas. Criterios: persistencia, aislamiento, permisos vigentes,
+transacciones, cierre/reapertura, teclado y ausencia de desbordamiento en las
+pantallas revisadas. Validación manual integral, lector y contraste medido siguen
+pendientes; no certificar accesibilidad completa por disponer de un selector.
+Correo, adjuntos y SLA de soporte son entregas posteriores, sin envíos simulados.
+
 ## Primera meta operativa
+
+Ampliación local ADR 0028: administración de avisos generales con borrador,
+vista previa, confirmación, fecha real de publicación y vencimiento opcional.
+Las cuentas reciben el contenido en su campanita, sin módulo de lectura propio.
+Entrega idempotente al consultar, incluso para registros posteriores mientras
+el aviso esté vigente; retiro y expiración filtrados antes de contar/listar.
+Persistencia aditiva y pruebas de permisos, concurrencia, rollback, lectura
+individual y responsive. Sin correo, anuncios públicos o publicación programada.
+
+Actualización 2026-12-02: continuar exclusivamente en entornos locales. ADR
+0019/0020/0021 amplían Nori, documentos/RAG con E5-small local y supervisión de IA.
+No hay proyectos externos creados. La carga humana y aprobación de corpus real,
+el banco semántico de cuarenta casos, automatizaciones n8n e integraciones siguen
+etapas verificables separadas. La eliminación definitiva queda pendiente por
+decisión del responsable hasta contar con política de conservación aprobada.
+No convertir casos unitarios de clasificación en evidencia de calidad del LLM.
 
 Inicio aceptado como base provisional por el responsable. Continuar las etapas
 autorizadas conservando el diseño; ajustes visuales del ADR 0006 siguen pendientes.

@@ -29,7 +29,7 @@ export default function SessionProvider({ children }) {
         setError(
           e.status === 401
             ? ""
-            : "No pudimos consultar tu sesión. Comprobá el servidor local y volvé a intentar.",
+            : "No pudimos consultar tu sesión. Revisá tu conexión y volvé a intentar.",
         );
       }
       return null;
@@ -51,7 +51,10 @@ export default function SessionProvider({ children }) {
   async function access(path, body) {
     const current = ++generation.current;
     try {
-      const value = await api(path, { method: "POST", body });
+      const value = await api(path, {
+        method: "POST",
+        body,
+      });
       if (current === generation.current) {
         setSession(value);
         setError("");
@@ -63,7 +66,10 @@ export default function SessionProvider({ children }) {
   }
   async function logout() {
     ++generation.current;
-    await api("/auth/logout", { method: "POST", body: {} });
+    await api("/auth/logout", {
+      method: "POST",
+      body: {},
+    });
     setSession(null);
     setLoading(false);
   }

@@ -25,8 +25,14 @@ module.exports = ({
       require("../schemas/agents").execution,
     ),
     async (req, res) => {
-      const data = await s.execute(req.auth, req.validated, () =>
-        identity.authenticate(req.cookies[config.cookieName]),
+      const data = await require("../services/deadline").withDeadline(
+        (deadline) =>
+          s.execute(
+            req.auth,
+            req.validated,
+            () => identity.authenticate(req.cookies[config.cookieName]),
+            { deadline },
+          ),
       );
       res.status(data.reutilizada ? 200 : 201).json(data);
     },

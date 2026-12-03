@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { createHash, randomBytes } = require("node:crypto");
-const { Op } = require("sequelize");
+const { Op, Transaction } = require("sequelize");
 class IdentityError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -246,6 +246,60 @@ function createIdentityService(m, config) {
     if (!auth.permissions.includes(permission))
       fail(403, "FORBIDDEN", "No tenés permiso para realizar esta acción.");
   };
+  // Same lock order as team changes: company, user, then current authorization.
+  const editProfile = (auth, permission, work) =>
+    m.sequelize.transaction(
+      { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED },
+      async (transaction) => {
+        const company = auth.company
+          ? await m.Empresa.findOne({
+              where: { id: auth.company.id, estado: "activa" },
+              transaction,
+              lock: transaction.LOCK.UPDATE,
+            })
+          : null;
+        if (auth.company && !company)
+          fail(403, "FORBIDDEN", "La empresa no está activa.");
+        const user = await m.Usuario.findOne({
+          where: {
+            id: auth.user.id,
+            empresa_id: company?.id || null,
+            estado: "activo",
+          },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!user)
+          fail(403, "FORBIDDEN", "Tu acceso cambió. Volvé a iniciar sesión.");
+        const session = await m.Sesion.findOne({
+          where: {
+            id: auth.session.id,
+            usuario_id: user.id,
+            revocada_en: null,
+            vence_en: { [Op.gt]: now() },
+          },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!session)
+          fail(401, "SESSION_REQUIRED", "La sesión venció o fue cerrada.");
+        if (permission) {
+          const fresh = await m.Usuario.findByPk(user.id, {
+            include: [{ model: m.Rol, as: "roles", include: [m.Permiso] }],
+            transaction,
+          });
+          if (
+            !fresh.roles.some(
+              (r) =>
+                r.alcance === "empresa" &&
+                r.Permisos.some((p) => p.codigo === permission),
+            )
+          )
+            fail(403, "FORBIDDEN", "Tu autorización cambió.");
+        }
+        return work(user, company, transaction);
+      },
+    );
   return {
     policyRows: currentPolicies,
     issue,
@@ -283,8 +337,10 @@ function createIdentityService(m, config) {
       };
     },
     async updateAccount(auth, data) {
-      await auth.user.update({ nombre: data.nombre });
-      return userDto(auth.user);
+      return editProfile(auth, null, async (user, company, transaction) => {
+        await user.update({ nombre: data.nombre }, { transaction });
+        return userDto(user);
+      });
     },
     async company(auth, id) {
       scope(auth, id);
@@ -294,8 +350,17 @@ function createIdentityService(m, config) {
     async updateCompany(auth, id, data) {
       scope(auth, id);
       permit(auth, "perfil.gestionar");
-      await auth.company.update(data, { fields: Object.keys(data) });
-      return companyDto(auth.company);
+      return editProfile(
+        auth,
+        "perfil.gestionar",
+        async (user, company, transaction) => {
+          await company.update(data, {
+            fields: Object.keys(data),
+            transaction,
+          });
+          return companyDto(company);
+        },
+      );
     },
   };
 }

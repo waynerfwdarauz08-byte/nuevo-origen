@@ -301,9 +301,9 @@ function createMaterialsService(m) {
     ])
       if (input[k]) where[k] = input[k];
     const escape = (s) => s.replace(/[\\%_]/g, "\\$&");
-    if (input.q) where.titulo = { [Op.like]: `%${escape(input.q)}%` };
+    if (input.q) where.titulo = { [Op.iLike]: `%${escape(input.q)}%` };
     if (input.ubicacion)
-      where.ubicacion = { [Op.like]: `%${escape(input.ubicacion)}%` };
+      where.ubicacion = { [Op.iLike]: `%${escape(input.ubicacion)}%` };
     if (input.minimo !== undefined)
       where[Op.and] = [
         sqlWhere(
@@ -609,7 +609,9 @@ function createMaterialsService(m) {
       business(auth, "materiales.leer");
       const where = { empresa_id: auth.company.id };
       if (input.q)
-        where.titulo = { [Op.like]: `%${input.q.replace(/[\\%_]/g, "\\$&")}%` };
+        where.titulo = {
+          [Op.iLike]: `%${input.q.replace(/[\\%_]/g, "\\$&")}%`,
+        };
       const total = await model(kind).count({ where });
       const rows = await model(kind).findAll({
         where,

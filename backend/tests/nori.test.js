@@ -6,7 +6,7 @@ const { test } = require("node:test"),
   path = require("node:path");
 test(
   "Nori: conversaciones reales y privadas con SQL",
-  { skip: process.env.RUN_MYSQL_TESTS !== "1" },
+  { skip: process.env.RUN_SQL_TESTS !== "1" },
   async (t) => {
     process.env.NODE_ENV = "test";
     assert.equal(
@@ -232,8 +232,50 @@ test(
         },
       );
       await t.test(
-        "retiro de función impide abrir o continuar la conversación",
+        "cambios legítimos conservan historial y retiro de función oculta contenido privado",
         async () => {
+          const category = await m.Categoria.findOne({
+              where: { activo: true },
+            }),
+            unit = await m.Unidad.findOne({ where: { codigo: "kg" } });
+          const offer = await m.Oferta.create({
+            empresa_id: a.company,
+            autor_id: a.user,
+            categoria_id: category.id,
+            unidad_id: unit.id,
+            titulo: "Ficha privada ficticia",
+            composicion: "Material ficticio inicial",
+            estado_material: "retazo",
+            cantidad_total: "5.000",
+            modalidad: "donacion",
+            frecuencia: "puntual",
+            ubicacion: "Cantón ficticio",
+            estado: "borrador",
+            declaracion_no_peligroso: true,
+            declaracion_aprovechable: true,
+          });
+          const privateChat = (
+            await create(a.a, {
+              contexto: { agente: "AG-02", oferta_id: String(offer.id) },
+            })
+          ).body.id;
+          assert.equal(
+            (
+              await send(
+                a.a,
+                privateChat,
+                "Caracterizá la ficha privada ficticia",
+              )
+            ).status,
+            201,
+          );
+          await offer.update({ composicion: "Material actualizado ficticio" });
+          await a.a.get("/api/ia/conversaciones/" + privateChat).expect(200);
+          assert.equal(
+            (await send(a.a, privateChat, "Explicá la información actualizada"))
+              .status,
+            201,
+          );
           const roles = await m.UsuarioRol.findAll({
             where: { usuario_id: a.user },
             raw: true,
@@ -249,8 +291,22 @@ test(
             asignado_en: new Date(),
           });
           try {
-            await a.a.get("/api/ia/conversaciones/" + chat).expect(409);
-            assert.equal((await send(a.a, chat, "Otra consulta")).status, 409);
+            await a.a.get("/api/ia/conversaciones/" + chat).expect(200);
+            const restricted = await a.a
+              .get("/api/ia/conversaciones/" + privateChat)
+              .expect(200);
+            assert.ok(
+              restricted.body.turnos.every(
+                (t) =>
+                  t.estado === "restringida" &&
+                  t.respuesta === null &&
+                  !t.pregunta.includes("ficha privada"),
+              ),
+            );
+            assert.equal(
+              (await send(a.a, privateChat, "Otra consulta")).status,
+              403,
+            );
           } finally {
             await m.UsuarioRol.destroy({ where: { usuario_id: a.user } });
             await m.UsuarioRol.bulkCreate(roles);
@@ -282,6 +338,127 @@ test(
             .expect(200);
           assert.equal(old.body.turnos.length, 3);
           assert.equal(calls, before);
+        },
+      );
+      await t.test(
+        "Nori deriva por lenguaje natural, pide datos y valida la selección persistida",
+        async () => {
+          const id = (await create(a.a)).body.id,
+            before = calls;
+          const ask = await send(
+            a.a,
+            id,
+            "Quiero caracterizar una ficha de material",
+          );
+          assert.equal(ask.status, 201, JSON.stringify(ask.body));
+          assert.equal(calls, before);
+          assert.equal(ask.body.turno.respuesta.origen, "orquestador");
+          assert.ok(ask.body.turno.acciones.length);
+          const choice = ask.body.turno.acciones[0],
+            key = randomUUID();
+          const payload = {
+            clave_cliente: key,
+            pregunta: choice.etiqueta,
+            seleccion: { turno_id: ask.body.turno.id, clave: choice.clave },
+          };
+          const answer = await post(
+            a.a,
+            `/ia/conversaciones/${id}/mensajes`,
+            payload,
+          );
+          assert.equal(answer.status, 201, JSON.stringify(answer.body));
+          assert.equal(answer.body.turno.especialista, "AG-02");
+          assert.deepEqual(answer.body.turno.respuesta.agentes_usados, [
+            "AG-01",
+            "AG-02",
+          ]);
+          assert.equal(calls, before + 1);
+          const replay = await post(
+            a.a,
+            `/ia/conversaciones/${id}/mensajes`,
+            payload,
+          );
+          assert.equal(replay.status, 200);
+          assert.equal(calls, before + 1);
+          const period = await send(
+            a.a,
+            id,
+            "Ahora quiero ver mis indicadores de impacto",
+          );
+          assert.equal(period.status, 201);
+          assert.equal(period.body.turno.especialista, "AG-07");
+          assert.equal(calls, before + 1);
+          const impact = await send(a.a, id, "2026-11-01 a 2026-11-30");
+          assert.equal(impact.status, 201, JSON.stringify(impact.body));
+          assert.equal(impact.body.turno.especialista, "AG-07");
+          assert.equal(calls, before + 2);
+          const blocked = await send(
+            a.a,
+            id,
+            "Quiero consultar un documento PDF",
+          );
+          assert.equal(blocked.status, 503);
+          assert.equal(blocked.body.error.code, "AI_CORPUS_EMPTY");
+          assert.equal(calls, before + 2);
+          const invalid = await post(a.a, `/ia/conversaciones/${id}/mensajes`, {
+            clave_cliente: randomUUID(),
+            pregunta: "Elegir un recurso ajeno",
+            seleccion: {
+              turno_id: ask.body.turno.id,
+              clave: "oferta:999999999",
+            },
+          });
+          assert.equal(invalid.status, 409);
+          assert.equal(calls, before + 2);
+        },
+      );
+      await t.test(
+        "saludo tras impacto vuelve al orquestador y omite memoria innecesaria",
+        async () => {
+          const id = (await create(a.a)).body.id;
+          await send(a.a, id, "Quiero consultar mis indicadores de impacto");
+          assert.equal(
+            (await send(a.a, id, "2026-11-01 a 2026-11-30")).status,
+            201,
+          );
+          const r = await send(a.a, id, "Hola");
+          assert.equal(r.status, 201, JSON.stringify(r.body));
+          assert.equal(r.body.turno.especialista, "AG-01");
+          assert.deepEqual(captured.at(-1).context.conversacion_previa, []);
+          assert.equal(captured.at(-1).orientation, true);
+        },
+      );
+      await t.test(
+        "ejecución interrumpida deja de esperar, persiste fallo y no se reenvía automáticamente",
+        async () => {
+          const id = (await create(a.a)).body.id,
+            key = randomUUID();
+          const first = await send(a.a, id, "Hola", key);
+          assert.equal(first.status, 201);
+          const turn = await m.TurnoIA.findByPk(first.body.turno.id),
+            old = new Date(Date.now() - 50000);
+          await m.EjecucionIA.update(
+            { estado: "pendiente", error_codigo: null, fecha: old },
+            { where: { id: turn.ejecucion_id } },
+          );
+          await turn.update({ estado: "pendiente", fecha: old });
+          const before = calls;
+          const d = await a.a.get("/api/ia/conversaciones/" + id).expect(200);
+          assert.equal(d.body.turnos[0].estado, "interrumpida");
+          assert.equal(d.body.turnos[0].respuesta, null);
+          assert.equal(d.body.turnos[0].error_codigo, "AI_INTERRUPTED");
+          assert.equal(
+            (await m.EjecucionIA.findByPk(turn.ejecucion_id)).estado,
+            "fallida",
+          );
+          const replay = await send(a.a, id, "Hola", key);
+          assert.equal(replay.status, 200);
+          assert.equal(calls, before);
+          assert.equal(
+            (await send(a.a, id, "¿En qué me podés ayudar?")).status,
+            201,
+          );
+          assert.equal(calls, before + 1);
         },
       );
       await t.test(

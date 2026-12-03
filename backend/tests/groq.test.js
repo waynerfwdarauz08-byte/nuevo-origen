@@ -44,6 +44,7 @@ test("Groq: envío limitado al proveedor autorizado, esquema estricto y sin herr
       assert.equal(options.redirect, "error");
       const body = JSON.parse(options.body);
       assert.equal(body.model, "openai/gpt-oss-120b");
+      assert.equal(body.reasoning_effort, "medium");
       assert.equal(body.tools, undefined);
       assert.equal(body.response_format.json_schema.strict, true);
       return reply({

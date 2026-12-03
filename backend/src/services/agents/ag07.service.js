@@ -31,6 +31,7 @@ module.exports = async (m, { materials, operations, source }, auth, input) => {
       grupos: rows,
     };
   }
+  data.hechos_verificados = require("./impact-facts").facts(data);
   sources = [
     source(
       "indicadores",

@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useParams, useSearchParams } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
@@ -86,10 +87,11 @@ export default function Mensajeria() {
   if (!allowed)
     return (
       <section className="section">
-        <h1>Mensajes</h1>
+        <h1>{uiText("Mensajes")}</h1>
         <p role="alert">
-          Tu función no permite consultar negociaciones privadas. Solicitá la
-          función de gestión de acuerdos a tu administración empresarial.
+          {uiText(
+            "Tu funci\xF3n no permite consultar negociaciones privadas. Solicit\xE1 la funci\xF3n de gesti\xF3n de acuerdos a tu administraci\xF3n empresarial.",
+          )}
         </p>
       </section>
     );
@@ -97,30 +99,38 @@ export default function Mensajeria() {
     <section className="section messaging-page">
       <div className="messaging-heading">
         <div>
-          <p className="eyebrow">CONEXIONES ENTRE EMPRESAS</p>
-          <h1>Mensajes</h1>
-          <p>La conversación cerca. Las condiciones, siempre claras.</p>
+          <p className="eyebrow">{uiText("CONEXIONES ENTRE EMPRESAS")}</p>
+          <h1>{uiText("Mensajes")}</h1>
+          <p>
+            {uiText(
+              "La conversaci\xF3n cerca. Las condiciones, siempre claras.",
+            )}
+          </p>
         </div>
         <Link className="button secondary" to="/mi-espacio/solicitudes">
-          Ver solicitudes
+          {uiText("Ver solicitudes")}
         </Link>
       </div>
       <div className={"chat-shell " + (id ? "chat-shell--selected" : "")}>
-        <aside className="chat-inbox" aria-label="Conversaciones">
+        <aside className="chat-inbox" aria-label={uiText("Conversaciones")}>
           <div className="chat-inbox-heading">
-            <h2>Conversaciones</h2>
+            <h2>{uiText("Conversaciones")}</h2>
             <span>{inbox?.total ?? "…"}</span>
           </div>
-          <p className="chat-inbox-note">Una conversación por solicitud</p>
+          <p className="chat-inbox-note">
+            {uiText("Una conversaci\xF3n por solicitud")}
+          </p>
           {error && (
             <div className="chat-error" role="alert">
-              {error}
-              <button onClick={() => refresh((v) => v + 1)}>Reintentar</button>
+              {uiText(error)}
+              <button onClick={() => refresh((v) => v + 1)}>
+                {uiText("Reintentar")}
+              </button>
             </div>
           )}
           {!inbox && !error ? (
             <p className="chat-empty" role="status">
-              Cargando…
+              {uiText("Cargando\u2026")}
             </p>
           ) : (
             <>
@@ -141,11 +151,14 @@ export default function Mensajeria() {
                       <span className="chat-thread-title">{c.titulo}</span>
                       <span className="chat-thread-preview">
                         {c.ultimo_mensaje?.resumen ||
-                          "Todavía no hay mensajes. Coordiná los detalles."}
+                          uiText(
+                            "Todav\xEDa no hay mensajes. Coordin\xE1 los detalles.",
+                          )}
                       </span>
                       <small>
-                        Solicitud #{c.id}
-                        {c.acuerdo ? " · Con acuerdo" : ""}
+                        {uiText("Solicitud #")}
+                        {c.id}
+                        {c.acuerdo ? uiText("\xB7 Con acuerdo") : ""}
                       </small>
                     </div>
                   </NavLink>
@@ -153,46 +166,58 @@ export default function Mensajeria() {
               </div>
               {inbox && !inbox.total && (
                 <p className="chat-empty">
-                  Cuando envíes o recibas una solicitud, su conversación
-                  aparecerá aquí.
+                  {uiText(
+                    "Cuando env\xEDes o recibas una solicitud, su conversaci\xF3n aparecer\xE1 aqu\xED.",
+                  )}
                 </p>
               )}
               {inbox && inbox.paginas > 1 && (
                 <div className="chat-pagination">
                   <button
                     disabled={page === 1}
-                    onClick={() => setParams({ pagina: String(page - 1) })}
+                    onClick={() =>
+                      setParams({
+                        pagina: String(page - 1),
+                      })
+                    }
                   >
-                    Anterior
+                    {uiText("Anterior")}
                   </button>
                   <span>
                     {page}/{inbox.paginas}
                   </span>
                   <button
                     disabled={page >= inbox.paginas}
-                    onClick={() => setParams({ pagina: String(page + 1) })}
+                    onClick={() =>
+                      setParams({
+                        pagina: String(page + 1),
+                      })
+                    }
                   >
-                    Siguiente
+                    {uiText("Siguiente")}
                   </button>
                 </div>
               )}
             </>
           )}
         </aside>
-        <section className="chat-panel" aria-label="Conversación seleccionada">
+        <section
+          className="chat-panel"
+          aria-label={uiText("Conversaci\xF3n seleccionada")}
+        >
           {!id ? (
             <div className="chat-welcome">
               <span className="chat-welcome-mark" aria-hidden="true">
                 ↗
               </span>
-              <h2>Hablemos de nuevas posibilidades</h2>
+              <h2>{uiText("Hablemos de nuevas posibilidades")}</h2>
               <p>
-                Elegí una conversación para coordinar materiales, condiciones y
-                entregas. Cada conversación mantiene el contexto de su
-                solicitud.
+                {uiText(
+                  "Eleg\xED una conversaci\xF3n para coordinar materiales, condiciones y entregas. Cada conversaci\xF3n mantiene el contexto de su solicitud.",
+                )}
               </p>
               <Link className="button secondary" to="/catalogo">
-                Explorar materiales
+                {uiText("Explorar materiales")}
               </Link>
             </div>
           ) : (
@@ -201,18 +226,18 @@ export default function Mensajeria() {
                 className="chat-mobile-back"
                 to={"/mi-espacio/mensajes?pagina=" + page}
               >
-                ← Conversaciones
+                {uiText("\u2190 Conversaciones")}
               </Link>
               {contextError ? (
                 <div className="chat-empty" role="alert">
                   <p>{contextError}</p>
                   <button onClick={() => refresh((v) => v + 1)}>
-                    Reintentar
+                    {uiText("Reintentar")}
                   </button>
                 </div>
               ) : !context ? (
                 <p className="chat-empty" role="status">
-                  Abriendo conversación…
+                  {uiText("Abriendo conversaci\xF3n\u2026")}
                 </p>
               ) : (
                 <>
@@ -220,7 +245,9 @@ export default function Mensajeria() {
                     <div>
                       <h2>{context.contraparte.nombre}</h2>
                       <p>
-                        {context.titulo} · Solicitud #{context.id}
+                        {context.titulo}
+                        {" " + uiText("\xB7 Solicitud #")}
+                        {context.id}
                       </p>
                       <StatusBadge value={context.estado} />
                     </div>
@@ -229,14 +256,14 @@ export default function Mensajeria() {
                         className="button secondary"
                         to={"/mi-espacio/solicitudes/" + id}
                       >
-                        Ver condiciones
+                        {uiText("Ver condiciones")}
                       </Link>
                       {context.acuerdo && (
                         <Link
                           className="button"
                           to={"/mi-espacio/acuerdos/" + context.acuerdo.id}
                         >
-                          Acuerdo y entregas
+                          {uiText("Acuerdo y entregas")}
                         </Link>
                       )}
                     </div>
@@ -244,9 +271,17 @@ export default function Mensajeria() {
                   <Conversation
                     key={id}
                     context={context}
-                    draft={drafts[id] || { content: "", key: "" }}
+                    draft={
+                      drafts[id] || {
+                        content: "",
+                        key: "",
+                      }
+                    }
                     onDraft={(value) =>
-                      setDrafts((old) => ({ ...old, [id]: value }))
+                      setDrafts((old) => ({
+                        ...old,
+                        [id]: value,
+                      }))
                     }
                     onSent={(message) =>
                       setInbox((old) =>
@@ -285,9 +320,9 @@ export default function Mensajeria() {
         </section>
       </div>
       <p className="messaging-note">
-        Actualización automática cada 15 segundos mientras esta pestaña esté
-        visible. Enviar un mensaje no acepta condiciones ni confirma una
-        entrega.
+        {uiText(
+          "Actualizaci\xF3n autom\xE1tica cada 15 segundos mientras esta pesta\xF1a est\xE9 visible. Enviar un mensaje no acepta condiciones ni confirma una entrega.",
+        )}
       </p>
     </section>
   );

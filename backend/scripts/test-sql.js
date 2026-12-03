@@ -7,7 +7,7 @@ const result = spawnSync(
   process.execPath,
   ["--test", "--test-concurrency=1", ...tests],
   {
-    env: { ...process.env, NODE_ENV: "test", RUN_MYSQL_TESTS: "1" },
+    env: { ...process.env, NODE_ENV: "test", RUN_SQL_TESTS: "1" },
     stdio: "inherit",
     windowsHide: true,
   },

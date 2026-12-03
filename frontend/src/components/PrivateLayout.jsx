@@ -1,7 +1,9 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { useSession } from "./SessionProvider";
 import PrivateNav from "./PrivateNav";
+import RouteContent from "./RouteContent.jsx";
 export default function PrivateLayout({ children }) {
   const { session } = useSession(),
     { pathname } = useLocation(),
@@ -10,8 +12,12 @@ export default function PrivateLayout({ children }) {
   useEffect(() => {
     if (previous.current !== pathname) {
       previous.current = pathname;
-      content.current?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0 });
+      content.current?.focus({
+        preventScroll: true,
+      });
+      window.scrollTo({
+        top: 0,
+      });
     }
   }, [pathname]);
   return (
@@ -23,7 +29,7 @@ export default function PrivateLayout({ children }) {
           </span>
           <div>
             <strong>
-              {session.empresa?.nombre || "Gestión de plataforma"}
+              {session.empresa?.nombre || uiText("Gesti\xF3n de plataforma")}
             </strong>
             <span>{session.usuario.nombre}</span>
           </div>
@@ -35,9 +41,9 @@ export default function PrivateLayout({ children }) {
         ref={content}
         tabIndex={-1}
         role="region"
-        aria-label="Contenido de mi espacio"
+        aria-label={uiText("Contenido de mi espacio")}
       >
-        {children}
+        <RouteContent>{children}</RouteContent>
       </div>
     </div>
   );

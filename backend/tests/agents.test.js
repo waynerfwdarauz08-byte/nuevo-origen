@@ -6,7 +6,7 @@ const { test } = require("node:test"),
   path = require("node:path");
 test(
   "agentes: SQL exclusivo, permisos, cuotas y aislamiento",
-  { skip: process.env.RUN_MYSQL_TESTS !== "1" },
+  { skip: process.env.RUN_SQL_TESTS !== "1" },
   async (t) => {
     process.env.NODE_ENV = "test";
     assert.equal(
@@ -166,13 +166,13 @@ test(
         },
       );
       await t.test(
-        "catálogo real separa disponibles y RAG pendiente, sin clave expuesta",
+        "catálogo real declara especialistas y requisitos de corpus, sin clave expuesta",
         async () => {
           const r = await a.a.get("/api/ia").expect(200);
           assert.equal(r.body.agentes.length, 8);
           assert.equal(
             r.body.agentes.find((a) => a.codigo === "AG-05").disponible,
-            false,
+            true,
           );
           assert.ok(!JSON.stringify(r.body).includes("GROQ_API_KEY"));
         },
@@ -228,7 +228,7 @@ test(
           for (const agent of ["AG-04", "AG-05"]) {
             const r = await mutate(a.a, "/ia/ejecuciones", body(agent));
             assert.equal(r.status, 503);
-            assert.equal(r.body.error.code, "AI_CORPUS_PENDING");
+            assert.equal(r.body.error.code, "AI_CORPUS_EMPTY");
           }
           assert.equal(calls, before);
         },

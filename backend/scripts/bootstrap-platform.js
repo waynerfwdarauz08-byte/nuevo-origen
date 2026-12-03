@@ -47,8 +47,11 @@ async function main() {
   const config = readConfig();
   if (
     config.mode !== "development" ||
-    config.database.database !== "nuevo_origen_development" ||
-    config.database.port !== 3307
+    !/^nuevo_origen_(development|local_\d{8})$/.test(
+      config.database.database,
+    ) ||
+    config.database.dialect !== "postgres" ||
+    config.database.port !== 5433
   )
     throw new Error("environment");
   const rl = readline.createInterface({ input: stdin, output: stdout });
@@ -128,7 +131,7 @@ async function main() {
 }
 main().catch(() => {
   console.error(
-    "No se creó la cuenta. Usá una terminal interactiva, MySQL local disponible, un correo nuevo y contraseña válida. No se hicieron cambios parciales.",
+    "No se creó la cuenta. Usá una terminal interactiva, PostgreSQL local disponible, un correo nuevo y contraseña válida. No se hicieron cambios parciales.",
   );
   process.exitCode = 1;
 });

@@ -6,6 +6,8 @@ test("producción y hosts externos rechazados en etapa local", () => {
   assert.throws(() => readConfig({ DB_HOST: "example.com" }));
 });
 test("pruebas aisladas y puertos válidos", () => {
+  assert.equal(readConfig({}).database.dialect, "postgres");
+  assert.throws(() => readConfig({ DB_DIALECT: "mysql" }));
   assert.throws(() =>
     readConfig({ NODE_ENV: "test", TEST_DB_NAME: "produccion" }),
   );

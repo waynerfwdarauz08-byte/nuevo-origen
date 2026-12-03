@@ -6,6 +6,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "rag:setup": "node scripts/setup-embeddings.js",
+    "rag:evaluate": "node --env-file-if-exists=.env scripts/evaluate-rag.js",
     "platform:bootstrap": "node --env-file-if-exists=.env scripts/bootstrap-platform.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
@@ -13,10 +15,6 @@
     "db:migrate": "sequelize-cli db:migrate",
     "db:seed": "sequelize-cli db:seed:all",
     "db:undo": "sequelize-cli db:migrate:undo",
-    "test:mysql": "node --env-file-if-exists=.env scripts/test-mysql.js",
-    "mysql:start": "node scripts/local-mysql.js start",
-    "mysql:resume": "node scripts/local-mysql.js resume",
-    "mysql:stop": "node scripts/local-mysql.js stop",
     "auth:configure": "node scripts/configure-auth.js",
     "groq:configure": "node scripts/configure-groq.js",
     "groq:check": "node --env-file-if-exists=.env scripts/check-groq.js",
@@ -29,22 +27,25 @@
     "db:seed:postgres": "node --env-file-if-exists=.env scripts/postgres.js seed",
     "test:postgres": "node --env-file-if-exists=.env scripts/postgres.js test",
     "recovery:backup": "node --env-file-if-exists=.env scripts/recovery-local.js backup",
-    "recovery:restore-mysql": "node --env-file-if-exists=.env scripts/recovery-local.js restore-mysql",
-    "recovery:copy-postgres": "node --env-file-if-exists=.env scripts/recovery-local.js copy-postgres"
+    "recovery:restore-postgres": "node --env-file-if-exists=.env scripts/recovery-local.js restore-postgres",
+    "db:configure": "node scripts/configure-database.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.0",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.13.0",
     "multer": "^2.5.0",
-    "mysql2": "^3.15.0",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.0",
     "sharp": "^0.35.5",
+    "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

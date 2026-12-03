@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
@@ -5,7 +7,7 @@ import { useOperation, OperationStatus } from "../components/OperationForms";
 function Functions({ value, setValue }) {
   return (
     <fieldset>
-      <legend>Funciones globales combinables</legend>
+      <legend>{uiText("Funciones globales combinables")}</legend>
       {[
         ["administrador_plataforma", "Administración de plataforma"],
         ["moderador", "Moderación"],
@@ -22,7 +24,7 @@ function Functions({ value, setValue }) {
               )
             }
           />
-          {label}
+          {uiText(label)}
         </label>
       ))}
     </fieldset>
@@ -49,21 +51,23 @@ function Account({ user, onSave, busy }) {
       <p>{user.correo}</p>
       <Functions value={roles} setValue={setRoles} />
       <label>
-        Estado
+        {uiText("Estado")}
         <select name="estado" defaultValue={user.estado}>
-          <option value="activo">Activo</option>
-          <option value="inactivo">Inactivo</option>
+          <option value="activo">{uiText("Activo")}</option>
+          <option value="inactivo">{uiText("Inactivo")}</option>
         </select>
       </label>
       <label>
-        Motivo
+        {uiText("Motivo")}
         <input name="motivo" required minLength={10} maxLength={4000} />
       </label>
       <label className="check-row">
         <input type="checkbox" required />
-        Revisé las funciones y confirmo el cambio.
+        {uiText("Revis\xE9 las funciones y confirmo el cambio.")}
       </label>
-      <button disabled={busy || !roles.length}>Guardar autorización</button>
+      <button disabled={busy || !roles.length}>
+        {uiText("Guardar autorizaci\xF3n")}
+      </button>
     </form>
   );
 }
@@ -84,9 +88,15 @@ export default function Plataforma() {
     const c = new AbortController();
     setError("");
     Promise.all([
-      api("/administracion/cuentas", { signal: c.signal }),
-      api("/administracion/politicas", { signal: c.signal }),
-      api("/administracion/auditoria?pagina=" + page, { signal: c.signal }),
+      api("/administracion/cuentas", {
+        signal: c.signal,
+      }),
+      api("/administracion/politicas", {
+        signal: c.signal,
+      }),
+      api("/administracion/auditoria?pagina=" + page, {
+        signal: c.signal,
+      }),
     ])
       .then(([a, b, d]) => {
         setUsers(a.usuarios);
@@ -107,21 +117,22 @@ export default function Plataforma() {
   if (!allowed)
     return (
       <section className="section">
-        <h1>Plataforma</h1>
-        <p>Tu función no permite esta administración.</p>
+        <h1>{uiText("Plataforma")}</h1>
+        <p>{uiText("Tu funci\xF3n no permite esta administraci\xF3n.")}</p>
       </section>
     );
   return (
     <section className="section">
-      <h1>Administración de plataforma</h1>
+      <h1>{uiText("Administraci\xF3n de plataforma")}</h1>
       <p>
-        Las cuentas globales no pertenecen a empresas ni pueden negociar por
-        ellas. Debe permanecer una administración activa.
+        {uiText(
+          "Las cuentas globales no pertenecen a empresas ni pueden negociar por ellas. Debe permanecer una administraci\xF3n activa.",
+        )}
       </p>
       <OperationStatus operation={op} />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
       <details className="identity-card">
-        <summary>Crear cuenta global</summary>
+        <summary>{uiText("Crear cuenta global")}</summary>
         <form
           className="identity-form"
           onSubmit={async (e) => {
@@ -142,15 +153,15 @@ export default function Plataforma() {
           }}
         >
           <label>
-            Nombre
+            {uiText("Nombre")}
             <input name="nombre" required maxLength={120} />
           </label>
           <label>
-            Correo
+            {uiText("Correo")}
             <input name="correo" type="email" required maxLength={254} />
           </label>
           <label>
-            Contraseña inicial
+            {uiText("Contrase\xF1a inicial")}
             <input
               name="password"
               type="password"
@@ -162,24 +173,26 @@ export default function Plataforma() {
           </label>
           <Functions value={roles} setValue={setRoles} />
           <label>
-            Motivo
+            {uiText("Motivo")}
             <textarea name="motivo" required minLength={10} maxLength={4000} />
           </label>
           <label className="check-row">
             <input type="checkbox" required />
-            Verifiqué a quién se concede este acceso.
+            {uiText("Verifiqu\xE9 a qui\xE9n se concede este acceso.")}
           </label>
           <button disabled={op.busy || !roles.length}>
-            Crear cuenta sin enviar correo
+            {uiText("Crear cuenta sin enviar correo")}
           </button>
           <p>
-            No se envía correo ni se convierte una cuenta empresarial en global.
+            {uiText(
+              "No se env\xEDa correo ni se convierte una cuenta empresarial en global.",
+            )}
           </p>
         </form>
       </details>
-      <h2>Cuentas globales</h2>
+      <h2>{uiText("Cuentas globales")}</h2>
       {!users ? (
-        <p role="status">Cargando…</p>
+        <p role="status">{uiText("Cargando\u2026")}</p>
       ) : (
         users.map((u) => (
           <Account
@@ -193,11 +206,13 @@ export default function Plataforma() {
         ))
       )}
       <details className="identity-card">
-        <summary>Versionar borrador de política</summary>
+        <summary>
+          {uiText("Crear una nueva versi\xF3n de t\xE9rminos o privacidad")}
+        </summary>
         <p>
-          Solo borradores locales. El contenido definitivo y la revisión
-          normativa siguen pendientes. La versión anterior se conserva;
-          formularios de registro abiertos deberán revisar la nueva versión.
+          {uiText(
+            "El documento seguir\xE1 identificado como borrador hasta su revisi\xF3n definitiva. La versi\xF3n anterior se conserva; formularios de registro abiertos deber\xE1n revisar la nueva versi\xF3n.",
+          )}
         </p>
         <form
           className="identity-form"
@@ -219,18 +234,18 @@ export default function Plataforma() {
           }}
         >
           <label>
-            Tipo
+            {uiText("Tipo")}
             <select name="tipo">
-              <option value="terminos">Términos</option>
-              <option value="privacidad">Privacidad</option>
+              <option value="terminos">{uiText("T\xE9rminos")}</option>
+              <option value="privacidad">{uiText("Privacidad")}</option>
             </select>
           </label>
           <label>
-            Versión nueva
+            {uiText("Versi\xF3n nueva")}
             <input name="version" required maxLength={40} />
           </label>
           <label>
-            Contenido del borrador
+            {uiText("Contenido del borrador")}
             <textarea
               name="contenido"
               required
@@ -239,32 +254,39 @@ export default function Plataforma() {
             />
           </label>
           <label>
-            Motivo
+            {uiText("Motivo")}
             <textarea name="motivo" required minLength={10} maxLength={4000} />
           </label>
           <label className="check-row">
             <input type="checkbox" required />
-            Revisé el borrador que quedará vigente para las pruebas locales.
+            {uiText(
+              "Revis\xE9 el borrador que se mostrar\xE1 en el registro. Todav\xEDa no es una versi\xF3n definitiva.",
+            )}
           </label>
-          <button disabled={op.busy}>Guardar nueva versión en borrador</button>
+          <button disabled={op.busy}>
+            {uiText("Guardar nueva versi\xF3n en borrador")}
+          </button>
         </form>
         {policies?.map((p) => (
           <p key={p.id}>
             {p.tipo} · {p.version} · {p.estado} ·{" "}
-            {p.vigente ? "vigente" : "histórica"}
+            {p.vigente ? uiText("vigente") : uiText("hist\xF3rica")}
           </p>
         ))}
       </details>
-      <h2>Auditoría</h2>
+      <h2>{uiText("Historial de cambios")}</h2>
       <p>
-        Referencias y motivos; no incluye conversaciones, contraseñas ni tokens.
+        {uiText(
+          "Revis\xE1 qui\xE9n realiz\xF3 cada cambio y su motivo. El contenido de las conversaciones y los datos de acceso permanecen privados.",
+        )}
       </p>
       {events?.eventos.map((a) => (
         <article className="identity-card" key={a.id}>
-          <h3>{a.accion}</h3>
+          <h3>{a.accion.replaceAll("_", " ").replaceAll(".", " · ")}</h3>
           <p>
-            {new Date(a.fecha).toLocaleString("es-CR")} · Actor #{a.actor_id} ·{" "}
-            {a.recurso_tipo} #{a.recurso_id}
+            {new Date(a.fecha).toLocaleString(dateLocale())}
+            {" " + uiText("\xB7 Actor #")}
+            {a.actor_id} · {a.recurso_tipo} #{a.recurso_id}
           </p>
           <p>{a.motivo}</p>
         </article>
@@ -272,16 +294,19 @@ export default function Plataforma() {
       {events && (
         <div className="material-actions">
           <button disabled={page === 1} onClick={() => setPage((v) => v - 1)}>
-            Anterior
+            {uiText("Anterior")}
           </button>
           <span>
-            Página {page} de {events.paginas}
+            {uiText("P\xE1gina") + " "}
+            {page}
+            {" " + uiText("de") + " "}
+            {events.paginas}
           </span>
           <button
             disabled={page >= events.paginas}
             onClick={() => setPage((v) => v + 1)}
           >
-            Siguiente
+            {uiText("Siguiente")}
           </button>
         </div>
       )}

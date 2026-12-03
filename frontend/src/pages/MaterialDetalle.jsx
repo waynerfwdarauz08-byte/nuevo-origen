@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { ReportarIncidencia } from "./Incidencias";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -18,8 +19,12 @@ export default function MaterialDetalle() {
     setOffer(null);
     setError("");
     Promise.all([
-      api("/catalogo/ofertas/" + id, { signal: c.signal }),
-      api("/catalogos/materiales", { signal: c.signal }),
+      api("/catalogo/ofertas/" + id, {
+        signal: c.signal,
+      }),
+      api("/catalogos/materiales", {
+        signal: c.signal,
+      }),
     ])
       .then(([o, m]) => {
         setOffer(o);
@@ -34,20 +39,22 @@ export default function MaterialDetalle() {
   return (
     <section className="section materials-page">
       <p>
-        <Link to="/catalogo">Volver al catálogo</Link>
+        <Link to="/catalogo">{uiText("Volver al cat\xE1logo")}</Link>
       </p>
       {error ? (
         <div role="alert">
-          <p>{error}</p>
-          <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+          <p>{uiText(error)}</p>
+          <button onClick={() => retry((v) => v + 1)}>
+            {uiText("Reintentar")}
+          </button>
         </div>
       ) : !offer ? (
-        <p role="status">Cargando material…</p>
+        <p role="status">{uiText("Cargando material\u2026")}</p>
       ) : (
         <>
           <h1>{offer.titulo}</h1>
           <p>
-            {offer.categoria.nombre} · {labels[offer.estado_material]}
+            {offer.categoria.nombre} · {uiText(labels[offer.estado_material])}
           </p>
           <div className="material-detail-grid">
             <div className="material-photos">
@@ -55,30 +62,37 @@ export default function MaterialDetalle() {
                 <img
                   key={f.id}
                   src={f.url}
-                  alt={`${offer.titulo}, fotografía ${i + 1}`}
+                  alt={uiText("{p0}, fotograf\xEDa {p1}", {
+                    p0: offer.titulo,
+                    p1: i + 1,
+                  })}
                   loading={i ? "lazy" : "eager"}
                 />
               ))}
             </div>
             <div className="team-card">
-              <h2>Ficha del material</h2>
+              <h2>{uiText("Ficha del material")}</h2>
               <dl>
-                <dt>Composición declarada</dt>
+                <dt>{uiText("Composici\xF3n declarada")}</dt>
                 <dd>{offer.composicion}</dd>
-                <dt>Disponible</dt>
+                <dt>{uiText("Disponible")}</dt>
                 <dd>
                   {offer.cantidad_disponible} {offer.unidad.codigo}
                 </dd>
-                <dt>Modalidad</dt>
+                <dt>{uiText("Modalidad")}</dt>
                 <dd>
-                  {labels[offer.modalidad]}
+                  {uiText(labels[offer.modalidad])}
                   {offer.precio_unitario !== null
-                    ? ` · ${offer.precio_unitario} ${offer.moneda} / ${offer.unidad.codigo}`
+                    ? uiText("\xB7 {p0} {p1} / {p2}", {
+                        p0: offer.precio_unitario,
+                        p1: offer.moneda,
+                        p2: offer.unidad.codigo,
+                      })
                     : ""}
                 </dd>
-                <dt>Frecuencia</dt>
-                <dd>{labels[offer.frecuencia]}</dd>
-                <dt>Ubicación aproximada</dt>
+                <dt>{uiText("Frecuencia")}</dt>
+                <dd>{uiText(labels[offer.frecuencia])}</dd>
+                <dt>{uiText("Ubicaci\xF3n aproximada")}</dt>
                 <dd>{offer.ubicacion}</dd>
                 {offer.propiedades.map((p) => {
                   const def = meta.propiedades.find(
@@ -96,16 +110,16 @@ export default function MaterialDetalle() {
                 })}
               </dl>
               <p>
-                Publicado por{" "}
+                {uiText("Publicado por")}{" "}
                 <Link to={"/empresas/" + offer.empresa.id}>
                   {offer.empresa.nombre}
                 </Link>
                 .
               </p>
               <p className="draft-notice">
-                La empresa declara que el material es aprovechable y no
-                peligroso. Esto no constituye una certificación técnica.
-                Confirmá condiciones y datos desconocidos.
+                {uiText(
+                  "La empresa declara que el material es aprovechable y no peligroso. Esto no constituye una certificaci\xF3n t\xE9cnica. Confirm\xE1 condiciones y datos desconocidos.",
+                )}
               </p>
               {!session ? (
                 <Link
@@ -117,21 +131,21 @@ export default function MaterialDetalle() {
                     )
                   }
                 >
-                  Iniciar sesión para solicitar
+                  {uiText("Iniciar sesi\xF3n para solicitar")}
                 </Link>
               ) : session.empresa?.id === offer.empresa.id ? (
-                <p>Esta oferta pertenece a tu empresa.</p>
+                <p>{uiText("Esta oferta pertenece a tu empresa.")}</p>
               ) : session.permisos.includes("acuerdos.gestionar") ? (
                 <Link
                   className="button"
                   to={"/mi-espacio/solicitudes/nueva?oferta=" + id}
                 >
-                  Preparar solicitud
+                  {uiText("Preparar solicitud")}
                 </Link>
               ) : (
-                <p>Tu función no permite enviar solicitudes.</p>
+                <p>{uiText("Tu funci\xF3n no permite enviar solicitudes.")}</p>
               )}
-              {notice && <p role="status">{notice}</p>}
+              {notice && <p role="status">{uiText(notice)}</p>}
               <ReportarIncidencia ofertaId={id} />
             </div>
           </div>

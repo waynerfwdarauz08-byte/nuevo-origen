@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { Link } from "react-router-dom";
 export const labels = {
   venta: "Venta",
@@ -13,23 +14,31 @@ export const labels = {
 export default function MaterialCard({ offer }) {
   return (
     <article className="sample-card real-material">
-      <Link to={"/materiales/" + offer.id} aria-label={"Ver " + offer.titulo}>
+      <Link
+        to={"/materiales/" + offer.id}
+        aria-label={uiText("Ver {p0}", { p0: offer.titulo })}
+      >
         {offer.fotos[0] ? (
-          <img src={offer.fotos[0].url} alt={offer.titulo} loading="lazy" />
+          <img
+            src={offer.fotos[0].url}
+            alt={offer.titulo}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
-          <div className="material-no-photo">Sin fotografía</div>
+          <div className="material-no-photo">{uiText("Sin fotograf\xEDa")}</div>
         )}
       </Link>
       <div className="material-card-copy">
         <p className="presentation-note">
-          {offer.categoria.nombre} · {labels[offer.modalidad]}
+          {offer.categoria.nombre} · {uiText(labels[offer.modalidad])}
         </p>
         <h3>
           <Link to={"/materiales/" + offer.id}>{offer.titulo}</Link>
         </h3>
         <p>
           {offer.cantidad_disponible} {offer.unidad.codigo} ·{" "}
-          {labels[offer.estado_material]}
+          {uiText(labels[offer.estado_material])}
         </p>
         <p>{offer.ubicacion}</p>
         <p>
@@ -39,11 +48,15 @@ export default function MaterialCard({ offer }) {
         </p>
         <p>
           {offer.modalidad === "venta"
-            ? `${offer.precio_unitario} ${offer.moneda} / ${offer.unidad.codigo}`
-            : labels[offer.modalidad]}
+            ? uiText("{p0} {p1} / {p2}", {
+                p0: offer.precio_unitario,
+                p1: offer.moneda,
+                p2: offer.unidad.codigo,
+              })
+            : uiText(labels[offer.modalidad])}
         </p>
         <Link className="button secondary" to={"/materiales/" + offer.id}>
-          Ver material
+          {uiText("Ver material")}
         </Link>
       </div>
     </article>

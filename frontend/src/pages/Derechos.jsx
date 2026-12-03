@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../services/identity";
@@ -8,11 +9,11 @@ export function Recuperacion() {
     [aviso, setAviso] = useState("");
   return (
     <section className="section identity-shell">
-      <h1>Recuperar acceso</h1>
+      <h1>{uiText("Recuperar acceso")}</h1>
       <p>
-        No se envían correos todavía. La recuperación manual requiere que
-        administración de plataforma verifique tu identidad; está disponible
-        exclusivamente en desarrollo.
+        {uiText(
+          "Para recuperar el acceso, la administraci\xF3n debe verificar tu identidad. Por ahora no enviamos enlaces de recuperaci\xF3n por correo.",
+        )}
       </p>
       <form
         className="identity-form"
@@ -26,14 +27,16 @@ export function Recuperacion() {
         }}
       >
         <label>
-          Correo de la cuenta
+          {uiText("Correo de la cuenta")}
           <input name="correo" type="email" required autoComplete="email" />
         </label>
-        <button disabled={op.busy}>Consultar recuperación</button>
+        <button disabled={op.busy}>
+          {uiText("Consultar recuperaci\xF3n")}
+        </button>
       </form>
       <OperationStatus operation={op} />
       {aviso && <p role="status">{aviso}</p>}
-      <Link to="/acceso">Volver al acceso</Link>
+      <Link to="/acceso">{uiText("Volver al acceso")}</Link>
     </section>
   );
 }
@@ -53,16 +56,19 @@ export function Restablecer() {
   }, []);
   return (
     <section className="section identity-shell">
-      <h1>Restablecer contraseña</h1>
+      <h1>{uiText("Restablecer contrase\xF1a")}</h1>
       {done ? (
         <p role="status">
-          Contraseña actualizada. Todas las sesiones anteriores fueron
-          revocadas. <Link to="/acceso">Iniciar sesión</Link>
+          {uiText(
+            "Contrase\xF1a actualizada. Todas las sesiones anteriores fueron revocadas.",
+          ) + " "}
+          <Link to="/acceso">{uiText("Iniciar sesi\xF3n")}</Link>
         </p>
       ) : !token ? (
         <p>
-          No hay un enlace de recuperación disponible. Solicitá uno nuevo a la
-          administración.
+          {uiText(
+            "No hay un enlace de recuperaci\xF3n disponible. Solicit\xE1 uno nuevo a la administraci\xF3n.",
+          )}
         </p>
       ) : (
         <form
@@ -78,12 +84,17 @@ export function Restablecer() {
               e.currentTarget.reportValidity();
               return;
             }
-            if (await op.run("/auth/restablecer", { token, password: p }))
+            if (
+              await op.run("/auth/restablecer", {
+                token,
+                password: p,
+              })
+            )
               setDone(true);
           }}
         >
           <label>
-            Nueva contraseña
+            {uiText("Nueva contrase\xF1a")}
             <input
               required
               name="password"
@@ -94,7 +105,7 @@ export function Restablecer() {
             />
           </label>
           <label>
-            Repetir contraseña
+            {uiText("Repetir contrase\xF1a")}
             <input
               required
               name="repetir"
@@ -106,10 +117,13 @@ export function Restablecer() {
             />
           </label>
           <p>
-            Al confirmar se cerrarán todas las sesiones y se revocarán enlaces
-            pendientes emitidos por esta cuenta.
+            {uiText(
+              "Al confirmar se cerrar\xE1n todas las sesiones y se revocar\xE1n enlaces pendientes emitidos por esta cuenta.",
+            )}
           </p>
-          <button disabled={op.busy}>Guardar nueva contraseña</button>
+          <button disabled={op.busy}>
+            {uiText("Guardar nueva contrase\xF1a")}
+          </button>
         </form>
       )}
       <OperationStatus operation={op} />
@@ -132,7 +146,9 @@ export default function Derechos() {
       api(admin ? "/administracion/derechos" : "/mi-cuenta/derechos", {
         signal: c.signal,
       }),
-      api("/mi-cuenta/consentimientos", { signal: c.signal }),
+      api("/mi-cuenta/consentimientos", {
+        signal: c.signal,
+      }),
     ])
       .then(([d, p]) => {
         setData(d);
@@ -165,48 +181,54 @@ export default function Derechos() {
   }
   return (
     <section className="section">
-      <h1>Privacidad y derechos</h1>
+      <h1>{uiText("Privacidad y derechos")}</h1>
       <p className="draft-notice">
-        Políticas locales en borrador. Recibir una solicitud no elimina datos ni
-        cierra la empresa. Supresión, conservación compartida y resolución final
-        requieren revisión del responsable.
+        {uiText(
+          "Las pol\xEDticas siguen en revisi\xF3n. Tu solicitud ser\xE1 revisada por la administraci\xF3n antes de realizar cambios; enviarla no elimina tus datos ni cierra tu empresa.",
+        )}
       </p>
       <OperationStatus operation={op} />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{uiText(error)}</p>}
       <form
         className="identity-form identity-card"
         onSubmit={async (e) => {
           e.preventDefault();
           await op.run(
             "/mi-cuenta/consentimientos",
-            { comunicaciones_opcionales: preference },
+            {
+              comunicaciones_opcionales: preference,
+            },
             "PUT",
           );
         }}
       >
-        <h2>Preferencias opcionales</h2>
+        <h2>{uiText("Preferencias opcionales")}</h2>
         <label className="check-row">
           <input
             type="checkbox"
             checked={preference}
             onChange={(e) => setPreference(e.target.checked)}
           />
-          Acepto comunicaciones opcionales
+          {uiText("Acepto comunicaciones opcionales")}
         </label>
-        <button disabled={op.busy || !data}>Guardar preferencia</button>
+        <button disabled={op.busy || !data}>
+          {uiText("Guardar preferencia")}
+        </button>
         <p>
-          Esto no activa correo ni integraciones externas. Los avisos operativos
-          de la cuenta son independientes.
+          {uiText(
+            "Esta elecci\xF3n es independiente de los avisos necesarios para usar tu cuenta. El env\xEDo de correos todav\xEDa no est\xE1 disponible.",
+          )}
         </p>
       </form>
       <form className="identity-form identity-card" onSubmit={exportData}>
-        <h2>Exportar mis datos</h2>
+        <h2>{uiText("Exportar mis datos")}</h2>
         <p>
-          Incluye perfil propio, aceptaciones, consentimientos y solicitudes de
-          derechos; excluye datos privados de otras personas.
+          {uiText(
+            "Incluye perfil propio, aceptaciones, consentimientos y solicitudes de derechos; excluye datos privados de otras personas.",
+          )}
         </p>
         <label>
-          Contraseña actual
+          {uiText("Contrase\xF1a actual")}
           <input
             type="password"
             name="password"
@@ -215,7 +237,7 @@ export default function Derechos() {
             maxLength={72}
           />
         </label>
-        <button disabled={op.busy}>Descargar JSON</button>
+        <button disabled={op.busy}>{uiText("Descargar mis datos")}</button>
       </form>
       {!admin && (
         <form
@@ -236,30 +258,32 @@ export default function Derechos() {
             }
           }}
         >
-          <h2>Solicitar revisión de mis datos</h2>
+          <h2>{uiText("Solicitar revisi\xF3n de mis datos")}</h2>
           <label>
-            Tipo
+            {uiText("Tipo")}
             <select name="tipo" required defaultValue="">
               <option value="" disabled>
-                Seleccionar
+                {uiText("Seleccionar")}
               </option>
-              <option value="acceso">Acceso</option>
-              <option value="rectificacion">Rectificación</option>
-              <option value="eliminacion">Eliminación</option>
-              <option value="baja">Baja personal</option>
+              <option value="acceso">{uiText("Acceso")}</option>
+              <option value="rectificacion">
+                {uiText("Rectificaci\xF3n")}
+              </option>
+              <option value="eliminacion">{uiText("Eliminaci\xF3n")}</option>
+              <option value="baja">{uiText("Baja personal")}</option>
               {session.permisos.includes("empresa.baja") && (
                 <option value="baja_empresa">
-                  Baja empresarial sujeta a revisi?n
+                  {uiText("Baja empresarial sujeta a revisi?n")}
                 </option>
               )}
             </select>
           </label>
           <label>
-            Qué necesitás revisar
+            {uiText("Qu\xE9 necesit\xE1s revisar")}
             <textarea name="detalle" required minLength={10} maxLength={4000} />
           </label>
           <label>
-            Contraseña actual
+            {uiText("Contrase\xF1a actual")}
             <input
               name="password"
               type="password"
@@ -267,12 +291,14 @@ export default function Derechos() {
               autoComplete="current-password"
             />
           </label>
-          <button disabled={op.busy}>Registrar solicitud</button>
+          <button disabled={op.busy}>{uiText("Registrar solicitud")}</button>
         </form>
       )}
-      <h2>{admin ? "Solicitudes para revisar" : "Mis solicitudes"}</h2>
+      <h2>
+        {admin ? uiText("Solicitudes para revisar") : uiText("Mis solicitudes")}
+      </h2>
       {!data ? (
-        <p role="status">Cargando…</p>
+        <p role="status">{uiText("Cargando\u2026")}</p>
       ) : data.solicitudes.length ? (
         data.solicitudes.map((r) => (
           <article className="identity-card" key={r.id}>
@@ -280,7 +306,12 @@ export default function Derechos() {
               #{r.id} · {r.tipo} · {r.estado}
             </h3>
             <p>{r.detalle}</p>
-            {r.resolucion && <p>Revisión: {r.resolucion}</p>}
+            {r.resolucion && (
+              <p>
+                {uiText("Revisi\xF3n:") + " "}
+                {r.resolucion}
+              </p>
+            )}
             {admin && (
               <form
                 className="identity-form"
@@ -295,7 +326,7 @@ export default function Derechos() {
                 }}
               >
                 <label>
-                  Nota de revisión
+                  {uiText("Nota de revisi\xF3n")}
                   <textarea
                     name="motivo"
                     required
@@ -303,13 +334,15 @@ export default function Derechos() {
                     maxLength={4000}
                   />
                 </label>
-                <button disabled={op.busy}>Registrar revisión pendiente</button>
+                <button disabled={op.busy}>
+                  {uiText("Registrar revisi\xF3n pendiente")}
+                </button>
               </form>
             )}
           </article>
         ))
       ) : (
-        <p>No hay solicitudes registradas.</p>
+        <p>{uiText("No hay solicitudes registradas.")}</p>
       )}
       {admin && import.meta.env.DEV && (
         <form
@@ -326,9 +359,14 @@ export default function Derechos() {
             if (r) setLink(r.entrega.enlace);
           }}
         >
-          <h2>Recuperación manual de desarrollo</h2>
+          <h2>{uiText("Restablecer el acceso a una cuenta")}</h2>
+          <p>
+            {uiText(
+              "Disponible solo en desarrollo. Verific\xE1 la identidad antes de crear el enlace.",
+            )}
+          </p>
           <label>
-            ID de la cuenta verificada
+            {uiText("ID de la cuenta verificada")}
             <input
               name="usuario_id"
               required
@@ -337,27 +375,31 @@ export default function Derechos() {
             />
           </label>
           <label>
-            Motivo y método de verificación
+            {uiText("Motivo y m\xE9todo de verificaci\xF3n")}
             <textarea name="motivo" required minLength={10} maxLength={4000} />
           </label>
           <label className="check-row">
             <input type="checkbox" required />
-            Verifiqué por un medio independiente que la persona es titular de la
-            cuenta.
+            {uiText(
+              "Verifiqu\xE9 por un medio independiente que la persona es titular de la cuenta.",
+            )}
           </label>
-          <button disabled={op.busy}>Emitir enlace sin enviar correo</button>
+          <button disabled={op.busy}>
+            {uiText("Emitir enlace sin enviar correo")}
+          </button>
           {link && (
             <div className="draft-notice">
               <p>
-                No se envió correo. Entrega privada y de una sola vez; vence en
-                una hora.
+                {uiText(
+                  "No se envi\xF3 correo. Entrega privada y de una sola vez; vence en una hora.",
+                )}
               </p>
               <label>
-                Enlace privado
+                {uiText("Enlace privado")}
                 <input readOnly value={link} />
               </label>
               <button type="button" onClick={() => setLink("")}>
-                Ocultar enlace
+                {uiText("Ocultar enlace")}
               </button>
             </div>
           )}

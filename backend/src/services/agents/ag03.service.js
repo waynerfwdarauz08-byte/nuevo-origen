@@ -32,11 +32,20 @@ module.exports = async (m, { materials, operations, source }, auth, input) => {
     limit: 100,
   });
   const candidates = [];
+  const properties = rows.length
+    ? await m.OfertaPropiedad.findAll({
+        where: { oferta_id: { [Op.in]: rows.map((row) => row.id) } },
+      })
+    : [];
+  const grouped = new Map();
+  for (const property of properties) {
+    const key = String(property.oferta_id);
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(property);
+  }
   for (const row of rows) {
     if (scaled(available(row)) <= 0n) continue;
-    const values = await m.OfertaPropiedad.findAll({
-      where: { oferta_id: row.id },
-    });
+    const values = grouped.get(String(row.id)) || [];
     let rejected = false,
       unknown = [];
     for (const restriction of n.propiedades) {

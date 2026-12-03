@@ -4,6 +4,7 @@ const { IdentityError } = require("./identity.service");
 const { canonical } = require("./recovery.service");
 const { createTools, catalog, has } = require("./agents/tools");
 const prompts = require("../prompts/agents");
+const { STALE_AFTER_MS } = require("./deadline");
 const hash = (v) =>
   createHash("sha256")
     .update(canonical(JSON.parse(JSON.stringify(v))))
@@ -35,6 +36,8 @@ function createAgentsService(
     id: String(r.id),
     agente_id: String(r.agente_id),
     modelo: r.modelo,
+    version_prompt: r.version_prompt,
+    fuentes: r.fuentes_json.map((s) => ({ id: s.id })),
     estado: r.estado,
     fecha: r.fecha,
     duracion_ms: r.duracion_ms,
@@ -44,10 +47,11 @@ function createAgentsService(
     reintentar_en:
       r.estado === "fallida" ? r.respuesta_json?.reintentar_en || null : null,
   });
-  async function reserve(auth, input, prepared, chat = false) {
+  async function reserve(auth, input, prepared, chat = false, deadline) {
     return m.sequelize.transaction(
       { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED },
       async (transaction) => {
+        deadline?.check();
         if (
           auth.company &&
           !(await m.Empresa.findOne({
@@ -119,23 +123,36 @@ function createAgentsService(
           where: { usuario_id: auth.user.id, fecha: { [Op.gte]: since } },
           transaction,
         });
-        if (count >= 20)
+        const limits = await require("./ai-administration.service").settings(
+          m,
+          transaction,
+        );
+        if (
+          !limits.agentes_activos.includes(input.agente) ||
+          !limits.agentes_activos.includes(prepared.selected)
+        )
+          fail(
+            503,
+            "AI_AGENT_DISABLED",
+            "Este especialista está desactivado por administración.",
+          );
+        if (count >= limits.usuario_dia)
           fail(
             429,
             "AI_QUOTA",
-            "Alcanzaste el límite de 20 consultas diarias (día UTC).",
+            `Alcanzaste el límite de ${limits.usuario_dia} consultas diarias (día UTC).`,
           );
         if (
           auth.company &&
           (await m.EjecucionIA.count({
             where: { empresa_id: auth.company.id, fecha: { [Op.gte]: since } },
             transaction,
-          })) >= 100
+          })) >= limits.empresa_dia
         )
           fail(
             429,
             "AI_QUOTA",
-            "La empresa alcanzó el límite de 100 consultas diarias (día UTC).",
+            `La empresa alcanzó el límite de ${limits.empresa_dia} consultas diarias (día UTC).`,
           );
         const throttled = await m.EjecucionIA.findOne({
           where: {
@@ -155,12 +172,23 @@ function createAgentsService(
             "AI_RATE_LIMITED",
             "Groq indicó un tiempo de espera. Revisá el historial e intentá después; no se hizo otra llamada.",
           );
+        await m.EjecucionIA.update(
+          { estado: "fallida", error_codigo: "AI_INTERRUPTED" },
+          {
+            where: {
+              usuario_id: auth.user.id,
+              estado: "pendiente",
+              fecha: { [Op.lt]: new Date(Date.now() - STALE_AFTER_MS) },
+            },
+            transaction,
+          },
+        );
         if (
           await m.EjecucionIA.count({
             where: {
               usuario_id: auth.user.id,
               estado: "pendiente",
-              fecha: { [Op.gte]: new Date(Date.now() - 60000) },
+              fecha: { [Op.gte]: new Date(Date.now() - STALE_AFTER_MS) },
             },
             transaction,
           })
@@ -170,13 +198,15 @@ function createAgentsService(
           where: { codigo: prepared.selected },
           transaction,
         });
+        deadline?.check();
         const row = await m.EjecucionIA.create(
           {
             agente_id: agent.id,
             usuario_id: auth.user.id,
             empresa_id: auth.company?.id || null,
             modelo: provider.status().modelo,
-            version_prompt: agent.version_prompt + (chat ? "+nori-1" : ""),
+            version_prompt:
+              agent.version_prompt + "+20261203.3" + (chat ? "+nori-1" : ""),
             clave_cliente,
             entrada_hash: ih,
             contexto_hash: ch,
@@ -214,12 +244,19 @@ function createAgentsService(
   }
   return {
     async catalog(auth) {
+      const limits = await require("./ai-administration.service").settings(m);
       return {
-        agentes: catalog(auth),
+        agentes: catalog(auth).map((a) => ({
+          ...a,
+          disponible: limits.agentes_activos.includes(a.codigo),
+          motivo: limits.agentes_activos.includes(a.codigo)
+            ? a.motivo
+            : "Desactivado por administración.",
+        })),
         proveedor: provider.status(),
         limites: {
-          usuario_dia: 20,
-          empresa_dia: 100,
+          usuario_dia: limits.usuario_dia,
+          empresa_dia: limits.empresa_dia,
           zona: "UTC",
           llamadas_por_consulta: 1,
         },
@@ -242,9 +279,12 @@ function createAgentsService(
       auth,
       input,
       refresh = async () => auth,
-      { conversation = [], chat = false } = {},
+      { conversation = [], chat = false, deadline } = {},
     ) {
-      const prepared = await tools.prepare(auth, input);
+      deadline?.check();
+      const embeddingCache = new Map();
+      const prepared = await tools.prepare(auth, input, { embeddingCache });
+      deadline?.check();
       const status = provider.status();
       if (!status.configurado)
         fail(503, "AI_NOT_CONFIGURED", safeErrors.AI_NOT_CONFIGURED);
@@ -254,7 +294,13 @@ function createAgentsService(
           "AI_PRIVATE_DATA_BLOCKED",
           safeErrors.AI_PRIVATE_DATA_BLOCKED,
         );
-      const { row, replay } = await reserve(auth, input, prepared, chat);
+      const { row, replay } = await reserve(
+        auth,
+        input,
+        prepared,
+        chat,
+        deadline,
+      );
       if (replay)
         return {
           ...row.respuesta_json,
@@ -263,6 +309,7 @@ function createAgentsService(
         };
       const start = Date.now();
       try {
+        deadline?.check();
         const result = await provider.generate({
           instruction:
             (chat
@@ -274,7 +321,10 @@ function createAgentsService(
           question: input.pregunta,
           sourceIds: prepared.sources.map((s) => s.id),
           privateData: true,
+          signal: deadline?.signal,
+          orientation: prepared.selected === "AG-01",
         });
+        deadline?.check();
         const parsed = require("./agents/groq").responseSchema.safeParse({
           respuesta: result.respuesta,
           fuentes: result.fuentes,
@@ -289,22 +339,30 @@ function createAgentsService(
         )
           throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
         if (prepared.selected === "AG-07") {
-          const numbers = (text) =>
-            String(text).match(/\d+(?:[.,]\d+)?/g) || [];
-          const permitted = new Set(
-            numbers(JSON.stringify(prepared.sources.map((s) => s.datos))).map(
-              (n) => n.replace(",", "."),
-            ),
-          );
           if (
-            numbers(
-              result.respuesta + " " + result.limitaciones.join(" "),
-            ).some((n) => !permitted.has(n.replace(",", ".")))
+            !require("./agents/impact-facts").valid(
+              result.respuesta + "\n" + result.limitaciones.join("\n"),
+              prepared.extra.indicadores,
+            )
           )
             throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
         }
+        if (
+          ["AG-04", "AG-05"].includes(prepared.selected) &&
+          !result.fuentes.some((id) => id.startsWith("fragmento:"))
+        )
+          throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
+        if (
+          ["AG-04", "AG-05"].includes(prepared.selected) &&
+          !require("./agents/technical-claims").valid(
+            result.respuesta + "\n" + result.limitaciones.join("\n"),
+            prepared.sources,
+          )
+        )
+          throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
         const fresh = await refresh(),
-          current = await tools.prepare(fresh, input);
+          current = await tools.prepare(fresh, input, { embeddingCache });
+        deadline?.check();
         if (hash(current.sources) !== row.contexto_hash)
           fail(
             409,

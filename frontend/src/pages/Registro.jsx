@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
@@ -15,7 +16,9 @@ export default function Registro() {
   useEffect(() => {
     const controller = new AbortController();
     setError("");
-    api("/politicas", { signal: controller.signal })
+    api("/politicas", {
+      signal: controller.signal,
+    })
       .then((data) => setPolicies(data.politicas))
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -49,7 +52,9 @@ export default function Registro() {
         })),
         comunicaciones_opcionales: f.get("comunicaciones") === "on",
       });
-      navigate(back, { replace: true });
+      navigate(back, {
+        replace: true,
+      });
     } catch (e) {
       setError(
         e.status
@@ -62,34 +67,38 @@ export default function Registro() {
   }
   return (
     <section className="section identity-page">
-      <h1>Registrá tu empresa</h1>
+      <h1>{uiText("Registr\xE1 tu empresa")}</h1>
       <p>
-        Creá tu cuenta individual de administrador. Podrás ofrecer y recibir
-        materiales desde la misma empresa.
+        {uiText(
+          "Cre\xE1 tu cuenta individual de administrador. Podr\xE1s ofrecer y recibir materiales desde la misma empresa.",
+        )}
       </p>
       <p className="draft-notice">
-        <strong>Pruebas locales:</strong> los términos y la privacidad son
-        borradores, no documentos definitivos.
+        <strong>{uiText("Documentos en revisi\xF3n:")}</strong>
+        {" " +
+          uiText(
+            "los t\xE9rminos y la privacidad son borradores, no versiones definitivas.",
+          )}
       </p>
       {!policies ? (
         <div role="status">
           {error ? (
             <>
-              <p role="alert">{error}</p>
+              <p role="alert">{uiText(error)}</p>
               <button className="button" onClick={() => retry(attempt + 1)}>
-                Reintentar
+                {uiText("Reintentar")}
               </button>
             </>
           ) : (
-            "Cargando borradores…"
+            uiText("Cargando borradores\u2026")
           )}
         </div>
       ) : (
         <form className="identity-form" onSubmit={submit}>
           <fieldset>
-            <legend>Tu empresa</legend>
+            <legend>{uiText("Tu empresa")}</legend>
             <label>
-              Nombre de la empresa
+              {uiText("Nombre de la empresa")}
               <input
                 name="empresa"
                 required
@@ -98,11 +107,11 @@ export default function Registro() {
               />
             </label>
             <label>
-              Sector
+              {uiText("Sector")}
               <input name="sector" required maxLength={80} />
             </label>
             <label>
-              Correo de contacto empresarial
+              {uiText("Correo de contacto empresarial")}
               <input
                 name="correo_contacto"
                 type="email"
@@ -111,19 +120,21 @@ export default function Registro() {
               />
             </label>
             <label>
-              Ubicación pública aproximada
+              {uiText("Ubicaci\xF3n p\xFAblica aproximada")}
               <input
                 name="ubicacion_publica"
                 required
                 maxLength={160}
-                placeholder="Cantón y provincia; no ingresés la dirección exacta"
+                placeholder={uiText(
+                  "Cant\xF3n y provincia; no ingres\xE9s la direcci\xF3n exacta",
+                )}
               />
             </label>
           </fieldset>
           <fieldset>
-            <legend>Tu cuenta de administrador</legend>
+            <legend>{uiText("Tu cuenta de administrador")}</legend>
             <label>
-              Nombre
+              {uiText("Nombre")}
               <input
                 name="nombre"
                 autoComplete="name"
@@ -132,7 +143,7 @@ export default function Registro() {
               />
             </label>
             <label>
-              Correo de acceso
+              {uiText("Correo de acceso")}
               <input
                 name="correo"
                 type="email"
@@ -142,7 +153,7 @@ export default function Registro() {
               />
             </label>
             <label>
-              Contraseña
+              {uiText("Contrase\xF1a")}
               <input
                 name="password"
                 type="password"
@@ -154,51 +165,58 @@ export default function Registro() {
               />
             </label>
             <p id="password-help" className="presentation-note">
-              Al menos 12 caracteres y hasta 72 bytes; algunos caracteres ocupan
-              más de un byte.
+              {uiText(
+                "Al menos 12 caracteres y hasta 72 bytes; algunos caracteres ocupan m\xE1s de un byte.",
+              )}
             </p>
           </fieldset>
           <fieldset>
-            <legend>Aceptaciones para la prueba local</legend>
+            <legend>{uiText("T\xE9rminos y privacidad")}</legend>
             {policies.map((p) => (
               <label className="check-label" key={p.tipo}>
                 <input type="checkbox" name={p.tipo} required />
                 <span>
-                  Acepto el borrador de{" "}
+                  {uiText("Acepto el borrador de")}{" "}
                   <Link
                     to={"/politicas/" + p.tipo}
                     target="_blank"
                     rel="noopener"
                   >
-                    {p.tipo === "terminos" ? "términos" : "privacidad"} (abre en
-                    otra pestaña)
+                    {p.tipo === "terminos"
+                      ? uiText("t\xE9rminos")
+                      : uiText("privacidad")}
+                    {" " + uiText("(abre en otra pesta\xF1a)")}
                   </Link>
-                  , versión {p.version}.
+                  {uiText(", versi\xF3n") + " "}
+                  {p.version}.
                 </span>
               </label>
             ))}
             <label className="check-label">
               <input type="checkbox" name="comunicaciones" />
               <span>
-                Quiero comunicaciones opcionales. Esta preferencia es
-                voluntaria; no se enviarán correos en esta etapa.
+                {uiText(
+                  "Quiero comunicaciones opcionales. Esta preferencia es voluntaria; no se enviar\xE1n correos en esta etapa.",
+                )}
               </span>
             </label>
           </fieldset>
           {error && (
             <p className="form-error" role="alert">
-              {error}
+              {uiText(error)}
             </p>
           )}
           <button className="button" disabled={busy}>
-            {busy ? "Registrando…" : "Registrar mi empresa"}
+            {busy
+              ? uiText("Registrando\u2026")
+              : uiText("Registrar mi empresa")}
           </button>
         </form>
       )}
       <p>
-        ¿Ya tenés cuenta?{" "}
+        {uiText("\xBFYa ten\xE9s cuenta?")}{" "}
         <Link to={"/acceso?volver=" + encodeURIComponent(back)}>
-          Iniciá sesión
+          {uiText("Inici\xE1 sesi\xF3n")}
         </Link>
         .
       </p>

@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../services/identity";
@@ -7,7 +8,9 @@ export default function EmpresaPublica() {
     [error, setError] = useState("");
   useEffect(() => {
     const c = new AbortController();
-    api("/catalogo/empresas/" + id, { signal: c.signal })
+    api("/catalogo/empresas/" + id, {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -17,23 +20,27 @@ export default function EmpresaPublica() {
   }, [id]);
   return (
     <section className="section identity-page">
-      <Link to="/catalogo">Volver al catálogo</Link>
+      <Link to="/catalogo">{uiText("Volver al cat\xE1logo")}</Link>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{uiText(error)}</p>
       ) : !data ? (
-        <p role="status">Cargando empresa…</p>
+        <p role="status">{uiText("Cargando empresa\u2026")}</p>
       ) : (
         <>
           <h1>{data.nombre}</h1>
           <p>{data.sector}</p>
           <p>
             {data.descripcion ||
-              "La empresa todavía no agregó una descripción."}
+              uiText("La empresa todav\xEDa no agreg\xF3 una descripci\xF3n.")}
           </p>
-          <p>Ubicación aproximada: {data.ubicacion_publica}</p>
+          <p>
+            {uiText("Ubicaci\xF3n aproximada:") + " "}
+            {data.ubicacion_publica}
+          </p>
           <p className="presentation-note">
-            Los contactos internos y la dirección privada no forman parte del
-            perfil público.
+            {uiText(
+              "Los contactos internos y la direcci\xF3n privada no forman parte del perfil p\xFAblico.",
+            )}
           </p>
         </>
       )}

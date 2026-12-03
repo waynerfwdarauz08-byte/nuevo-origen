@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
@@ -19,7 +20,9 @@ export default function Acceso() {
         correo: form.get("correo"),
         password: form.get("password"),
       });
-      navigate(back, { replace: true });
+      navigate(back, {
+        replace: true,
+      });
     } catch (e) {
       setError(
         e.status
@@ -32,11 +35,11 @@ export default function Acceso() {
   }
   return (
     <section className="section identity-page">
-      <h1>Iniciá sesión</h1>
-      <p>Ingresá a tu espacio empresarial.</p>
+      <h1>{uiText("Inici\xE1 sesi\xF3n")}</h1>
+      <p>{uiText("Ingres\xE1 a tu espacio empresarial.")}</p>
       <form className="identity-form" onSubmit={submit}>
         <label>
-          Correo
+          {uiText("Correo")}
           <input
             type="email"
             name="correo"
@@ -46,7 +49,7 @@ export default function Acceso() {
           />
         </label>
         <label>
-          Contraseña
+          {uiText("Contrase\xF1a")}
           <input
             type="password"
             name="password"
@@ -57,23 +60,25 @@ export default function Acceso() {
         </label>
         {error && (
           <p className="form-error" role="alert">
-            {error}
+            {uiText(error)}
           </p>
         )}
         <button className="button" disabled={busy}>
-          {busy ? "Ingresando…" : "Iniciar sesión"}
+          {busy ? uiText("Ingresando\u2026") : uiText("Iniciar sesi\xF3n")}
         </button>
       </form>
       <p>
-        ¿Todavía no tenés cuenta?{" "}
+        {uiText("\xBFTodav\xEDa no ten\xE9s cuenta?")}{" "}
         <Link to={"/registro?volver=" + encodeURIComponent(back)}>
-          Registrá tu empresa
+          {uiText("Registr\xE1 tu empresa")}
         </Link>
         .
       </p>
       <p className="presentation-note">
-        <Link to="/recuperacion">Recuperar acceso</Link>. La recuperación por
-        correo todavía no está habilitada.
+        <Link to="/recuperacion">{uiText("Recuperar acceso")}</Link>
+        {uiText(
+          ". La recuperaci\xF3n por correo todav\xEDa no est\xE1 habilitada.",
+        )}
       </p>
     </section>
   );

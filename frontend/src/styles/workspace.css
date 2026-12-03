@@ -42,6 +42,9 @@
   display: grid;
   gap: 5px;
 }
+.workspace-sections-toggle {
+  display: none;
+}
 .workspace-nav a {
   display: flex;
   align-items: center;
@@ -95,7 +98,7 @@
   outline: 2px solid var(--moss);
   outline-offset: 3px;
 }
-.workspace button:not(.button):not(.text-button) {
+:where(.workspace) button:where(:not(.button):not(.text-button)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -111,7 +114,8 @@
   font-weight: 600;
   cursor: pointer;
 }
-.workspace button:not(.button):not(.text-button):hover {
+:where(.workspace)
+  button:where(:not(.button):not(.text-button)):hover:not(:disabled) {
   background: var(--sage);
 }
 .workspace :is(button, .button) {
@@ -234,10 +238,26 @@
     padding: 0 0 12px;
   }
   .workspace-nav {
-    display: flex;
-    overflow-x: auto;
+    display: none;
+    flex-wrap: wrap;
     gap: 6px;
     padding: 2px 2px 10px;
+  }
+  .workspace-nav.is-open {
+    display: flex;
+    margin-top: 0.65rem;
+  }
+  .workspace .workspace-sections-toggle {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid var(--line);
+    padding: 11px 14px;
+    color: var(--moss);
+    font-weight: 600;
+    min-height: 44px;
   }
   .workspace-nav a {
     white-space: nowrap;

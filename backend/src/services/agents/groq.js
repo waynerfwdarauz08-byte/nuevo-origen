@@ -44,6 +44,8 @@ function createGroq({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
       question,
       sourceIds = [],
       privateData = true,
+      signal: externalSignal,
+      orientation = false,
     }) {
       if (!configured) throw new ProviderError("AI_NOT_CONFIGURED");
       if (model !== "openai/gpt-oss-120b")
@@ -67,6 +69,9 @@ function createGroq({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
       if (Buffer.byteLength(payload) > 64000)
         throw new ProviderError("AI_CONTEXT_TOO_LARGE");
       const controller = new AbortController();
+      const signal = externalSignal
+        ? AbortSignal.any([externalSignal, controller.signal])
+        : controller.signal;
       const timer = setTimeout(() => controller.abort(), 30000);
       try {
         const response = await fetchImpl(
@@ -74,7 +79,7 @@ function createGroq({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
           {
             method: "POST",
             redirect: "error",
-            signal: controller.signal,
+            signal,
             headers: {
               Authorization: `Bearer ${env.GROQ_API_KEY.trim()}`,
               "Content-Type": "application/json",
@@ -82,7 +87,8 @@ function createGroq({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
             body: JSON.stringify({
               model,
               temperature: 0,
-              max_completion_tokens: 2048,
+              max_completion_tokens: orientation ? 1024 : 2048,
+              reasoning_effort: orientation ? "low" : "medium",
               messages: [
                 {
                   role: "system",
@@ -159,7 +165,7 @@ function createGroq({ env = process.env, fetchImpl = globalThis.fetch } = {}) {
       } catch (error) {
         if (error instanceof ProviderError) throw error;
         throw new ProviderError(
-          controller.signal.aborted ? "AI_TIMEOUT" : "AI_PROVIDER_UNAVAILABLE",
+          signal.aborted ? "AI_TIMEOUT" : "AI_PROVIDER_UNAVAILABLE",
         );
       } finally {
         clearTimeout(timer);

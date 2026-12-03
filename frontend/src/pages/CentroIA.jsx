@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../services/identity";
@@ -15,7 +17,9 @@ export default function CentroIA() {
     [nextChat, setNextChat] = useState(null),
     [turns, setTurns] = useState([]),
     [older, setOlder] = useState(null),
-    [context, setContext] = useState({ agente: "AG-01" }),
+    [context, setContext] = useState({
+      agente: "AG-01",
+    }),
     [resource, setResource] = useState(""),
     [options, setOptions] = useState(null),
     [page, setPage] = useState(1);
@@ -44,7 +48,7 @@ export default function CentroIA() {
         ? "solicitudes"
         : agent === "AG-08" && !business
           ? "administracion/incidencias"
-          : ["AG-02", "AG-08"].includes(agent)
+          : ["AG-02", "AG-04", "AG-08"].includes(agent)
             ? "ofertas"
             : null;
   useEffect(() => {
@@ -57,8 +61,12 @@ export default function CentroIA() {
     const c = new AbortController();
     setError("");
     Promise.all([
-      api("/ia", { signal: c.signal }),
-      api("/ia/conversaciones", { signal: c.signal }),
+      api("/ia", {
+        signal: c.signal,
+      }),
+      api("/ia/conversaciones", {
+        signal: c.signal,
+      }),
     ])
       .then(([a, h]) => {
         setCatalog(a);
@@ -86,7 +94,9 @@ export default function CentroIA() {
     }
     const c = new AbortController();
     setLoading(true);
-    api("/ia/conversaciones/" + chatId, { signal: c.signal })
+    api("/ia/conversaciones/" + chatId, {
+      signal: c.signal,
+    })
       .then((d) => {
         if (c.signal.aborted) return;
         setTurns(d.turnos);
@@ -114,7 +124,9 @@ export default function CentroIA() {
     const c = new AbortController();
     setOptions(null);
     setOptionError("");
-    api("/" + route + "?pagina=" + page, { signal: c.signal })
+    api("/" + route + "?pagina=" + page, {
+      signal: c.signal,
+    })
       .then(setOptions)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -138,7 +150,9 @@ export default function CentroIA() {
     const c = new AbortController(),
       timer = setInterval(() => {
         if (document.visibilityState !== "visible") return;
-        api("/ia/conversaciones/" + chatId, { signal: c.signal })
+        api("/ia/conversaciones/" + chatId, {
+          signal: c.signal,
+        })
           .then((d) => {
             if (!c.signal.aborted && view.current === chatId)
               setTurns((old) => mergeNoriTurns(old, d.turnos));
@@ -156,7 +170,9 @@ export default function CentroIA() {
     };
   }, [chatId, waiting, busy]);
   function changeAgent(value) {
-    setContext({ agente: value });
+    setContext({
+      agente: value,
+    });
     setResource("");
     setPage(1);
     pending.current = null;
@@ -189,9 +205,9 @@ export default function CentroIA() {
       setLoadingMore(false);
     }
   }
-  async function send(e) {
+  async function send(e, choice = null) {
     e.preventDefault();
-    const question = draft.trim();
+    const question = choice ? choice.etiqueta : draft.trim();
     if (question.length < 1 || busy || waiting) return;
     if (!chatId && route && !resource) {
       setContextOpen(true);
@@ -206,7 +222,9 @@ export default function CentroIA() {
     setBusy(true);
     setError("");
     let id = chatId;
-    const ctx = { ...context };
+    const ctx = {
+      ...context,
+    };
     if (!chatId && route)
       ctx[
         route === "ofertas"
@@ -221,9 +239,18 @@ export default function CentroIA() {
       contexto: ctx,
       pregunta: question,
       chat: id,
+      seleccion: choice
+        ? {
+            turno_id: choice.turno_id,
+            clave: choice.clave,
+          }
+        : null,
     });
     if (pending.current?.signature !== signature)
-      pending.current = { signature, clave: crypto.randomUUID() };
+      pending.current = {
+        signature,
+        clave: crypto.randomUUID(),
+      };
     const key = pending.current.clave;
     setTurns((old) =>
       mergeNoriTurns(old, [
@@ -242,16 +269,33 @@ export default function CentroIA() {
       if (!id) {
         const sig = JSON.stringify(ctx);
         if (creation.current?.signature !== sig)
-          creation.current = { signature: sig, clave: crypto.randomUUID() };
+          creation.current = {
+            signature: sig,
+            clave: crypto.randomUUID(),
+          };
         const c = await api("/ia/conversaciones", {
           method: "POST",
-          body: { clave_cliente: creation.current.clave, contexto: ctx },
+          body: {
+            clave_cliente: creation.current.clave,
+            contexto: ctx,
+          },
         });
         id = c.id;
       }
       await api(`/ia/conversaciones/${id}/mensajes`, {
         method: "POST",
-        body: { clave_cliente: key, pregunta: question },
+        body: {
+          clave_cliente: key,
+          pregunta: question,
+          ...(choice
+            ? {
+                seleccion: {
+                  turno_id: choice.turno_id,
+                  clave: choice.clave,
+                },
+              }
+            : {}),
+        },
         timeoutMs: 40000,
       });
       if (alive.current && view.current === chatId) {
@@ -259,7 +303,10 @@ export default function CentroIA() {
           const d = await api("/ia/conversaciones/" + id);
           if (!alive.current || view.current !== chatId) return;
           setTurns((old) => mergeNoriTurns(old, d.turnos));
-        } else setParams({ chat: id });
+        } else
+          setParams({
+            chat: id,
+          });
         pending.current = null;
       }
     } catch (err) {
@@ -270,7 +317,10 @@ export default function CentroIA() {
             : "No pudimos confirmar la respuesta. Revisá el chat antes de reenviar.",
         );
         if (id) {
-          if (!chatId) setParams({ chat: id });
+          if (!chatId)
+            setParams({
+              chat: id,
+            });
           else {
             try {
               const d = await api("/ia/conversaciones/" + id);
@@ -307,7 +357,9 @@ export default function CentroIA() {
     setTurns([]);
     setDraft("");
     setError("");
-    setContext({ agente: "AG-01" });
+    setContext({
+      agente: "AG-01",
+    });
     setResource("");
     setPage(1);
     pending.current = null;
@@ -326,17 +378,23 @@ export default function CentroIA() {
     !catalog.proveedor.configurado ||
     !catalog.proveedor.retencion_cero_confirmada;
   return (
-    <section className="nori-page" aria-label="Chat con Nori">
+    <section className="nori-page" aria-label={uiText("Chat con Nori")}>
       <header className="nori-header">
         <div className="nori-identity">
           <NoriMascot />
           <div>
-            <span className="nori-eyebrow">CENTRO DE IA · NUEVO ORIGEN</span>
+            <span className="nori-eyebrow">
+              {uiText("CENTRO DE IA \xB7 NUEVO ORIGEN")}
+            </span>
             <h1>
-              Nori
+              {uiText("Nori")}
               <span className="nori-dot" aria-hidden="true" />
             </h1>
-            <p>Una pequeña ayuda para darles otro origen a tus materiales.</p>
+            <p>
+              {uiText(
+                "Una peque\xF1a ayuda para darles otro origen a tus materiales.",
+              )}
+            </p>
           </div>
         </div>
         <button
@@ -345,20 +403,21 @@ export default function CentroIA() {
           onClick={newChat}
           disabled={busy}
         >
-          ＋ Nuevo chat
+          {uiText("\uFF0B Nuevo chat")}
         </button>
       </header>
       <div className="nori-shell">
         <details className="nori-history">
           <summary>
-            Tus conversaciones <span>{chats.length}</span>
+            {uiText("Tus conversaciones") + " "}
+            <span>{chats.length}</span>
           </summary>
           <div className="nori-history-inner">
-            <p>Solo vos podés consultar estos chats.</p>
+            <p>{uiText("Solo vos pod\xE9s consultar estos chats.")}</p>
             {!chats.length ? (
-              <p>Todavía no hay conversaciones.</p>
+              <p>{uiText("Todav\xEDa no hay conversaciones.")}</p>
             ) : (
-              <nav aria-label="Conversaciones con Nori">
+              <nav aria-label={uiText("Conversaciones con Nori")}>
                 {chats.map((c) => (
                   <button
                     type="button"
@@ -366,13 +425,18 @@ export default function CentroIA() {
                     className={String(c.id) === chatId ? "active" : ""}
                     aria-current={String(c.id) === chatId ? "page" : undefined}
                     key={c.id}
-                    onClick={() => setParams({ chat: c.id })}
+                    onClick={() =>
+                      setParams({
+                        chat: c.id,
+                      })
+                    }
                   >
                     <span>
-                      {noriLabels[c.contexto.agente] || "Conversación"}
+                      {noriLabels[c.contexto.agente] ||
+                        uiText("Conversaci\xF3n")}
                     </span>
                     <small>
-                      {new Date(c.creada_en).toLocaleString("es-CR", {
+                      {new Date(c.creada_en).toLocaleString(dateLocale(), {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
@@ -389,7 +453,7 @@ export default function CentroIA() {
                 disabled={busy || loadingMore}
                 onClick={moreChats}
               >
-                Ver conversaciones anteriores
+                {uiText("Ver conversaciones anteriores")}
               </button>
             )}
           </div>
@@ -397,51 +461,55 @@ export default function CentroIA() {
         <div className="nori-chat">
           {error && (
             <div className="nori-error" role="alert">
-              <p>{error}</p>
+              <p>{uiText(error)}</p>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => retry((n) => n + 1)}
               >
-                Actualizar chat
+                {uiText("Actualizar chat")}
               </button>
             </div>
           )}
           {!catalog && !error && (
             <p className="nori-loading" role="status">
-              Abriendo tu espacio con Nori…
+              {uiText("Abriendo tu espacio con Nori\u2026")}
             </p>
           )}
           {catalog &&
             (!catalog.proveedor.configurado ||
               !catalog.proveedor.retencion_cero_confirmada) && (
               <p className="nori-notice" role="status">
-                La administración debe completar la configuración de IA antes de
-                conversar. Tus mensajes no se enviarán.
+                {uiText(
+                  "Nori todav\xEDa no est\xE1 disponible. Avis\xE1 a la administraci\xF3n para que lo habilite. Tus mensajes no se enviar\xE1n mientras tanto.",
+                )}
               </p>
             )}
           <div
             className="nori-thread"
             role="log"
-            aria-label="Mensajes con Nori"
+            aria-label={uiText("Mensajes con Nori")}
             aria-live="polite"
             aria-relevant="additions text"
             aria-busy={loading}
           >
             {loading ? (
-              <p className="nori-loading">Recuperando la conversación…</p>
+              <p className="nori-loading">
+                {uiText("Recuperando la conversaci\xF3n\u2026")}
+              </p>
             ) : (
               <>
                 {!turns.length && (
                   <div className="nori-welcome">
                     <NoriMascot />
                     <span className="nori-eyebrow">
-                      TU ASISTENTE DE NUEVO ORIGEN
+                      {uiText("TU ASISTENTE DE NUEVO ORIGEN")}
                     </span>
-                    <h2>¡Hola! Soy Nori.</h2>
+                    <h2>{uiText("\xA1Hola! Soy Nori.")}</h2>
                     <p>
-                      Estoy para ayudarte a entender tus materiales, encontrar
-                      posibilidades y acompañar tus próximos pasos.
+                      {uiText(
+                        "Estoy para ayudarte a entender tus materiales, encontrar posibilidades y acompa\xF1ar tus pr\xF3ximos pasos.",
+                      )}
                     </p>
                     <div className="nori-starters">
                       {[
@@ -470,13 +538,13 @@ export default function CentroIA() {
                             key={s.agent}
                             disabled={busy || Boolean(chatId)}
                             onClick={() => {
-                              changeAgent(s.agent);
+                              changeAgent("AG-01");
                               setDraft(s.text);
-                              setContextOpen(s.agent !== "AG-01");
+                              setContextOpen(false);
                               input.current?.focus();
                             }}
                           >
-                            {s.label}
+                            {uiText(s.label)}
                             <span aria-hidden="true">↗</span>
                           </button>
                         ))}
@@ -490,59 +558,115 @@ export default function CentroIA() {
                     disabled={loadingMore}
                     onClick={moreMessages}
                   >
-                    {loadingMore ? "Cargando…" : "Ver mensajes anteriores"}
+                    {loadingMore
+                      ? uiText("Cargando\u2026")
+                      : uiText("Ver mensajes anteriores")}
                   </button>
                 )}
                 {turns.map((t) => (
                   <div key={t.clave_cliente} className="nori-turn">
                     <article
                       className="nori-message nori-message-user"
-                      aria-label="Tu mensaje"
+                      aria-label={uiText("Tu mensaje")}
                     >
-                      <span className="nori-speaker">Vos</span>
+                      <span className="nori-speaker">{uiText("Vos")}</span>
                       <p>{t.pregunta}</p>
                     </article>
                     <article
                       className="nori-message nori-message-assistant"
-                      aria-label="Respuesta de Nori"
+                      aria-label={uiText("Respuesta de Nori")}
                     >
                       <NoriMascot thinking={t.estado === "pendiente"} />
                       <div>
                         <span className="nori-speaker">
-                          Nori <small>· Asistente de IA</small>
+                          {uiText("Nori")}{" "}
+                          <small>
+                            ·{" "}
+                            {t.respuesta?.origen === "orquestador"
+                              ? uiText("Coordinando tu consulta")
+                              : uiText("Asistente de IA")}
+                          </small>
                         </span>
                         {t.respuesta ? (
-                          <NoriAnswer answer={t.respuesta} />
+                          <>
+                            <NoriAnswer answer={t.respuesta} />
+                            {t.especialista &&
+                              t.especialista !== "AG-01" &&
+                              t.respuesta.origen !== "orquestador" && (
+                                <p className="nori-handoff">
+                                  {uiText("Con ayuda de:") + " "}
+                                  {uiText(noriLabels[t.especialista])}
+                                </p>
+                              )}
+                            {t.acciones?.length > 0 && (
+                              <div
+                                className="nori-actions"
+                                aria-label={uiText(
+                                  "Opciones autorizadas para continuar",
+                                )}
+                              >
+                                {t.acciones.map((action) => (
+                                  <button
+                                    key={action.clave}
+                                    type="button"
+                                    disabled={
+                                      busy ||
+                                      waiting ||
+                                      t.id !== turns.at(-1)?.id
+                                    }
+                                    onClick={(e) =>
+                                      send(e, {
+                                        ...action,
+                                        turno_id: t.id,
+                                      })
+                                    }
+                                  >
+                                    {action.etiqueta}
+                                    <span aria-hidden="true"> ↗</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </>
                         ) : t.estado === "pendiente" ? (
                           <p className="nori-thinking-label">
-                            Preparando una respuesta
+                            {uiText("Preparando una respuesta")}
                             <span aria-hidden="true"> · · ·</span>
                           </p>
                         ) : (
                           <div className="nori-failed">
                             <p>
-                              No pude completar esta respuesta. No se aplicó
-                              ningún cambio.
+                              {t.estado === "restringida"
+                                ? uiText(
+                                    "Este contenido ya no est\xE1 disponible con tus permisos o las fuentes actuales.",
+                                  )
+                                : uiText(
+                                    "No pude completar esta respuesta. No se aplic\xF3 ning\xFAn cambio.",
+                                  )}
                             </p>
                             {t.reintentar_en && (
                               <p>
-                                Podés volver a consultar después de{" "}
+                                {uiText(
+                                  "Pod\xE9s volver a consultar despu\xE9s de",
+                                )}{" "}
                                 {new Date(t.reintentar_en).toLocaleTimeString(
-                                  "es-CR",
+                                  dateLocale(),
                                 )}
                                 .
                               </p>
                             )}
                             <button
                               type="button"
-                              disabled={busy || waiting}
+                              disabled={
+                                busy || waiting || t.estado === "restringida"
+                              }
                               onClick={() => {
                                 setDraft(t.pregunta);
                                 pending.current = null;
                                 input.current?.focus();
                               }}
                             >
-                              Preparar un nuevo intento
+                              {uiText("Preparar un nuevo intento")}
                             </button>
                           </div>
                         )}
@@ -555,7 +679,14 @@ export default function CentroIA() {
             <div ref={bottom} />
           </div>
           <form className="nori-composer" onSubmit={send} aria-busy={busy}>
-            {catalog && (
+            {agent === "AG-01" && (
+              <p className="nori-routing-note">
+                {uiText(
+                  "Contame qu\xE9 necesit\xE1s. Nori te conecta con el especialista y te pide los datos que falten.",
+                )}
+              </p>
+            )}
+            {catalog && agent !== "AG-01" && (
               <details
                 className="nori-context"
                 open={contextOpen}
@@ -564,20 +695,23 @@ export default function CentroIA() {
                 <summary>
                   <span aria-hidden="true">✧</span>{" "}
                   {chatId
-                    ? `Conversando sobre: ${noriLabels[agent] || "tu consulta"}`
-                    : "¿Sobre qué querés conversar?"}
+                    ? uiText("Conversando sobre: {p0}", {
+                        p0: noriLabels[agent] || "tu consulta",
+                      })
+                    : uiText("\xBFSobre qu\xE9 quer\xE9s conversar?")}
                   <small>{!chatId ? noriLabels[agent] : ""}</small>
                 </summary>
                 <div className="nori-context-fields">
                   {chatId ? (
                     <p>
-                      Este chat conserva su tema y registro. Para cambiarlos,
-                      abrí un nuevo chat.
+                      {uiText(
+                        "Este chat conserva su tema y registro. Para cambiarlos, abr\xED un nuevo chat.",
+                      )}
                     </p>
                   ) : (
                     <>
                       <label>
-                        Tipo de ayuda
+                        {uiText("Tipo de ayuda")}
                         <select
                           value={agent}
                           disabled={busy}
@@ -585,8 +719,8 @@ export default function CentroIA() {
                         >
                           {catalog.agentes.map((a) => (
                             <option key={a.codigo} value={a.codigo}>
-                              {noriLabels[a.codigo]}
-                              {!a.disponible ? " · pendiente" : ""}
+                              {uiText(noriLabels[a.codigo])}
+                              {!a.disponible ? uiText("\xB7 pendiente") : ""}
                             </option>
                           ))}
                         </select>
@@ -598,18 +732,20 @@ export default function CentroIA() {
                         <div>
                           <label>
                             {route === "ofertas"
-                              ? "Tu oferta"
+                              ? uiText("Tu oferta")
                               : route === "necesidades"
-                                ? "Tu necesidad"
+                                ? uiText("Tu necesidad")
                                 : route === "solicitudes"
-                                  ? "Tu solicitud"
-                                  : "Tu caso asignado"}
+                                  ? uiText("Tu solicitud")
+                                  : uiText("Tu caso asignado")}
                             <select
                               disabled={busy || !options}
                               value={resource}
                               onChange={(e) => setResource(e.target.value)}
                             >
-                              <option value="">Elegir un registro…</option>
+                              <option value="">
+                                {uiText("Elegir un registro\u2026")}
+                              </option>
                               {rows
                                 .filter(
                                   (r) =>
@@ -625,15 +761,21 @@ export default function CentroIA() {
                                 )
                                 .map((r) => (
                                   <option key={r.id} value={r.id}>
-                                    {r.titulo || r.oferta?.titulo || "Registro"}{" "}
+                                    {r.titulo ||
+                                      r.oferta?.titulo ||
+                                      uiText("Registro")}{" "}
                                     · #{r.id} · {r.estado}
                                   </option>
                                 ))}
                             </select>
                           </label>
-                          {optionError && <p role="alert">{optionError}</p>}
+                          {optionError && (
+                            <p role="alert">{uiText(optionError)}</p>
+                          )}
                           {!options && !optionError && (
-                            <p role="status">Cargando tus registros…</p>
+                            <p role="status">
+                              {uiText("Cargando tus registros\u2026")}
+                            </p>
                           )}
                           {options && (
                             <div className="nori-pagination">
@@ -645,10 +787,12 @@ export default function CentroIA() {
                                   setPage((p) => p - 1);
                                 }}
                               >
-                                Anterior
+                                {uiText("Anterior")}
                               </button>
                               <small>
-                                {page} de {options.paginas}
+                                {page}
+                                {" " + uiText("de") + " "}
+                                {options.paginas}
                               </small>
                               <button
                                 type="button"
@@ -658,7 +802,7 @@ export default function CentroIA() {
                                   setPage((p) => p + 1);
                                 }}
                               >
-                                Siguiente
+                                {uiText("Siguiente")}
                               </button>
                             </div>
                           )}
@@ -667,7 +811,7 @@ export default function CentroIA() {
                       {agent === "AG-07" && (
                         <div className="nori-period">
                           <label>
-                            Desde
+                            {uiText("Desde")}
                             <input
                               type="date"
                               value={context.desde || ""}
@@ -681,7 +825,7 @@ export default function CentroIA() {
                             />
                           </label>
                           <label>
-                            Hasta
+                            {uiText("Hasta")}
                             <input
                               type="date"
                               value={context.hasta || ""}
@@ -702,7 +846,7 @@ export default function CentroIA() {
               </details>
             )}
             <label className="nori-input-label" htmlFor="nori-message">
-              Tu mensaje para Nori
+              {uiText("Tu mensaje para Nori")}
             </label>
             <div className="nori-input-wrap">
               <textarea
@@ -724,14 +868,16 @@ export default function CentroIA() {
                 minLength={1}
                 maxLength={2000}
                 rows={2}
-                placeholder="Contame, ¿en qué te ayudo hoy?"
+                placeholder={uiText("Contame, \xBFen qu\xE9 te ayudo hoy?")}
                 required
               />
               <button
                 type="submit"
                 disabled={disabled || draft.trim().length < 1}
                 aria-label={
-                  busy ? "Esperando respuesta" : "Enviar mensaje a Nori"
+                  busy
+                    ? uiText("Esperando respuesta")
+                    : uiText("Enviar mensaje a Nori")
                 }
               >
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -746,9 +892,9 @@ export default function CentroIA() {
               </button>
             </div>
             <p className="nori-composer-note">
-              Nori puede equivocarse. Revisá las fuentes antes de decidir. Tus
-              chats se guardan en tu cuenta; no incluyás claves ni datos
-              innecesarios.
+              {uiText(
+                "Nori puede equivocarse. Revis\xE1 las fuentes antes de decidir. Tus chats se guardan en tu cuenta; no incluy\xE1s claves ni datos innecesarios.",
+              )}
             </p>
           </form>
         </div>

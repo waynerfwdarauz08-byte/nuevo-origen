@@ -26,20 +26,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -69,20 +69,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -123,20 +123,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -167,20 +167,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -224,29 +224,29 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Acuerdo previamente creado, sin reserva duplicada."
+          },
           "201": {
             "description": "Acuerdo con líneas y entregas; repetición devuelve 200 con el acuerdo existente."
           },
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
-          },
-          "200": {
-            "description": "Acuerdo previamente creado, sin reserva duplicada."
           }
         },
         "parameters": [
@@ -296,20 +296,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -359,20 +359,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -422,20 +422,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -474,20 +474,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -537,20 +537,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -581,20 +581,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -638,29 +638,29 @@
           }
         ],
         "responses": {
+          "200": {
+            "description": "Entrega previamente registrada con la misma clave y entrada."
+          },
           "201": {
             "description": "Entrega creada. Repetición equivalente devuelve 200; igual clave con entrada distinta devuelve 409."
           },
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
-          },
-          "200": {
-            "description": "Entrega previamente registrada con la misma clave y entrada."
           }
         },
         "parameters": [
@@ -710,20 +710,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -773,20 +773,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -847,20 +847,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -900,20 +900,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -953,20 +953,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1006,20 +1006,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       }
@@ -1039,20 +1039,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1079,25 +1079,25 @@
         ],
         "responses": {
           "200": {
-            "description": "avisos, pagina, total, paginas y correo_enviado=false; 30 por página."
+            "description": "avisos, no_leidas, pagina, total, paginas y correo_enviado=false; 30 por página. Avisos generales incluyen aviso_plataforma {id,titulo,mensaje,publicada_en,vence_en}; filtrados por vigencia antes de contar/listar. Entrega deduplicada para el titular, incluso registros posteriores. Leer es individual; borradores/retirados/vencidos no aparecen. Abrir no marca todo leído."
           },
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1129,20 +1129,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1192,20 +1192,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1246,20 +1246,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1291,20 +1291,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1335,20 +1335,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1398,20 +1398,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1461,20 +1461,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1514,20 +1514,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       },
@@ -1545,20 +1545,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1599,20 +1599,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1653,20 +1653,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       },
@@ -1684,20 +1684,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1738,20 +1738,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       }
@@ -1771,20 +1771,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1878,20 +1878,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -1934,11 +1934,11 @@
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
-          "429": {
-            "description": "Demasiados intentos."
-          },
           "410": {
             "description": "Token inválido, vencido, usado o revocado; mensaje único."
+          },
+          "429": {
+            "description": "Demasiados intentos."
           }
         },
         "parameters": [
@@ -1979,20 +1979,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -2042,20 +2042,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       },
@@ -2073,20 +2073,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -2127,20 +2127,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -2190,20 +2190,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         }
       },
@@ -2221,20 +2221,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [
@@ -2275,20 +2275,20 @@
           "400": {
             "description": "Entrada inválida o campo no permitido."
           },
+          "401": {
+            "description": "Sesión ausente, vencida o revocada."
+          },
           "403": {
             "description": "Permiso, CSRF u origen rechazado."
+          },
+          "404": {
+            "description": "Recurso inexistente o fuera del alcance autorizado."
           },
           "409": {
             "description": "Estado, versión o cantidades incompatibles."
           },
           "429": {
             "description": "Demasiados intentos."
-          },
-          "401": {
-            "description": "Sesión ausente, vencida o revocada."
-          },
-          "404": {
-            "description": "Recurso inexistente o fuera del alcance autorizado."
           }
         },
         "parameters": [

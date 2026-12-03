@@ -729,3 +729,412 @@ no se modificó MySQL80, no se publicaron servicios ni se hizo push.
 Guía: `docs/agentes/nori.md`. El cambio visual no atribuye capacidades nuevas
 a la IA ni automatiza decisiones empresariales. Sin dependencias nuevas de app,
 push o despliegue. MySQL continúa activo y MySQL80 permanece sin modificaciones.
+
+## Continuación local — Nori, RAG y supervisión — 2026-12-02
+
+Esta sección actualiza el estado histórico anterior; no transforma las pruebas
+unitarias del clasificador en evaluación semántica de agentes.
+
+- [x] ADR 0019: derivación por turno, solicitud de recurso/periodo y selección
+  persistida, idempotencia, historial revalidado sin bloquearlo por cambios legítimos.
+- [x] Presupuesto de treinta segundos compartido entre herramientas y proveedor;
+  abortar antes de otra llamada al agotarlo. No ejecuta operaciones empresariales.
+- [x] ADR 0020 y autorización expresa: multilingual-e5-small local, revisión fijada,
+  modelo preparado y prueba real con red bloqueada, vectores normalizados de 384
+  dimensiones y rechazo del exceso de tokens sin truncamiento silencioso.
+- [x] Documentos PDF/DOCX/TXT privados, versiones independientes como borrador,
+  extracción aislada y límites; aprobación administrativa, ACL de funciones e índice
+  SQL local; descarga autenticada, retiro transaccional y auditoría.
+- [x] AG-04/05 conectados a recuperación y Groq con fuentes de documento/versión/
+  página o fragmento. Sin corpus autorizado no hay respuesta simulada ni llamada.
+  Esto no cierra calidad semántica ni sustituye corpus técnico real aprobado.
+- [x] Aprobación concurrente, rollback por auditoría, aislamiento entre empresas y
+  funciones, citas ajenas y obligaciones técnicas sin evidencia rechazadas; retiro
+  durante generación y ocultación de turnos afectados comprobados en API/SQL.
+- [x] ADR 0021: supervisión de metadatos propios/globales por administración,
+  sin conversaciones ajenas; configuración persistida y auditada de cuotas/agentes,
+  aplicada en sesiones abiertas. Sin secretos editables ni costos inventados.
+- [x] AG-03 carga propiedades de candidatos en una consulta de lote. AG-07 valida
+  hechos numéricos completos con métrica/unidad/dirección, no números aislados.
+- [x] Tres migraciones aditivas `20261202000100`, `20261202000200`,
+  `20261202000300` aplicadas en desarrollo y pruebas de ambos motores; sin purgas.
+- [x] Pruebas reales de Groq con corpus ficticio exclusivo de SQL de pruebas:
+  cuatro casos previstos completados en llamadas separadas, fallo 429 preservado
+  y espera respetada. Ver evidencia de revisión puntual y sus límites.
+- [x] Respaldo/restauración final: 43 tablas, 266 registros y un archivo coinciden
+  en destino nuevo, 5,149 s; base original conservada. No acredita backup productivo.
+- [x] Contrato OpenAPI 0.9.0 validado. Frontend compilado (101 módulos) y seis
+  pruebas existentes aprobadas; no acreditan revisión visual de pantallas nuevas.
+- [x] `npm audit --omit=dev` backend: cero avisos en la consulta ejecutada.
+- [x] Regresión completa final: `npm run test:mysql` **169/169** y
+  `npm run test:postgres` **169/169**, cero fallos/omisiones. Después se reforzó el
+  bloqueo del ámbito documental global y se verificó con **6/6** pruebas
+  focalizadas en cada motor, incluida consulta autorizada de moderación y retiro.
+- [x] Revisión de cambios de texto buscando valores secretos conocidos y patrones:
+  sin hallazgos en la ejecución registrada; artefactos privados excluidos de Git.
+  No equivale a auditoría de seguridad exhaustiva.
+- [ ] Corpus técnico real revisado y aprobado; banco semántico de cuarenta casos,
+  calidad/abstención, pruebas adversariales ampliadas y rendimiento del índice local.
+- [ ] Revisión manual completa de Nori, Documentos y Supervisión: teclado, lector
+  y contraste. El canal nativo CUA no está disponible; la revisión posterior con
+  Edge headless y capturas 360/768/1440 se registra en la sección siguiente.
+- [ ] Ajustes visuales históricos: permanecen pendientes.
+- [ ] Exportación integral y conservación/purga. Eliminación definitiva pendiente
+  por instrucción expresa del responsable del 2026-12-02 hasta aprobar política.
+- [ ] Workflows n8n ejecutados, correo, sincronización Drive, proyectos externos,
+  corte a Supabase y publicación. No se simularon ni se desplegaron.
+
+Guía manual: `docs/agentes/rag-local.md`. Evidencia y límites:
+`docs/gobernanza/entrega-local-2026-12-02.md`. Los cambios no están publicados en Git.
+
+## Corrección de estilos y demora de Nori — 2026-12-02
+
+- [x] Corrección de la especificidad CSS que sobrescribía controles especializados
+  del chat. Botones sin clase en contenido tienen estilo base; selectores, selector
+  de archivos y etiquetas de funciones coherentes con la marca. Nombre de archivo
+  separado para que pueda envolver en móvil; botón de enviar de 44 × 44 y foco único.
+- [x] Navegación privada móvil desplegable: elimina enlaces cortados lateralmente.
+  Apertura y cierre con Enter comprobados en Edge a 360 y 768; escritorio conservado.
+- [x] Saludos vuelven a AG-01 y no heredan documentos/impacto ni recuperan memoria
+  innecesaria. Orientación usa razonamiento bajo de Groq, con el mismo modelo
+  autorizado y esquema estricto. Especialistas conservan razonamiento medio.
+- [x] Consultas interrumpidas identificadas tras 45 segundos, con fallo persistido
+  y reintentos idempotentes sin llamada automática; presupuesto activo de 30 s intacto.
+- [x] `npm run nori:evaluate -- --saludo`: «Hola» real, datos ficticios en SQL de
+  pruebas, 782 ms de servicio backend, 675 ms de ejecución y 77 tokens de salida.
+  Es una muestra puntual; no mide p95 ni garantiza latencia futura del proveedor.
+- [x] Capturas de Nori, Documentos, Supervisión empresarial y configuración de
+  plataforma a 360/768/1440: doce casos sin desplazamiento horizontal detectado.
+  Artefactos `.local/visual-review/`, con fixtures SQL de pruebas y proveedor
+  ficticio exclusivamente para aislar la revisión visual. La llamada real de
+  Groq anterior es una verificación distinta. No se usó la sesión del responsable.
+- [x] Inspección de muestras de capturas y comprobación de estilos calculados:
+  controles de acción con colores de marca, radios y tamaños táctiles.
+- [x] Corrección verificada con **40/40 pruebas técnicas focalizadas en MySQL**
+  y **40/40 en PostgreSQL**, sin fallos/omisiones. Frontend **6/6** y compilación
+  correcta (101 módulos). No es el banco semántico de cuarenta casos de IA.
+- [ ] Revisión manual completa de lector, contraste y todos los recorridos privados;
+  los ajustes visuales históricos no se dan por terminados globalmente.
+
+Detalle: `docs/gobernanza/correccion-estilos-latencia-2026-12-02.md`.
+
+## Textos de interfaz — 2026-12-03
+
+- [x] Lenguaje más claro en inicio, identidad, equipo, derechos, documentos y Nori.
+  Diagnósticos bajo detalles de soporte; códigos y estados HTTP conservados.
+- [x] Avisos de privacidad, políticas en revisión, ejemplos ilustrativos y ausencia
+  de envío de correo conservados; pantalla técnica separada.
+- [x] Compilación frontend correcta (102 módulos) y pruebas existentes **6/6**,
+  sin fallos ni omisiones.
+- [x] Doce casos Edge headless a **360, 768 y 1440 px**, sin desplazamiento
+  horizontal detectado; menú privado con Enter a 360/768 e inspección de muestras
+  de capturas. Cuentas y proveedor ficticios en SQL exclusivo de pruebas.
+- [ ] Revisión manual integral de accesibilidad y recorridos; ajustes visuales
+  históricos pendientes. No extender estas evidencias a todas las pantallas.
+
+Evidencia y límites: `docs/gobernanza/textos-interfaz-2026-12-03.md`.
+
+## PostgreSQL, notificaciones, soporte y accesibilidad — 2026-12-03
+
+- [x] ADR 0022 registra PostgreSQL único y ampliaciones autorizadas; ADR previos
+  conservados. Instrucciones vigentes en README; versión anterior archivada.
+- [x] Corte local a destino PostgreSQL nuevo: 43 tablas, 325 registros y un archivo
+  coinciden. Cuentas preservadas y accesos de la copia revocados. MySQL aislado
+  detenido; controlador y comandos retirados, origen inactivo conservado.
+- [x] Migración aditiva PostgreSQL `20261203000100-soporte.js` aplicada a desarrollo
+  y pruebas: 45 tablas de dominio, sin reinicios ni destrucción de datos.
+- [x] Respaldo y restauración PostgreSQL en destino nuevo: 45 tablas, 325 registros
+  y un archivo coincidentes. Endpoint real ready/up; no acredita producción.
+- [x] Campanita con contador rojo, lectura persistida, ventana e historial;
+  destinatario desde sesión, consulta periódica y ausencia de envío de correo.
+- [x] Soporte empresarial persistido: casos, respuestas, estados, cierre/reapertura,
+  permisos por empresa/plataforma, auditoría y notificaciones transaccionales.
+- [x] Accesibilidad pública: tamaño de texto, contraste, reducción de movimiento,
+  restablecimiento y persistencia exclusiva de preferencias visuales.
+- [x] Regresión PostgreSQL **182/182**, sin fallos ni omisiones. Refuerzo posterior
+  de baja concurrente verificado con **9/9** focalizadas de soporte.
+- [x] Frontend **6/6**, build correcto (106 módulos); doce casos Edge headless a
+  360/768/1440 sin desbordamiento horizontal detectado. Circuito de soporte,
+  lectura del aviso, Escape/foco y persistencia de preferencias comprobados con
+  cuentas ficticias de SQL de pruebas. No son validaciones manuales del responsable.
+- [ ] Validación manual del responsable de pantallas nuevas, lector, contraste
+  medido y navegadores adicionales. No declarar conformidad WCAG completa.
+- [ ] Ajustes visuales históricos, corpus RAG real y evaluación semántica,
+  correo, Drive, n8n, Supabase y publicación. Eliminación definitiva pendiente.
+
+Detalle y pasos manuales: `docs/gobernanza/entrega-postgresql-utilidades-2026-12-03.md`.
+
+## Ajuste de notificaciones — ADR 0023, 2026-12-03
+
+- [x] Sustituida la ventana modal central por cuadro desplegable no modal anclado
+  junto a la campanita, sin fondo oscuro. Contador rojo y lectura conservados.
+- [x] Historial paginado dentro del cuadro; retirada la página independiente y
+  su enlace. URL histórica redirige al espacio privado con notificaciones abiertas.
+- [x] Frontend compilado (105 módulos), **6/6** pruebas aprobadas. Edge headless
+  con cuentas ficticias de PostgreSQL de pruebas: doce capturas a 360/768/1440,
+  sin desbordamiento horizontal detectado, cuadro bajo la campanita y no modal.
+  Cierre por segundo clic, clic exterior y Escape; lectura, desaparición del
+  contador y retorno de foco comprobados. Inspección de capturas móvil/escritorio.
+- [ ] Validación manual del responsable y navegadores adicionales. No extender
+  el resultado a conformidad integral de accesibilidad.
+
+Artefactos locales ignorados: `.local/popover-review-2026-12-03/`.
+
+## Accesibilidad ampliada y scroll — ADR 0024, 2026-12-03
+
+- [x] Bloqueo compartido del fondo en notificaciones/accesibilidad, scroll interno
+  independiente y restauración de posición/estilos al cerrar la última ventana.
+- [x] Modo oscuro, contraste combinado, espaciado, enlaces resaltados y reinicio
+  de preferencias; logo original conservado. Preferencias locales sin datos de negocio.
+- [x] Español/inglés en interfaz propia: catálogo de 979 entradas y 952 usos
+  estáticos comprobados sin claves faltantes. Fechas según idioma y lang actualizado.
+  Rutas, enums y valores enviados al backend conservados, incluida categoría del inicio.
+  Contenidos empresariales, respuestas IA y políticas conservan idioma original;
+  mensajes dinámicos sin traducción explícita no se inventan o traducen por servicio.
+- [x] Voz local bajo acción explícita: selección/página, voz, velocidad, pausa,
+  continuación, parada y cancelación por idioma/ruta. Campos y contenido oculto
+  excluidos. Sin micrófono, proveedor remoto ni lectura automática.
+- [x] Frontend **10/10**, cero fallos/omisiones. Incluye traducciones/interpolaciones
+  y dos ventanas compartiendo bloqueo. Build correcto, 110 módulos; idioma en
+  archivo separado de 62,68 kB y principal de 453,65 kB (sin aviso de tamaño >500 kB).
+- [x] Edge headless con PostgreSQL exclusivo de pruebas y cuentas ficticias:
+  **18 capturas a 360/768/1440**, sin desbordamiento horizontal detectado.
+  Scroll del fondo bloqueado con rueda fuera de ambas ventanas; apertura desde
+  una posición intermedia conserva posición visual y cabecera. Idioma, preferencias,
+  lectura del aviso, cierre y foco verificados. Muestras visuales inspeccionadas;
+  corregidos textos oscuros de Nori y fondo claro del buscador.
+- [x] Controles de voz probados con motor ficticio aislado: solo voz local elegida,
+  pausa/continuación/parada y cancelación al cambiar idioma. Prueba SEPARADA con
+  motor nativo Edge: frase ficticia, eventos reales start/end y voz local es-MX.
+  No equivale a evaluación humana de audio ni a voz inglesa disponible.
+- [ ] Revisión manual del responsable: sonido y pronunciación, lector de pantalla,
+  contraste medido, táctil real, navegadores adicionales y mensajes dinámicos.
+  Ajustes visuales históricos y evaluación integral WCAG siguen pendientes.
+
+Detalle: `docs/gobernanza/accesibilidad-ampliada-2026-12-03.md`.
+
+## Lectura directa y ayudas de color — ADR 0025, 2026-12-03
+
+- [x] «Escuchar esta página» visible al inicio del contenido y accesible después
+  de saltar al contenido. En privado lee la sección actual, sin menú lateral.
+- [x] Acción «Escuchar selección» junto al fragmento y en la barra de lectura,
+  sin voz/foco automático al seleccionar. Selección limitada al contenido principal,
+  sin campos, texto oculto o controles del propio lector. Un reproductor compartido.
+- [x] Panel agrupado por lectura/presentación, idioma, ayudas visuales y voz.
+  Paletas azul/naranja, violeta/turquesa y neutra; foco reforzado y preferencias
+  persistidas/restablecibles. Logo y fotos sin filtros.
+- [x] Estados con texto y símbolos ✓ / ! / × / • y bordes diferenciados;
+  una entrega no se identifica como aprovechamiento confirmado.
+- [x] Frontend **12/12**, sin fallos ni omisiones; build correcto, **115 módulos**.
+  Pruebas nuevas de fragmentación sin pérdida y significado de estados.
+- [x] Edge: selección real con mouse y activación con Enter; exclusión de campos,
+  contraseñas ficticias y ocultos, lector compartido, persistencia, reset e inglés.
+  **18 combinaciones** de tres paletas, claro/oscuro y 360/768/1440 sin overflow
+  horizontal detectado. Botón y muestras de estado verificadas con contraste
+  mínimo 4,5:1; no es medición de toda la aplicación. Capturas de panel y selección.
+- [x] Voz NATIVA real de Edge: ambos accesos, página y selección, iniciaron y
+  terminaron frase ficticia con voz local es-MX. Sin síntesis remota. Se distingue
+  del motor ficticio usado para inspeccionar texto y excluir campos/ocultos.
+- [x] Repetido recorrido de soporte, notificaciones, scroll, idiomas y preferencias
+  en API/PostgreSQL exclusivo de pruebas; dieciocho capturas sin overflow detectado.
+- [ ] Revisión humana con lector de pantalla, personas con daltonismo, tacto real,
+  pronunciación y navegadores adicionales. Crear selección solo con teclado depende
+  del modo de cursor del navegador; se probó activación con Enter, no ese modo.
+
+Detalle: `docs/gobernanza/lectura-directa-colores-2026-12-03.md`.
+
+## Controles compactos y perfiles de color — ADR 0026, 2026-12-03
+
+- [x] Icono de lectura en cabecera sin franja grande ni texto permanente: 44 × 44 px,
+  pictograma de 20 px, nombre accesible, ayuda y salto de teclado. Pausa/continuación
+  desde el mismo control; selección y parada conservadas.
+- [x] Perfiles opcionales protanopia, deuteranopia, tritanopia y acromatopsia;
+  presets ajustables, personalizado, compatibilidad con preferencias anteriores,
+  persistencia y reset. No se almacenan diagnósticos o perfiles en backend.
+- [x] Espaciado de cabecera móvil, foco y botones contextual/ayuda pulidos.
+  Estilos y enlace de salto consolidados sin duplicados.
+- [x] Frontend **12/12**, sin fallos/omisiones, build correcto (**116 módulos**).
+- [x] Edge: doce casos de cuatro perfiles × 360/768/1440; icono medido en 44 × 44,
+  sin texto interior, con etiqueta y teclado; selección de paleta, persistencia,
+  personalizado, reset e inglés comprobados. Capturas inspeccionadas.
+- [x] Los accesos por icono y selección completaron frase ficticia con voz nativa
+  local es-MX. Distinto de los motores ficticios de otras comprobaciones.
+- [x] Repetido recorrido privado de soporte/notificaciones, scroll e idiomas
+  en PostgreSQL exclusivo de pruebas, sin usar perfiles del responsable.
+- [ ] Validación humana de preferencias de color y pronunciación; lector de
+  pantalla, tacto físico y otros navegadores. No se declara corrección clínica
+  o conformidad integral WCAG.
+
+Artefactos locales ignorados: `.local/compact-accessibility-2026-12-03/`.
+Perfiles y decisiones: `docs/adr/0026-icono-lectura-perfiles-color.md`.
+
+## Revisión transversal local — 2026-12-03
+
+Revisión solicitada por el responsable, sin corregir código funcional ni cambiar
+configuración, dependencias, ADR o datos de desarrollo. Solo documentación y
+artefactos de prueba ignorados. No acredita ausencia total de errores.
+
+- [x] Releídos AGENTS, PLAN, estado de TASKS, contratos y documentación aplicable;
+  extraídos anteproyecto (54 páginas) y libro de marca (22 páginas) para contraste.
+- [x] Regresión completa `npm run test:postgres`: **183/183**, cero fallos,
+  omisiones o cancelaciones; exclusivamente `nuevo_origen_test`. Incluye permisos,
+  concurrencia, rollback, identidad, equipo, catálogo, operaciones, agentes,
+  documentos, embeddings reales locales, soporte y recuperación criptográfica.
+  Los proveedores de IA de estas pruebas son dobles aislados, no llamadas a Groq.
+- [x] Frontend `npm test`: **12/12**, sin omisiones; `npm run build` correcto,
+  **116 módulos**. Estas pruebas unitarias no equivalen a todos los recorridos UI.
+- [x] Repetido circuito real API/PostgreSQL de pruebas de soporte/notificaciones y
+  preferencias: dieciocho capturas a 360/768/1440, sin overflow detectado; Escape,
+  foco, scroll de fondo, idiomas y persistencia. Voz simulada para estos controles;
+  no nueva evaluación humana de audio ni de lectores de pantalla.
+- [x] Muestra de carga HTTP local: **1.000 ofertas ficticias**, veinte trabajadores
+  simultáneos, **400 solicitudes**, cero errores. Catálogo: 200 muestras, p95
+  **509 ms**; detalle: 200 muestras, p95 **121 ms**. Windows, Node 24.13.0,
+  PostgreSQL aislado 5433, pool 5. Foto pequeña compartida; no mide descarga de
+  imágenes, frontend, red externa ni producción. Empresa de carga inactivada al
+  terminar; fixtures solo en pruebas, sin purgar datos existentes.
+- [x] `npm audit --json` de ambos proyectos: cero vulnerabilidades conocidas
+  reportadas en esta consulta. No acredita ausencia de vulnerabilidades propias.
+- [x] Sintaxis de **147** archivos backend verificada; **290** archivos de texto
+  candidatos a Git revisados por patrones de claves de proveedor/privadas: sin
+  hallazgos. `.env` reales no versionados y exclusiones locales verificadas.
+  No es análisis completo del historial Git ni de todos los datos personales.
+- [x] Reproducciones aisladas de UI con API ficticia y dos casos de prueba;
+  reproducciones de búsqueda y baja concurrente con PostgreSQL real de pruebas.
+  Estas verificaciones detectan defectos, no los declaran corregidos.
+
+Hallazgos de la revisión y resolución posterior (evidencia en la entrega siguiente):
+
+- [x] Soporte (corregido y regresión de navegador): cargar respuestas antiguas y cambiar de caso permitía que la
+  respuesta tardía sobrescriba el detalle actual. URL de caso 102 con título y
+  respuestas del 101 reproducidos. Cancelar/invalidar la petición y comprobar
+  identidad del caso antes de actualizar estado; cubrir con regresión de UI.
+- [x] Perfil empresarial (corregido y regresión SQL de concurrencia): un PATCH ya autorizado y detenido antes del UPDATE
+  puede terminar con 200 y persistir después de desactivar al actor. Las llamadas
+  posteriores sí reciben 401. Usar bloqueo y autorización vigente dentro de una
+  transacción común a las bajas; añadir regresión de concurrencia.
+- [x] Búsqueda (corregida y regresión SQL): `Papel` encontraba el fixture y `papel` devolvía cero en PostgreSQL.
+  Revisar ILIKE/normalización e índices sin perder escape de comodines o límites;
+  probar catálogo privado/público y ubicación.
+- [x] Cliente API (corregido y pruebas unitarias/navegador): un 502 HTML provocaba SyntaxError al intentar JSON y perdía
+  estado/código HTTP. Normalizar respuestas no JSON y comprobar errores de proxy,
+  sesión y reintentos, sin mostrar el HTML recibido ni repetir mutaciones.
+- [x] Inglés (corregido y pruebas dinámicas/navegador): campana `Notifications, 1 sin leer` y título `Respuesta de soporte`
+  reproducidos. Localizar títulos/enums/interpolaciones y ampliar cobertura más
+  allá de llamadas estáticas a uiText; mantener contenido empresarial original.
+- [x] Conciliación documental realizada: el contrato de sesión mencionaba MySQL,
+  DER describe MySQL actual y trazabilidad conserva agentes/RAG como pendientes
+  anteriores. PLAN contiene un bloque ADR 0025 repetido. Conservar ADR aceptados
+  y evidencias históricas sin presentar esos textos como estado actual.
+
+Mejoras y verificación pendientes: optimizar recursos gráficos (aprox. 732–910 kB
+por imagen suministrada) y carga por ruta, medir Nori/RAG sin omitir comprobaciones
+de permisos, ampliar pruebas UI reproducibles en el repositorio, lector de pantalla,
+táctil y matriz de navegadores del anteproyecto. Corpus real y evaluación semántica
+de cuarenta casos/80 % no se sustituyen por cuarenta casos de clasificación.
+Correo, Drive, n8n, Supabase, Render/Vercel, políticas definitivas y conservación
+continúan pendientes de sus decisiones, configuración y evidencias específicas.
+
+Artefactos ignorados: `.local/review-2026-12-03/` (reproducciones, capturas, carga
+y análisis estático) y `.local/accessibility-expanded-2026-12-03/`.
+No se hizo commit/push ni se dejaron servidores temporales de esta revisión.
+
+## Correcciones de revisión y RAG por ámbitos — ADR 0027, 2026-12-03
+
+- [x] Decisión del responsable registrada: Groq genera respuestas documentales
+  de plataforma/empresa; E5 ejecuta embeddings en backend. Los pesos se prepararán
+  en el servidor productivo; no se eligió otro proveedor ni se desplegó.
+- [x] Soporte cancela/descarta historial tardío y verifica caso actual antes de
+  mezclar respuestas. Regresión reproduce cambio 101→102 mientras carga historial.
+- [x] Ediciones propias y empresariales bloquean empresa/usuario/sesión y revisan
+  estado, vencimiento y permisos dentro de la transacción. Baja confirmada mientras
+  el PATCH espera devuelve 403, no persiste el cambio, y la sesión posterior 401.
+- [x] Búsqueda PostgreSQL con ILIKE en título/ubicación y escape de comodines.
+  Regresión de mayúsculas/minúsculas en consultas privadas y públicas.
+- [x] Cliente API conserva estado HTTP ante 502 HTML, no muestra ese HTML,
+  invalida sesión ante 401 no JSON y no repite mutaciones. Pruebas de JSON inválido,
+  CSRF malformado y error JSON válido.
+- [x] Notificaciones traducen nombres de eventos y contador; soporte/documentos
+  localizan enums y etiquetas sin traducir contenido empresarial. Prueba dinámica
+  complementa la cobertura de claves estáticas.
+- [x] Documentos muestra empresa/plataforma como ámbitos explícitos. API filtra
+  ámbito antes de paginar, obtiene empresa de sesión y rechaza IDs empresariales
+  como filtros. Carga/aprobación permanecen en el ámbito propio.
+- [x] Recuperación conserva alcance/categoría de las fuentes. Reutiliza el vector
+  de pregunta solo dentro de una ejecución, releyendo permisos/estado/fragmentos
+  antes de responder. Desempate de fuentes con BIGINT sin perder precisión.
+- [x] Carga por rutas con Suspense y error recuperable. Principal compilado
+  **306,88 kB** frente a **461,59 kB** del corte anterior; no mide tiempo de red.
+- [x] Derivados WebP y tamaños 480/960 px, originales conservados. Logo sin pérdida.
+  Suma de ocho derivados principales **1.481.924 bytes** frente a **6.604.963 bytes**
+  de originales (78 % menos); no representa por sí sola el peso inicial de página.
+- [x] Conciliados PLAN, AGENTS, README, trazabilidad, DER y contratos de API;
+  referencias históricas identificadas, bloque duplicado retirado y ADR aceptados
+  conservados. No se aplicaron nuevas migraciones ni se instalaron dependencias.
+- [x] Regresión completa PostgreSQL **187/187**, sin fallos/omisiones; después del
+  refuerzo final de listas técnicas, **19/19 focalizadas**, también sin omisiones.
+  Datos ficticios exclusivamente en `nuevo_origen_test`; desarrollo preservado.
+- [x] Frontend **14/14**, build correcto (**133 módulos**). Suite de navegador
+  permanente `npm run test:browser`: 360/768/1440, historial, inglés, teclado,
+  ámbitos, 502 y carga de imágenes del inicio; sin overflow/errores JS detectados.
+  API ficticia de UI identificada, distinta de las pruebas SQL.
+- [x] Repetido circuito real de soporte/notificaciones y accesibilidad contra SQL
+  de pruebas: dieciocho capturas; scroll, foco, idioma y persistencia verificados.
+  No se atribuye esa evidencia al responsable ni a un lector de pantalla humano.
+- [x] Inferencia E5 y llamadas reales a Groq con corpus exclusivamente ficticio:
+  AG-05 completó dos consultas con fuentes; AG-04 completó abstención alimentaria/
+  estructural en 1.822 ms. También hubo respuestas rechazadas y un límite temporal
+  del proveedor; no se declara una evaluación íntegramente exitosa de cuatro casos.
+- [x] Revisión de una respuesta real detectó sugerencias/requisitos técnicos sin
+  fuente, incluso en listas numeradas. Refuerzo de prompt versionado 20261203.3 y
+  validador, con negativos permanentes. La respuesta problemática posterior se
+  bloqueó con AI_RESPONSE_INVALID, sin entregarla como recomendación validada.
+  Informes nuevos de `rag:evaluate` conservan archivo por ejecución y el último.
+- [ ] Mejorar/evaluar calidad y abstención de AG-04 y AG-05 con corpus aprobado,
+  citas, ausencia de requisitos inventados y contradicciones de políticas. Un
+  rechazo seguro no es una respuesta útil ni evidencia del umbral académico.
+- [ ] Banco semántico de cuarenta casos/80 %, revisión humana de documentos y
+  políticas reales; accesibilidad con lector/táctil y otros navegadores.
+- [ ] Render/Vercel/Supabase, capacidad E5/almacenamiento/pesos del servidor,
+  correo, Drive, n8n, políticas definitivas y conservación. No están desplegados.
+
+Evidencia local ignorada: `.local/browser-regressions/`,
+`.local/accessibility-expanded-2026-12-03/`, `.local/review-2026-12-03/` y
+`.local/rag-evaluation-*.json`. No se hizo commit ni push en esta entrega.
+
+## Avisos generales de plataforma — ADR 0028, 2026-12-03
+
+- [x] Administración global autorizada gestiona borradores, edición versionada,
+  vista previa, confirmación de publicación inmediata, vencimiento opcional y retiro
+  con motivo. Empresas y moderación no pueden listar ni mutar avisos administrativos.
+- [x] Contenido publicado inmutable; corrección mediante retiro/nuevo aviso.
+  Auditoría transaccional sin copiar mensajes y revalidación de actor bajo bloqueo.
+- [x] Campanita conserva su cuadro lateral y contador rojo. Mensaje/título del aviso
+  dentro del cuadro, sin nuevo módulo para empresas ni HTML ejecutable. Lectura
+  individual persistida; destinatarios obtenidos de sesión, no del navegador.
+- [x] Entrega idempotente al consultar feed para cuentas actuales/nuevas/reactivadas
+  durante vigencia; unicidad usuario/canal/evento. Retiro y vencimiento se excluyen
+  también de contador y lectura. No se borran notificaciones ni historial.
+- [x] Migración PostgreSQL `20261203000200-avisos-plataforma.js` aplicada en
+  desarrollo y pruebas: tabla `avisos_plataforma`, FK nullable `notificaciones.aviso_id`,
+  índices y CHECK; 46 tablas de dominio, sin reinicios ni purgas de datos existentes.
+- [x] Siete verificaciones específicas SQL aprobadas: autorización/CSRF/validación,
+  claves y versiones, concurrencia sin duplicar, entrega/lectura por cuenta,
+  registros posteriores, vencimiento/retiro, rollback de auditoría y baja concurrente.
+- [x] Regresión PostgreSQL completa **194/194**, cero fallos/omisiones/cancelaciones.
+  Frontend **14/14** y build correcto (**135 módulos**).
+- [x] Navegador Edge headless, Express real y PostgreSQL exclusivo de pruebas:
+  borrador→vista previa→confirmación→publicación→dos empresas→lectura privada→retiro.
+  Revisado a **360/768/1440**, seis capturas de preview/campanita, sin overflow ni
+  errores JS detectados; Escape/foco comprobados. Muestras de capturas inspeccionadas.
+  Fixture retirado al finalizar; no se publicaron avisos reales en desarrollo.
+- [x] ADR nuevo, instrucciones, plan, README, DER y contrato de API actualizados;
+  no se reescribieron ADR aceptados ni se cambiaron proveedores o dependencias.
+- [ ] Validación manual del responsable, lector de pantalla, tacto real y navegadores
+  adicionales. No se extienden las evidencias manuales históricas a este módulo.
+
+No se envió correo, publicó sitio, integró IA ni hizo commit/push. Programación
+futura y avisos a visitantes fuera de alcance. Pendientes previos de calidad RAG,
+servicios externos y políticas/conservación se mantienen. Artefactos ignorados:
+`.local/announcements-browser/`; pruebas permanentes en backend/tests y
+frontend/tests/browser/announcements.cjs.

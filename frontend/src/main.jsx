@@ -9,6 +9,8 @@ import "./styles/materials.css";
 import "./styles/operations.css";
 import "./styles/workspace.css";
 import "./styles/messaging.css";
+import "./styles/themes.css";
+import "./styles/reading.css";
 import App from "./App.jsx";
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

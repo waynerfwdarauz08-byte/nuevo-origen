@@ -1,16 +1,32 @@
+import { uiText } from "../services/i18n.js";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import hero from "../assets/materials/composicion-materiales.jpg";
-import madera from "../assets/materials/madera-pino.jpg";
-import tela from "../assets/materials/tela-algodon.jpg";
-import carton from "../assets/materials/cajas-carton.jpg";
-import vidrio from "../assets/materials/frascos-vidrio.jpg";
-import plastico from "../assets/materials/laminas-plastico.jpg";
-import aluminio from "../assets/materials/recortes-aluminio.jpg";
+import hero from "../assets/materials/composicion-materiales.webp";
+import hero480 from "../assets/materials/composicion-materiales.480.webp";
+import hero960 from "../assets/materials/composicion-materiales.960.webp";
+import madera from "../assets/materials/madera-pino.webp";
+import madera480 from "../assets/materials/madera-pino.480.webp";
+import madera960 from "../assets/materials/madera-pino.960.webp";
+import tela from "../assets/materials/tela-algodon.webp";
+import tela480 from "../assets/materials/tela-algodon.480.webp";
+import tela960 from "../assets/materials/tela-algodon.960.webp";
+import carton from "../assets/materials/cajas-carton.webp";
+import carton480 from "../assets/materials/cajas-carton.480.webp";
+import carton960 from "../assets/materials/cajas-carton.960.webp";
+import vidrio from "../assets/materials/frascos-vidrio.webp";
+import vidrio480 from "../assets/materials/frascos-vidrio.480.webp";
+import vidrio960 from "../assets/materials/frascos-vidrio.960.webp";
+import plastico from "../assets/materials/laminas-plastico.webp";
+import plastico480 from "../assets/materials/laminas-plastico.480.webp";
+import plastico960 from "../assets/materials/laminas-plastico.960.webp";
+import aluminio from "../assets/materials/recortes-aluminio.webp";
+import aluminio480 from "../assets/materials/recortes-aluminio.480.webp";
+import aluminio960 from "../assets/materials/recortes-aluminio.960.webp";
 // Contenido editorial ficticio para presentación; no es un catálogo operativo.
 const examples = [
   {
     title: "Retazos de madera de pino",
     image: madera,
+    srcSet: `${madera480} 480w, ${madera960} 960w, ${madera} 1200w`,
     mode: "Venta",
     frequency: "Puntual",
     quantity: "40 piezas",
@@ -22,6 +38,7 @@ const examples = [
   {
     title: "Retazos de tela de algodón",
     image: tela,
+    srcSet: `${tela480} 480w, ${tela960} 960w, ${tela} 1200w`,
     mode: "Donación",
     frequency: "Recurrente",
     quantity: "20 kg",
@@ -33,6 +50,7 @@ const examples = [
   {
     title: "Cajas de cartón reutilizables",
     image: carton,
+    srcSet: `${carton480} 480w, ${carton960} 960w, ${carton} 1200w`,
     mode: "Venta",
     frequency: "Recurrente",
     quantity: "100 unidades",
@@ -44,6 +62,7 @@ const examples = [
   {
     title: "Frascos de vidrio",
     image: vidrio,
+    srcSet: `${vidrio480} 480w, ${vidrio960} 960w, ${vidrio} 1200w`,
     mode: "Intercambio",
     frequency: "Puntual",
     quantity: "60 unidades",
@@ -55,6 +74,7 @@ const examples = [
   {
     title: "Láminas de plástico",
     image: plastico,
+    srcSet: `${plastico480} 480w, ${plastico960} 960w, ${plastico} 1200w`,
     mode: "Venta",
     frequency: "Puntual",
     quantity: "18 piezas",
@@ -66,6 +86,7 @@ const examples = [
   {
     title: "Recortes de aluminio",
     image: aluminio,
+    srcSet: `${aluminio480} 480w, ${aluminio960} 960w, ${aluminio} 1200w`,
     mode: "Intercambio",
     frequency: "Recurrente",
     quantity: "35 kg",
@@ -137,36 +158,42 @@ export default function Inicio() {
       <section className="home-intro page-width">
         <div className="home-intro__grid">
           <div className="home-intro__copy">
-            <h1>Lo que queda puede ser un nuevo comienzo.</h1>
+            <h1>{uiText("Lo que queda puede ser un nuevo comienzo.")}</h1>
             <p>
-              Conectá tu empresa con materiales disponibles y encontrá nuevas
-              posibilidades de aprovechamiento.
+              {uiText(
+                "Conect\xE1 tu empresa con materiales disponibles y encontr\xE1 nuevas posibilidades de aprovechamiento.",
+              )}
             </p>
             <div className="home-actions">
               <a className="button" href="/catalogo">
-                Explorar materiales
+                {uiText("Explorar materiales")}
               </a>
               <button
                 className="button secondary"
                 onClick={() => navigate("/mi-espacio/ofertas/nueva")}
               >
-                Publicar material
+                {uiText("Publicar material")}
               </button>
             </div>
           </div>
           <div className="home-intro__image">
             <img
               src={hero}
+              srcSet={`${hero480} 480w, ${hero960} 960w, ${hero} 1200w`}
+              sizes="(max-width: 760px) calc(100vw - 40px), 50vw"
+              decoding="async"
               width="1200"
               height="896"
-              alt="Composición ilustrativa de madera, tela de algodón y cartón aprovechables"
+              alt={uiText(
+                "Composici\xF3n ilustrativa de madera, tela de algod\xF3n y cart\xF3n aprovechables",
+              )}
               fetchPriority="high"
             />
           </div>
         </div>
         <form
           className="quick-search"
-          aria-label="Búsqueda rápida de materiales"
+          aria-label={uiText("B\xFAsqueda r\xE1pida de materiales")}
           aria-describedby="search-note"
           onSubmit={(event) => {
             event.preventDefault();
@@ -181,29 +208,33 @@ export default function Inicio() {
           }}
         >
           <div className="quick-search__query">
-            <label htmlFor="material-search">Material o necesidad</label>
+            <label htmlFor="material-search">
+              {uiText("Material o necesidad")}
+            </label>
             <div className="search-input">
               <LineIcon path="M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0Zm-2 5 6 6" />
               <input
                 id="material-search"
                 name="material"
-                placeholder="¿Qué material necesita tu empresa?"
+                placeholder={uiText("\xBFQu\xE9 material necesita tu empresa?")}
               />
             </div>
           </div>
           <div>
-            <label htmlFor="material-category">Categoría</label>
+            <label htmlFor="material-category">{uiText("Categor\xEDa")}</label>
             <select id="material-category" name="categoria">
-              <option value="">Todas las categorías</option>
+              <option value="">{uiText("Todas las categor\xEDas")}</option>
               {categories.map((category) => (
-                <option key={category}>{category}</option>
+                <option key={category} value={category}>
+                  {uiText(category)}
+                </option>
               ))}
             </select>
           </div>
           <div>
-            <label htmlFor="material-province">Provincia</label>
+            <label htmlFor="material-province">{uiText("Provincia")}</label>
             <select id="material-province" name="provincia">
-              <option value="">Todas</option>
+              <option value="">{uiText("Todas")}</option>
               {[
                 "San José",
                 "Alajuela",
@@ -218,12 +249,13 @@ export default function Inicio() {
             </select>
           </div>
           <button className="button" type="submit">
-            Buscar materiales
+            {uiText("Buscar materiales")}
           </button>
         </form>
         <p className="presentation-note" id="search-note">
-          Buscá ofertas reales en el catálogo. Las imágenes editoriales de este
-          inicio son ilustrativas.
+          {uiText(
+            "Busc\xE1 ofertas reales en el cat\xE1logo. Las im\xE1genes editoriales de este inicio son ilustrativas.",
+          )}
         </p>
       </section>
       <section
@@ -231,10 +263,11 @@ export default function Inicio() {
         aria-labelledby="categories-title"
       >
         <div className="section-heading">
-          <h2 id="categories-title">Categorías de materiales</h2>
+          <h2 id="categories-title">{uiText("Categor\xEDas de materiales")}</h2>
           <p>
-            Explorá las ocho categorías iniciales previstas para publicación y
-            búsqueda empresarial.
+            {uiText(
+              "Explor\xE1 las ocho categor\xEDas iniciales previstas para publicaci\xF3n y b\xFAsqueda empresarial.",
+            )}
           </p>
         </div>
         <div className="category-grid">
@@ -249,7 +282,7 @@ export default function Inicio() {
               <span>
                 <LineIcon path={categoryPaths[index]} />
               </span>
-              {category}
+              {uiText(category)}
             </button>
           ))}
         </div>
@@ -257,11 +290,11 @@ export default function Inicio() {
       <section className="home-section page-width" id="como-funciona">
         <div className="how-panel">
           <div className="section-heading">
-            <h2>Cómo funciona</h2>
+            <h2>{uiText("C\xF3mo funciona")}</h2>
             <p>
-              Una misma empresa puede ofrecer materiales sobrantes o solicitar
-              insumos aprovechables en modalidad de venta, donación o
-              intercambio.
+              {uiText(
+                "Una misma empresa puede ofrecer materiales sobrantes o solicitar insumos aprovechables en modalidad de venta, donaci\xF3n o intercambio.",
+              )}
             </p>
           </div>
           <div className="process-grid">
@@ -270,8 +303,8 @@ export default function Inicio() {
                 <span className="process-number">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <h3>{uiText(title)}</h3>
+                <p>{uiText(description)}</p>
               </article>
             ))}
           </div>
@@ -280,14 +313,15 @@ export default function Inicio() {
       <section className="home-section page-width" id="materiales">
         <div className="section-heading section-heading--split">
           <div>
-            <h2>Materiales disponibles</h2>
+            <h2>{uiText("Materiales con nuevas posibilidades")}</h2>
             <p>
-              Ejemplos de demostración de empresas ficticias. No son ofertas
-              reales ni disponibilidad verificada.
+              {uiText(
+                "Ejemplos ilustrativos. Encontr\xE1 las ofertas reales en el cat\xE1logo.",
+              )}
             </p>
           </div>
           <button className="text-button" onClick={explainCatalog}>
-            Ver catálogo completo
+            {uiText("Ver cat\xE1logo completo")}
           </button>
         </div>
         <div className="sample-grid">
@@ -296,7 +330,12 @@ export default function Inicio() {
               <img
                 className="sample-card__image"
                 src={example.image}
-                alt={"Imagen ilustrativa: " + example.title.toLowerCase()}
+                srcSet={example.srcSet}
+                sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 45vw, 400px"
+                decoding="async"
+                alt={
+                  uiText("Imagen ilustrativa:") + " " + uiText(example.title)
+                }
                 width="1200"
                 height="896"
                 loading="lazy"
@@ -310,15 +349,15 @@ export default function Inicio() {
                         : "modality"
                     }
                   >
-                    {example.mode}
+                    {uiText(example.mode)}
                   </span>
-                  <span>{example.frequency}</span>
+                  <span>{uiText(example.frequency)}</span>
                 </div>
-                <h3>{example.title}</h3>
+                <h3>{uiText(example.title)}</h3>
                 <p>
-                  <strong>{example.quantity}</strong>
+                  <strong>{uiText(example.quantity)}</strong>
                   <span className="quantity-divider"> · </span>
-                  {example.condition}
+                  {uiText(example.condition)}
                 </p>
                 <p className="icon-line">
                   <LineIcon path="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
@@ -330,9 +369,9 @@ export default function Inicio() {
                 </p>
               </div>
               <div className="sample-card__footer">
-                <strong>{example.price}</strong>
+                <strong>{uiText(example.price)}</strong>
                 <button className="button" onClick={explainCatalog}>
-                  Ver material
+                  {uiText("Ver material")}
                 </button>
               </div>
             </article>
@@ -342,25 +381,25 @@ export default function Inicio() {
       <section className="home-section page-width" id="sobre-nuevo-origen">
         <div className="purpose-panel">
           <div>
-            <h2>Más posibilidades para los materiales.</h2>
+            <h2>{uiText("M\xE1s posibilidades para los materiales.")}</h2>
             <p>
-              Nuevo Origen facilita el aprovechamiento entre empresas y registra
-              resultados confirmados. Publicar una oferta o recibir un lote no
-              se contabiliza por sí solo como reutilización: el sistema separa
-              la entrega física de la confirmación de aprovechamiento declarada
-              por las partes.
+              {uiText(
+                "Nuevo Origen facilita el aprovechamiento entre empresas y registra resultados confirmados. Publicar una oferta o recibir un lote no se contabiliza por s\xED solo como reutilizaci\xF3n: el sistema separa la entrega f\xEDsica de la confirmaci\xF3n de aprovechamiento declarada por las partes.",
+              )}
             </p>
           </div>
           <div className="purpose-panel__details">
             <p>
-              <strong>Información honesta y verificable</strong>Pesos medidos y
-              estimados se registran por separado, sin equivalencias ambientales
-              sin metodología.
+              <strong>{uiText("Informaci\xF3n honesta y verificable")}</strong>
+              {uiText(
+                "Pesos medidos y estimados se registran por separado, sin equivalencias ambientales sin metodolog\xEDa.",
+              )}
             </p>
             <p>
-              <strong>Acuerdos entre empresas</strong>Venta, donación e
-              intercambio con coordinación directa de pago y transporte fuera de
-              línea.
+              <strong>{uiText("Acuerdos entre empresas")}</strong>
+              {uiText(
+                "Venta, donaci\xF3n e intercambio con coordinaci\xF3n directa de pago y transporte fuera de l\xEDnea.",
+              )}
             </p>
           </div>
         </div>
@@ -368,10 +407,11 @@ export default function Inicio() {
       <section className="home-closing page-width">
         <div>
           <div>
-            <h2>¿Tu empresa tiene materiales disponibles?</h2>
+            <h2>{uiText("\xBFTu empresa tiene materiales disponibles?")}</h2>
             <p>
-              Registrá tu organización para publicar sobrantes aprovechables o
-              buscar insumos para tus procesos.
+              {uiText(
+                "Registr\xE1 tu organizaci\xF3n para publicar sobrantes aprovechables o buscar insumos para tus procesos.",
+              )}
             </p>
           </div>
           <button
@@ -380,7 +420,7 @@ export default function Inicio() {
               navigate("/registro?volver=" + encodeURIComponent("/#materiales"))
             }
           >
-            Registrar mi empresa
+            {uiText("Registrar mi empresa")}
           </button>
         </div>
       </section>

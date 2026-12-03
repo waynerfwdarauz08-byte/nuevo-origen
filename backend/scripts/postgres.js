@@ -28,7 +28,7 @@ const cli = path.resolve(
 const commands = {
   migrate: [cli, "db:migrate"],
   seed: [cli, "db:seed:all"],
-  test: [path.resolve(__dirname, "test-mysql.js")],
+  test: [path.resolve(__dirname, "test-sql.js")],
 };
 if (!commands[action])
   throw new Error("Usar migrate, seed o test. No se cambia el backend activo.");

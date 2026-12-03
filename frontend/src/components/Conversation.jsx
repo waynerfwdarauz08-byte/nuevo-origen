@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../services/identity";
 import { mergeMessages } from "../services/presentation";
@@ -66,7 +68,9 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
           const cursor = last.current,
             response = await api(
               base + (cursor ? "?despues_de=" + cursor : ""),
-              { signal: controller.signal },
+              {
+                signal: controller.signal,
+              },
             );
           if (stopped) return;
           if (response.mensajes.length) {
@@ -129,7 +133,10 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
       const el = timeline.current;
       if (r.mensajes.length)
         scroll.current = el
-          ? { height: el.scrollHeight, top: el.scrollTop }
+          ? {
+              height: el.scrollHeight,
+              top: el.scrollTop,
+            }
           : null;
       merge(r.mensajes);
       setOlder(r.hay_mas);
@@ -158,18 +165,28 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
     setSendError("");
     sendController.current = new AbortController();
     const key = draft.key || crypto.randomUUID();
-    if (!draft.key) onDraft({ ...draft, key });
+    if (!draft.key)
+      onDraft({
+        ...draft,
+        key,
+      });
     try {
       const result = await api(base, {
         method: "POST",
-        body: { contenido: draft.content, clave_cliente: key },
+        body: {
+          contenido: draft.content,
+          clave_cliente: key,
+        },
         signal: sendController.current.signal,
       });
       if (!alive.current) return;
       scroll.current = "bottom";
       merge([result]);
       setNewBelow(false);
-      onDraft({ content: "", key: crypto.randomUUID() });
+      onDraft({
+        content: "",
+        key: crypto.randomUUID(),
+      });
       onSent(result);
     } catch (err) {
       if (alive.current) {
@@ -194,26 +211,28 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
         <span>
           {updated
             ? "Actualizado " +
-              updated.toLocaleTimeString("es-CR", {
+              updated.toLocaleTimeString(dateLocale(), {
                 hour: "2-digit",
                 minute: "2-digit",
               })
-            : "Consultando mensajes…"}
+            : uiText("Consultando mensajes\u2026")}
         </span>
         <button
           type="button"
           disabled={polling || blocked}
           onClick={() => poll.current?.()}
-          aria-label="Actualizar mensajes"
+          aria-label={uiText("Actualizar mensajes")}
         >
-          {polling ? "Actualizando…" : "Actualizar"}
+          {polling ? uiText("Actualizando\u2026") : uiText("Actualizar")}
         </button>
       </div>
       {error && (
         <div className="chat-error" role="alert">
-          {error}
+          {uiText(error)}
           {!blocked && (
-            <button onClick={() => poll.current?.()}>Reintentar</button>
+            <button onClick={() => poll.current?.()}>
+              {uiText("Reintentar")}
+            </button>
           )}
         </div>
       )}
@@ -229,26 +248,29 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
         {older && !blocked && (
           <div className="chat-load">
             <button disabled={loadingOlder || polling} onClick={previous}>
-              {loadingOlder ? "Cargando…" : "Cargar mensajes anteriores"}
+              {loadingOlder
+                ? uiText("Cargando\u2026")
+                : uiText("Cargar mensajes anteriores")}
             </button>
           </div>
         )}
         {loading ? (
           <p className="chat-empty" role="status">
-            Cargando conversación…
+            {uiText("Cargando conversaci\xF3n\u2026")}
           </p>
         ) : !messages.length && !error ? (
           <div className="chat-empty">
-            <h3>Todo empieza con una conversación</h3>
+            <h3>{uiText("Todo empieza con una conversaci\xF3n")}</h3>
             <p>
-              Coordiná condiciones y retiro de {context.titulo}. Los acuerdos se
-              aceptan desde la solicitud.
+              {uiText("Coordin\xE1 condiciones y retiro de") + " "}
+              {context.titulo}
+              {uiText(". Los acuerdos se aceptan desde la solicitud.")}
             </p>
           </div>
         ) : (
           messages.map((m, i) => {
             const own = String(m.autor_id) === String(session.usuario.id),
-              day = new Date(m.enviado_en).toLocaleDateString("es-CR", {
+              day = new Date(m.enviado_en).toLocaleDateString(dateLocale(), {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
@@ -257,18 +279,22 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
             return (
               <div key={m.id}>
                 {(!prior ||
-                  new Date(prior.enviado_en).toLocaleDateString("es-CR") !==
-                    new Date(m.enviado_en).toLocaleDateString("es-CR")) && (
-                  <p className="chat-day">{day}</p>
-                )}
+                  new Date(prior.enviado_en).toLocaleDateString(
+                    dateLocale(),
+                  ) !==
+                    new Date(m.enviado_en).toLocaleDateString(
+                      dateLocale(),
+                    )) && <p className="chat-day">{day}</p>}
                 <article
                   className={"chat-message " + (own ? "chat-message--own" : "")}
-                  aria-label={own ? "Mensaje tuyo" : "Mensaje de " + m.nombre}
+                  aria-label={
+                    own ? uiText("Mensaje tuyo") : "Mensaje de " + m.nombre
+                  }
                 >
-                  <strong>{own ? "Vos" : m.nombre}</strong>
+                  <strong>{own ? uiText("Vos") : m.nombre}</strong>
                   <p>{m.contenido}</p>
                   <time dateTime={m.enviado_en}>
-                    {new Date(m.enviado_en).toLocaleTimeString("es-CR", {
+                    {new Date(m.enviado_en).toLocaleTimeString(dateLocale(), {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
@@ -291,21 +317,28 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
               if (moreRecent) poll.current?.();
             }}
           >
-            Ver mensajes recientes
+            {uiText("Ver mensajes recientes")}
           </button>
         </div>
       )}
       <form className="chat-composer" onSubmit={send}>
-        <label htmlFor={"mensaje-" + context.id}>Escribí un mensaje</label>
+        <label htmlFor={"mensaje-" + context.id}>
+          {uiText("Escrib\xED un mensaje")}
+        </label>
         <textarea
           id={"mensaje-" + context.id}
           required
           maxLength={4000}
           value={draft.content}
           disabled={sending || blocked}
-          placeholder="Coordiná los detalles con la otra empresa…"
+          placeholder={uiText(
+            "Coordin\xE1 los detalles con la otra empresa\u2026",
+          )}
           onChange={(e) =>
-            onDraft({ content: e.target.value, key: crypto.randomUUID() })
+            onDraft({
+              content: e.target.value,
+              key: crypto.randomUUID(),
+            })
           }
           onKeyDown={(e) => {
             if (
@@ -319,13 +352,16 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
           }}
         />
         <div className="chat-composer-actions">
-          <span>{draft.content.length}/4000 · Ctrl+Enter para enviar</span>
+          <span>
+            {draft.content.length}
+            {uiText("/4000 \xB7 Ctrl+Enter para enviar")}
+          </span>
           <button
             className="button"
             disabled={sending || blocked || !draft.content.trim()}
             aria-busy={sending}
           >
-            {sending ? "Enviando…" : "Enviar mensaje"}
+            {sending ? uiText("Enviando\u2026") : uiText("Enviar mensaje")}
             <span aria-hidden="true">↗</span>
           </button>
         </div>
@@ -335,7 +371,9 @@ export default function Conversation({ context, draft, onDraft, onSent }) {
           </p>
         )}
         <p className="chat-privacy">
-          Solo integrantes autorizados de las dos empresas. No se envía correo.
+          {uiText(
+            "Solo integrantes autorizados de las dos empresas. No se env\xEDa correo.",
+          )}
         </p>
       </form>
     </div>

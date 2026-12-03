@@ -360,8 +360,9 @@
   color: #354638;
 }
 .nori-input-wrap button {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   display: grid;
   place-items: center;
   border: 0;
@@ -369,6 +370,9 @@
   background: #354638;
   color: #fff;
   flex-shrink: 0;
+}
+.workspace .nori-input-wrap textarea:focus-visible {
+  outline: none;
 }
 .nori-input-wrap button svg {
   width: 22px;
@@ -484,4 +488,43 @@
   .nori-period {
     grid-template-columns: 1fr;
   }
+}
+.nori-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.nori-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #a9b39f;
+  border-radius: 14px;
+  background: #f7f4ed;
+  color: #354638;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.nori-actions button:hover:not(:disabled) {
+  background: #e7ecdf;
+}
+.nori-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.nori-actions button:focus-visible {
+  outline: 3px solid #a67554;
+  outline-offset: 3px;
+}
+.nori-handoff,
+.nori-routing-note {
+  color: #52614e;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }

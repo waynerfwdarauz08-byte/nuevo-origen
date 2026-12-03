@@ -1,6 +1,6 @@
 # Preparación de producción — estado y condiciones
 
-2026-11-26. Documento de preparación; no acredita despliegue ni migración.
+Actualizado 2026-12-03. Documento de preparación; no acredita despliegue ni corte productivo.
 
 ## Decisión y fuentes
 
@@ -19,15 +19,24 @@ etapas de admisiones al dominio B2B.
 
 ## Estado observado
 
-- Desarrollo y pruebas siguen en MySQL aislado 3307, bases separadas.
-- No hay controlador PostgreSQL, migraciones PostgreSQL verificadas ni cambio
-  de configuración de base en ejecución. No se han transferido datos.
-- No se encontraron `psql`, `pg_dump` ni Docker en PATH durante la inspección.
+- Desarrollo y pruebas usan exclusivamente PostgreSQL aislado 5433, en bases
+  separadas. Corte local autorizado por ADR 0022 y comparación de 43 tablas,
+  325 registros y un archivo. MySQL aislado detenido, controlador retirado;
+  origen conservado inactivo para recuperación, sin modificar MySQL80.
+- Los binarios PostgreSQL están en `.local/postgresql/bin`; no dependen del PATH.
 - La configuración actual rechaza producción y bases remotas deliberadamente.
 - Archivos privados locales y evidencias se guardan en `.local/`, ignorado por Git.
 - No se han creado recursos ni publicado la aplicación en los tres proveedores.
+- El responsable confirmó que todavía no existen proyectos externos y autorizó
+  continuar localmente. RAG local no implica integración con Google Drive.
 
-## Migración necesaria antes del despliegue
+## Migración local realizada y preparación del despliegue
+
+El corte local y la restauración PostgreSQL en destino nuevo ya se verificaron.
+La siguiente lista conserva los criterios del traslado entre motores como
+trazabilidad, no instrucciones para volver a activar MySQL. Antes de Supabase
+se requiere repetir respaldo, comparación y recuperación desde PostgreSQL,
+sin reutilizar credenciales locales ni sobrescribir bases ocupadas.
 
 1. Crear un entorno PostgreSQL exclusivo de ensayo, separado de producción.
 2. Generar y verificar respaldo de MySQL y archivos; conservar la base original.
@@ -44,7 +53,7 @@ etapas de admisiones al dominio B2B.
    y huellas de datos autorizados, sin imprimir datos personales o secretos.
 7. Ejecutar toda la suite adaptada contra PostgreSQL exclusivo de pruebas,
    incluidas carreras, rollback, aislamiento, decimales, CSRF e idempotencia.
-8. Ensayar restauración y reversión a MySQL antes de decidir el cambio real.
+8. Ensayar restauración PostgreSQL en una base nueva antes del cambio productivo.
    Documentar ventana de corte y evitar escrituras en ambos motores a la vez.
 
 ## Configuración que habrá que implementar y comprobar
@@ -64,6 +73,15 @@ etapas de admisiones al dominio B2B.
 - Ejemplos con nombres de variables, nunca valores reales ni claves `VITE_*`.
 
 ## Condiciones pendientes para publicar
+
+RAG (ADR 0027): Groq genera respuestas; E5-small ejecuta embeddings en el backend.
+Provisionar el modelo fijado durante preparación del servidor, verificar memoria,
+CPU y arranque en frío, originales/índice persistentes y recuperación. No depender
+del equipo personal, descargar pesos en cada petición ni cambiar a un proveedor
+de embeddings remoto por suposición. Desplegar con Groq no resuelve por sí solo
+el alojamiento del modelo o de los archivos privados. Validar separación de corpus
+global/empresa, políticas vigentes revisadas y retención cero real antes de datos
+privados. Documentar capacidad/costo cuando existan proyectos y configuración.
 
 - Proyectos/cuenta de destino y accesos autorizados en Render, Vercel y Supabase.
 - Regiones, tratamiento de datos, presupuesto y comparación de al menos dos

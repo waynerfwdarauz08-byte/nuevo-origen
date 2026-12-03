@@ -1,0 +1,59 @@
+.announcements-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 2rem;
+}
+.announcements-layout > section {
+  min-width: 0;
+}
+.announcements-layout h2 {
+  font-size: 1.5rem;
+}
+.announcement-card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.announcement-card > p,
+.announcement-preview > p {
+  margin: 0.8rem 0;
+}
+.announcement-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.announcements-notice {
+  border-left: 3px solid var(--moss);
+  padding: 0.75rem 1rem;
+}
+.announcement-preview {
+  max-width: min(620px, calc(100vw - 24px));
+}
+.announcement-preview h3 {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.announcement-preview .check-row {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+.announcement-preview .check-row input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+.notification-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .announcements-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

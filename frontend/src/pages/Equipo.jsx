@@ -1,3 +1,5 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
@@ -11,7 +13,7 @@ export const functions = {
 function Functions({ selected, setSelected, disabled = false }) {
   return (
     <fieldset disabled={disabled}>
-      <legend>Funciones combinables</legend>
+      <legend>{uiText("Funciones combinables")}</legend>
       {Object.entries(functions).map(([code, label]) => (
         <label className="check-label" key={code}>
           <input
@@ -25,7 +27,7 @@ function Functions({ selected, setSelected, disabled = false }) {
               )
             }
           />
-          <span>{label}</span>
+          <span>{uiText(label)}</span>
         </label>
       ))}
     </fieldset>
@@ -51,7 +53,10 @@ function Member({ member, run, busy }) {
           e.preventDefault();
           run(
             `/equipo/miembros/${member.id}/funciones`,
-            { funciones: selected, motivo: reason },
+            {
+              funciones: selected,
+              motivo: reason,
+            },
             "PATCH",
           );
         }}
@@ -64,7 +69,7 @@ function Member({ member, run, busy }) {
         {member.estado === "activo" && (
           <>
             <label>
-              Motivo del cambio
+              {uiText("Motivo del cambio")}
               <input
                 required
                 minLength={3}
@@ -74,7 +79,7 @@ function Member({ member, run, busy }) {
               />
             </label>
             <button className="button" disabled={busy}>
-              Guardar funciones
+              {uiText("Guardar funciones")}
             </button>
             <button
               className="button button--outline"
@@ -82,13 +87,14 @@ function Member({ member, run, busy }) {
               disabled={busy}
               onClick={() => setConfirm(!confirm)}
             >
-              Desactivar integrante…
+              {uiText("Desactivar integrante\u2026")}
             </button>
             {confirm && (
               <div className="draft-notice">
                 <p>
-                  Se revocarán todas sus sesiones e invitaciones pendientes. La
-                  empresa y sus datos se conservarán.
+                  {uiText(
+                    "Se revocar\xE1n todas sus sesiones e invitaciones pendientes. La empresa y sus datos se conservar\xE1n.",
+                  )}
                 </p>
                 <button
                   className="button"
@@ -100,10 +106,10 @@ function Member({ member, run, busy }) {
                     })
                   }
                 >
-                  Confirmar desactivación
+                  {uiText("Confirmar desactivaci\xF3n")}
                 </button>
                 <button type="button" onClick={() => setConfirm(false)}>
-                  Cancelar
+                  {uiText("Cancelar")}
                 </button>
               </div>
             )}
@@ -112,7 +118,7 @@ function Member({ member, run, busy }) {
         {member.estado === "inactivo" && (
           <>
             <label>
-              Motivo de reactivación
+              {uiText("Motivo de reactivaci\xF3n")}
               <input
                 required
                 minLength={3}
@@ -130,11 +136,12 @@ function Member({ member, run, busy }) {
                 })
               }
             >
-              Reactivar con sus funciones anteriores
+              {uiText("Reactivar con sus funciones anteriores")}
             </button>
             <p>
-              Debe iniciar sesión nuevamente. Las sesiones e invitaciones
-              revocadas no se recuperan.
+              {uiText(
+                "Debe iniciar sesi\xF3n nuevamente. Las sesiones e invitaciones revocadas no se recuperan.",
+              )}
             </p>
           </>
         )}
@@ -149,10 +156,11 @@ function Revoke({ invite, run, busy }) {
       <h3>{invite.correo}</h3>
       <p>{invite.funciones.map((c) => functions[c]).join(", ")}</p>
       <p>
-        {invite.estado} · Vence:{" "}
-        {new Date(invite.vence_en).toLocaleString("es-CR")}
+        {invite.estado}
+        {" " + uiText("\xB7 Vence:")}{" "}
+        {new Date(invite.vence_en).toLocaleString(dateLocale())}
       </p>
-      <p>No se envió correo.</p>
+      <p>{uiText("No se envi\xF3 correo.")}</p>
       {["pendiente", "vencida"].includes(invite.estado) && (
         <form
           className="identity-form"
@@ -164,7 +172,7 @@ function Revoke({ invite, run, busy }) {
           }}
         >
           <label>
-            Motivo de revocación
+            {uiText("Motivo de revocaci\xF3n")}
             <input
               required
               minLength={3}
@@ -174,7 +182,7 @@ function Revoke({ invite, run, busy }) {
             />
           </label>
           <button className="button button--outline" disabled={busy}>
-            Revocar invitación
+            {uiText("Revocar invitaci\xF3n")}
           </button>
         </form>
       )}
@@ -203,7 +211,9 @@ export default function Equipo() {
       tab === "miembros"
         ? `/equipo?pagina=${page}`
         : `/equipo/${tab}?pagina=${page}`,
-      { signal: controller.signal },
+      {
+        signal: controller.signal,
+      },
     )
       .then(setData)
       .catch((e) => {
@@ -218,7 +228,10 @@ export default function Equipo() {
     setNotice("");
     setDelivery(null);
     try {
-      const result = await api(path, { method, body });
+      const result = await api(path, {
+        method,
+        body,
+      });
       if (result.entrega) setDelivery(result.entrega);
       setNotice("Cambio guardado.");
       retry((v) => v + 1);
@@ -232,17 +245,25 @@ export default function Equipo() {
   }
   return (
     <section className="section identity-page identity-page--wide">
-      <h1>Equipo de {session.empresa?.nombre}</h1>
+      <h1>
+        {uiText("Equipo de") + " "}
+        {session.empresa?.nombre}
+      </h1>
       <p>
-        <Link to="/mi-espacio">Volver a mi espacio</Link>
+        <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
       </p>
       {!allowed ? (
         <p role="alert">
-          Tu sesión no tiene autorización para gestionar el equipo.
+          {uiText(
+            "Tu sesi\xF3n no tiene autorizaci\xF3n para gestionar el equipo.",
+          )}
         </p>
       ) : (
         <>
-          <nav className="team-actions" aria-label="Gestión del equipo">
+          <nav
+            className="team-actions"
+            aria-label={uiText("Gesti\xF3n del equipo")}
+          >
             {[
               ["miembros", "Integrantes"],
               ["invitaciones", "Invitaciones"],
@@ -258,7 +279,7 @@ export default function Equipo() {
                   setError("");
                 }}
               >
-                {label}
+                {uiText(label)}
               </button>
             ))}
             <button
@@ -268,32 +289,34 @@ export default function Equipo() {
                 refresh();
               }}
             >
-              Actualizar
+              {uiText("Actualizar")}
             </button>
           </nav>
           {error && (
             <p role="alert" className="form-error">
-              {error}
+              {uiText(error)}
             </p>
           )}
-          {notice && <p role="status">{notice}</p>}
+          {notice && <p role="status">{uiText(notice)}</p>}
           {delivery && (
             <div className="draft-notice identity-form">
-              <strong>No se envió correo.</strong>
+              <strong>{uiText("No se envi\xF3 correo.")}</strong>
               <p>
-                Entrega manual exclusiva de desarrollo. Copiá el enlace y
-                compartilo de forma privada. Vence en una hora; no volverá a
-                mostrarse.
+                {uiText(
+                  "Copi\xE1 el enlace y compartilo de forma privada con la persona invitada. Vence en una hora; no volver\xE1 a mostrarse.",
+                )}
               </p>
               <label>
-                Enlace privado de un solo uso
+                {uiText("Enlace privado de un solo uso")}
                 <input
                   readOnly
                   value={delivery.enlace}
                   onFocus={(e) => e.target.select()}
                 />
               </label>
-              <button onClick={() => setDelivery(null)}>Ocultar enlace</button>
+              <button onClick={() => setDelivery(null)}>
+                {uiText("Ocultar enlace")}
+              </button>
             </div>
           )}
           {tab === "invitaciones" && (
@@ -307,13 +330,14 @@ export default function Equipo() {
                 });
               }}
             >
-              <h2>Invitar integrante</h2>
+              <h2>{uiText("Invitar integrante")}</h2>
               <p>
-                No hay proveedor de correo conectado. La entrega manual del
-                enlace solo está habilitada en desarrollo.
+                {uiText(
+                  "Compart\xED el enlace de invitaci\xF3n directamente con la persona. Por ahora no se env\xEDan invitaciones por correo.",
+                )}
               </p>
               <label>
-                Correo de la persona
+                {uiText("Correo de la persona")}
                 <input type="email" name="correo" required maxLength={254} />
               </label>
               <Functions
@@ -322,20 +346,20 @@ export default function Equipo() {
                 disabled={busy}
               />
               <button className="button" disabled={busy || !selected.length}>
-                Crear invitación sin enviar correo
+                {uiText("Crear enlace de invitaci\xF3n")}
               </button>
             </form>
           )}
           {!data ? (
-            <p role="status">Cargando…</p>
+            <p role="status">{uiText("Cargando\u2026")}</p>
           ) : (
             <>
               <h2>
                 {tab === "miembros"
-                  ? "Integrantes"
+                  ? uiText("Integrantes")
                   : tab === "invitaciones"
-                    ? "Invitaciones registradas"
-                    : "Cambios registrados"}
+                    ? uiText("Invitaciones registradas")
+                    : uiText("Cambios registrados")}
               </h2>
               <div className="team-grid">
                 {(data.miembros || data.invitaciones || data.eventos).map(
@@ -346,33 +370,45 @@ export default function Equipo() {
                       <Revoke key={row.id} invite={row} run={run} busy={busy} />
                     ) : (
                       <article key={row.id} className="team-card">
-                        <h3>{row.accion}</h3>
+                        <h3>
+                          {row.accion
+                            .replaceAll("_", " ")
+                            .replaceAll(".", " · ")}
+                        </h3>
                         <p>
-                          {new Date(row.fecha).toLocaleString("es-CR")} · Actor
-                          #{row.actor_id}
+                          {new Date(row.fecha).toLocaleString(dateLocale())}
+                          {" " + uiText("\xB7 Actor #")}
+                          {row.actor_id}
                         </p>
                         <p>{row.motivo}</p>
                         <p>
-                          Recurso: {row.recurso_tipo} #{row.recurso_id}
+                          {uiText("Recurso:") + " "}
+                          {row.recurso_tipo} #{row.recurso_id}
                         </p>
-                        <pre>{JSON.stringify(row.detalle, null, 2)}</pre>
+                        <details>
+                          <summary>{uiText("Detalle para soporte")}</summary>
+                          <pre>{JSON.stringify(row.detalle, null, 2)}</pre>
+                        </details>
                       </article>
                     ),
                 )}
               </div>
-              {data.total === 0 && <p>No hay registros.</p>}
+              {data.total === 0 && <p>{uiText("No hay registros.")}</p>}
               <div className="team-actions">
                 <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  Anterior
+                  {uiText("Anterior")}
                 </button>
                 <span>
-                  Página {page} de {data.paginas}
+                  {uiText("P\xE1gina") + " "}
+                  {page}
+                  {" " + uiText("de") + " "}
+                  {data.paginas}
                 </span>
                 <button
                   disabled={page >= data.paginas}
                   onClick={() => setPage(page + 1)}
                 >
-                  Siguiente
+                  {uiText("Siguiente")}
                 </button>
               </div>
             </>

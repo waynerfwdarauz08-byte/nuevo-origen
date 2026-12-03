@@ -76,8 +76,8 @@ No usar los usuarios de demostración como mecanismo de autenticación.
 Arquitectura objetivo:
 - Frontend: React, Vite, JavaScript/JSX y React Router.
 - Backend: Node.js y Express.
-- Base de datos actual: MySQL local aislado. Destino autorizado: PostgreSQL en
-  Supabase; ensayo local con evidencia (ADR 0016), corte definitivo pendiente.
+- Base de datos: PostgreSQL local aislado; único motor autorizado por ADR 0022.
+  Supabase continúa como destino productivo pendiente de configurar y verificar.
 - ORM: Sequelize.
 - Migraciones y seeders reproducibles.
 - IA: integración desde backend, con proveedor y modelo configurables.
@@ -170,7 +170,7 @@ Antes de modificar:
 
 Durante la implementación:
 - Trabajar por etapas pequeñas y verificables.
-- Conectar frontend → API → MySQL.
+- Conectar frontend → API → PostgreSQL.
 - Construir cada módulo desde cero con API y persistencia cuando corresponda.
 - Limitar mocks a pruebas aisladas o demostraciones explícitamente identificadas.
 - Mantener claramente identificado cualquier modo de demostración.
@@ -221,7 +221,8 @@ Al terminar una tarea:
 - Usar datos ficticios en seeders y pruebas.
 - No copiar información personal de producción a desarrollo.
 - Depurar logs y mensajes de error.
-- No usar localStorage como sustituto de MySQL.
+- No usar localStorage como sustituto de PostgreSQL. Solo preferencias visuales,
+  nunca credenciales o tokens, pueden conservarse en el navegador.
 - Aplicar validación del lado del servidor.
 - Consultas y filtros deben evitar inyección y asignación masiva
   de campos no permitidos.
@@ -312,14 +313,65 @@ herramientas, cuotas y Centro de IA; AG-04/05 requieren corpus autorizado/RAG.
 No extrapolar llamadas reales de prueba a ocho agentes completos o a la meta
 de calidad de 40 casos. No pedir claves por chat.
 ADR 0016 permite ensayo PostgreSQL 5433 y recuperación en destinos nuevos.
-MySQL 3307 sigue activo. No sobrescribir bases ocupadas ni cambiar el motor
-por haber pasado el ensayo; revisar evidencia y límites en gobernanza.
+La coexistencia fue sustituida por ADR 0022: PostgreSQL principal, origen anterior
+detenido y conservado como recuperación inactiva. No sobrescribir bases ocupadas.
 
 ADR 0018 establece Nori como mascota y chat privado del Centro de IA.
 Guardar preguntas solo en el historial SQL del titular, nunca en logs/auditoría.
 Memoria limitada recuperada en backend; no aceptar historial de sistema del
 navegador. Revalidar contexto antes de recuperar respuestas guardadas. La mascota
 no amplía permisos ni reemplaza el logo oficial o los límites de los agentes.
+
+ADR 0019 permite derivación conversacional por turno y recuperación de historial
+mediante autorización actual de fuentes. Aclaraciones deterministas se identifican
+como coordinación; no son respuestas simuladas de Groq. Nori es AG-01 y coordina
+siete especialistas, ocho agentes en total.
+ADR 0020 registra multilingual-e5-small local autorizado. Descarga pública
+explícita, revisión fijada y ejecución de embeddings sin modelos remotos.
+Documentos se cargan como borradores; administración del ámbito aprueba funciones
+e indexación. Autorización precede recuperación de fragmentos. Retirar una versión
+invalida sus fragmentos y turnos asociados. No sembrar corpus ficticio en desarrollo
+como si fuera documentación técnica aprobada. Drive continúa pendiente.
+ADR 0021 incorpora cuotas/agentes configurables por plataforma y supervisión de
+metadatos por administración empresarial/global, sin preguntas ni respuestas ajenas.
+El responsable mantiene pendiente la eliminación definitiva hasta aprobar plazos y
+excepciones de conservación (2026-12-02); no ejecutar purgas de datos de negocio.
+
+ADR 0022 exige PostgreSQL como único motor operativo. Notificaciones privadas en
+cabecera con contador rojo; soporte empresarial separado de mensajes comerciales
+y moderación. Plataforma con plataforma.configurar atiende los casos; integrantes
+activos solo consultan su empresa. Auditar cambios sin copiar textos de soporte.
+Las preferencias públicas de accesibilidad no equivalen a conformidad WCAG.
+No enviar correo ni ampliar acceso por incorporar estos controles.
+ADR 0023 reemplaza la ventana modal de avisos por un cuadro no modal anclado
+a la campanita. Historial paginado dentro del cuadro, sin módulo independiente.
+ADR 0024 amplía preferencias con tema oscuro, espaciado, enlaces, español/inglés
+y lectura iniciada expresamente con voces locales. Mantener el fondo sin scroll
+mientras notificaciones o accesibilidad estén abiertas y restaurar su posición.
+Traducir solo interfaz: conservar valores enviados al backend, contenido de
+empresas y políticas originales. No enviar texto a síntesis remota ni simular voz.
+ADR 0025 añade lectura visible de la sección actual y acción junto a una selección,
+con un reproductor compartido. No leer campos u ocultos ni reproducir automáticamente.
+Mantener estados con texto y símbolos; las paletas alternativas no sustituyen
+evaluación de accesibilidad o constituyen una corrección médica del daltonismo.
+ADR 0026 compacta la lectura como icono de cabecera con nombre accesible. Perfiles
+de visión del color opcionales y ajustables; conservar área táctil, teclado y
+personalización. No tratar la preferencia como diagnóstico o enviarla al backend.
+
+ADR 0027 confirma RAG global y privado por empresa con generación Groq y embeddings
+E5 locales al backend. Mostrar claramente los dos ámbitos; recuperar solo fuentes
+vigentes autorizadas y revalidarlas antes de responder. Un cache de vector de
+pregunta vive solo en la ejecución y no reemplaza permisos ni lectura actual de
+fuentes. Producción exige verificar recursos/pesos/almacenamiento en el servidor;
+no depender de la computadora del responsable ni declarar despliegue realizado.
+
+ADR 0028 autoriza avisos generales exclusivos de administración de plataforma.
+Las empresas y moderación solo los reciben en la campanita. Borradores editables;
+publicación inmediata con confirmación/versionado; contenido publicado inmutable.
+Vigentes llegan también a nuevas cuentas, con lectura individual y deduplicación.
+Retiro/vencimiento excluyen texto y contador sin borrar historial. Gestión con
+bloqueo administrativo, revalidación de permisos y auditoría; no correo, visitantes
+ni programación futura de publicaciones. Datos de prueba solo en base de pruebas.
 
 Cada función se considera terminada cuando:
 - Tiene comportamiento real.

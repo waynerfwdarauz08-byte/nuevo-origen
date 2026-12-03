@@ -51,8 +51,15 @@ module.exports = ({
     limiter(100),
     validate(schemas.message),
     async (req, res) => {
-      const result = await s.send(req.auth, req.params.id, req.validated, () =>
-        identity.authenticate(req.cookies[config.cookieName]),
+      const result = await require("../services/deadline").withDeadline(
+        (deadline) =>
+          s.send(
+            req.auth,
+            req.params.id,
+            req.validated,
+            () => identity.authenticate(req.cookies[config.cookieName]),
+            deadline,
+          ),
       );
       res.status(result.reutilizado ? 200 : 201).json(result);
     },

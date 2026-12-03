@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../services/identity";
@@ -14,11 +15,22 @@ function Definition({ kind, rows, units, run, busy }) {
   };
   const [id, setId] = useState(""),
     [form, setForm] = useState(empty);
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k, v) =>
+    setForm((f) => ({
+      ...f,
+      [k]: v,
+    }));
   function select(value) {
     setId(value);
     setForm(
-      value ? { ...empty, ...rows.find((r) => r.id === value) } : { ...empty },
+      value
+        ? {
+            ...empty,
+            ...rows.find((r) => r.id === value),
+          }
+        : {
+            ...empty,
+          },
     );
   }
   async function submit(e) {
@@ -58,28 +70,28 @@ function Definition({ kind, rows, units, run, busy }) {
     <section className="team-card">
       <h2>
         {kind === "categorias"
-          ? "Categorías"
+          ? uiText("Categor\xEDas")
           : kind === "unidades"
-            ? "Unidades"
-            : "Propiedades"}
+            ? uiText("Unidades")
+            : uiText("Propiedades")}
       </h2>
       <form className="identity-form" onSubmit={submit}>
         <label>
-          Crear o editar
+          {uiText("Crear o editar")}
           <select value={id} onChange={(e) => select(e.target.value)}>
-            <option value="">Crear definición nueva</option>
+            <option value="">{uiText("Crear definici\xF3n nueva")}</option>
             {rows.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.nombre}
-                {r.activo ? "" : " (inactiva)"}
+                {r.activo ? "" : uiText("(inactiva)")}
               </option>
             ))}
           </select>
         </label>
         <fieldset disabled={busy}>
-          <legend>Definición</legend>
+          <legend>{uiText("Definici\xF3n")}</legend>
           <label>
-            Nombre
+            {uiText("Nombre")}
             <input
               required
               maxLength={kind === "categorias" ? 80 : 60}
@@ -89,7 +101,7 @@ function Definition({ kind, rows, units, run, busy }) {
           </label>
           {kind === "categorias" && (
             <label>
-              Descripción
+              {uiText("Descripci\xF3n")}
               <textarea
                 maxLength={4000}
                 value={form.descripcion}
@@ -100,7 +112,7 @@ function Definition({ kind, rows, units, run, busy }) {
           {kind === "unidades" && (
             <>
               <label>
-                Código
+                {uiText("C\xF3digo")}
                 <input
                   required
                   maxLength={15}
@@ -110,7 +122,7 @@ function Definition({ kind, rows, units, run, busy }) {
                 />
               </label>
               <label>
-                Magnitud
+                {uiText("Magnitud")}
                 <select
                   disabled={!!id}
                   value={form.magnitud}
@@ -128,7 +140,7 @@ function Definition({ kind, rows, units, run, busy }) {
           {kind === "propiedades" && (
             <>
               <label>
-                Tipo
+                {uiText("Tipo")}
                 <select
                   disabled={!!id}
                   value={form.tipo_dato}
@@ -137,22 +149,23 @@ function Definition({ kind, rows, units, run, busy }) {
                     if (e.target.value === "texto") set("unidad_id", null);
                   }}
                 >
-                  <option value="numero">Número</option>
-                  <option value="texto">Texto</option>
+                  <option value="numero">{uiText("N\xFAmero")}</option>
+                  <option value="texto">{uiText("Texto")}</option>
                 </select>
               </label>
               {form.tipo_dato === "numero" && (
                 <label>
-                  Unidad (opcional)
+                  {uiText("Unidad (opcional)")}
                   <select
                     disabled={!!id}
                     value={form.unidad_id || ""}
                     onChange={(e) => set("unidad_id", e.target.value || null)}
                   >
-                    <option value="">Sin unidad</option>
+                    <option value="">{uiText("Sin unidad")}</option>
                     {units.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.nombre} ({u.codigo}){u.activo ? "" : " — inactiva"}
+                        {u.nombre} ({u.codigo})
+                        {u.activo ? "" : uiText("\u2014 inactiva")}
                       </option>
                     ))}
                   </select>
@@ -166,15 +179,16 @@ function Definition({ kind, rows, units, run, busy }) {
               checked={form.activo}
               onChange={(e) => set("activo", e.target.checked)}
             />
-            <span>Activa para nuevos usos</span>
+            <span>{uiText("Activa para nuevos usos")}</span>
           </label>
         </fieldset>
         <p className="presentation-note">
-          No se eliminan definiciones ni relaciones históricas. Código, magnitud
-          y tipo son inmutables.
+          {uiText(
+            "No se eliminan definiciones ni relaciones hist\xF3ricas. C\xF3digo, magnitud y tipo son inmutables.",
+          )}
         </p>
         <button className="button" disabled={busy}>
-          {id ? "Guardar definición" : "Crear definición"}
+          {id ? uiText("Guardar definici\xF3n") : uiText("Crear definici\xF3n")}
         </button>
       </form>
     </section>
@@ -194,7 +208,7 @@ function Template({ categories, properties, run, busy }) {
   }
   return (
     <section className="team-card">
-      <h2>Propiedades por categoría</h2>
+      <h2>{uiText("Propiedades por categor\xEDa")}</h2>
       <form
         className="identity-form"
         onSubmit={(e) => {
@@ -203,7 +217,10 @@ function Template({ categories, properties, run, busy }) {
             "/administracion/categorias/" + id + "/propiedades",
             {
               propiedades: Object.entries(chosen).map(
-                ([propiedad_id, requerida]) => ({ propiedad_id, requerida }),
+                ([propiedad_id, requerida]) => ({
+                  propiedad_id,
+                  requerida,
+                }),
               ),
             },
             "PUT",
@@ -211,9 +228,9 @@ function Template({ categories, properties, run, busy }) {
         }}
       >
         <label>
-          Categoría
+          {uiText("Categor\xEDa")}
           <select required value={id} onChange={(e) => select(e.target.value)}>
-            <option value="">Elegí categoría</option>
+            <option value="">{uiText("Eleg\xED categor\xEDa")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nombre}
@@ -222,7 +239,7 @@ function Template({ categories, properties, run, busy }) {
           </select>
         </label>
         <fieldset disabled={!id || busy}>
-          <legend>Plantilla de la ficha</legend>
+          <legend>{uiText("Plantilla de la ficha")}</legend>
           {properties
             .filter((p) => p.activo)
             .map((p) => (
@@ -233,7 +250,9 @@ function Template({ categories, properties, run, busy }) {
                     checked={Object.hasOwn(chosen, p.id)}
                     onChange={(e) =>
                       setChosen((old) => {
-                        const next = { ...old };
+                        const next = {
+                          ...old,
+                        };
                         if (e.target.checked) next[p.id] = false;
                         else delete next[p.id];
                         return next;
@@ -250,21 +269,25 @@ function Template({ categories, properties, run, busy }) {
                       type="checkbox"
                       checked={chosen[p.id]}
                       onChange={(e) =>
-                        setChosen((v) => ({ ...v, [p.id]: e.target.checked }))
+                        setChosen((v) => ({
+                          ...v,
+                          [p.id]: e.target.checked,
+                        }))
                       }
                     />
-                    <span>Obligatoria al publicar o activar</span>
+                    <span>{uiText("Obligatoria al publicar o activar")}</span>
                   </label>
                 )}
               </div>
             ))}
         </fieldset>
         <p>
-          No se reescriben fichas anteriores. Las reglas se validan en nuevas
-          publicaciones y próximas ediciones.
+          {uiText(
+            "No se reescriben fichas anteriores. Las reglas se validan en nuevas publicaciones y pr\xF3ximas ediciones.",
+          )}
         </p>
         <button className="button" disabled={!id || busy}>
-          Guardar plantilla
+          {uiText("Guardar plantilla")}
         </button>
       </form>
     </section>
@@ -283,7 +306,9 @@ export default function AdministrarCatalogos() {
   useEffect(() => {
     if (!allowed) return;
     const c = new AbortController();
-    api("/administracion/catalogos", { signal: c.signal })
+    api("/administracion/catalogos", {
+      signal: c.signal,
+    })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -296,7 +321,10 @@ export default function AdministrarCatalogos() {
     setError("");
     setNotice("");
     try {
-      await api(path, { method, body });
+      await api(path, {
+        method,
+        body,
+      });
       setNotice("Catálogo actualizado.");
       retry((v) => v + 1);
       return true;
@@ -309,22 +337,26 @@ export default function AdministrarCatalogos() {
   }
   return (
     <section className="section materials-page">
-      <Link to="/mi-espacio">Volver a mi espacio</Link>
-      <h1>Catálogos de materiales</h1>
+      <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
+      <h1>{uiText("Cat\xE1logos de materiales")}</h1>
       {!allowed ? (
         <p role="alert">
-          Solo la administración de plataforma puede gestionar los catálogos.
+          {uiText(
+            "Solo la administraci\xF3n de plataforma puede gestionar los cat\xE1logos.",
+          )}
         </p>
       ) : (
         <>
-          {error && <p role="alert">{error}</p>}
-          {notice && <p role="status">{notice}</p>}
+          {error && <p role="alert">{uiText(error)}</p>}
+          {notice && <p role="status">{uiText(notice)}</p>}
           {!data ? (
             <p role="status">
               {error ? (
-                <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+                <button onClick={() => retry((v) => v + 1)}>
+                  {uiText("Reintentar")}
+                </button>
               ) : (
-                "Cargando…"
+                uiText("Cargando\u2026")
               )}
             </p>
           ) : (

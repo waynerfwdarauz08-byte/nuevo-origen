@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/identity";
@@ -43,9 +44,13 @@ export default function MaterialFormulario({ kind }) {
     setMeta(null);
     setError("");
     Promise.all([
-      api("/catalogos/materiales", { signal: c.signal }),
+      api("/catalogos/materiales", {
+        signal: c.signal,
+      }),
       id
-        ? api("/" + route + "/" + id, { signal: c.signal })
+        ? api("/" + route + "/" + id, {
+            signal: c.signal,
+          })
         : Promise.resolve(null),
     ])
       .then(([m, r]) => {
@@ -59,7 +64,9 @@ export default function MaterialFormulario({ kind }) {
                 categoria_id: r.categoria.id,
                 unidad_id: r.unidad.id,
               }
-            : { ...defaults },
+            : {
+                ...defaults,
+              },
         );
         setValues(
           r
@@ -73,7 +80,11 @@ export default function MaterialFormulario({ kind }) {
       });
     return () => c.abort();
   }, [route, id, attempt, canRead]);
-  const set = (key, value) => setData((d) => ({ ...d, [key]: value }));
+  const set = (key, value) =>
+    setData((d) => ({
+      ...d,
+      [key]: value,
+    }));
   const category =
     !editable && row
       ? {
@@ -100,18 +111,36 @@ export default function MaterialFormulario({ kind }) {
       const v = values[p.id] || {};
       if (p.tipo_dato === "texto")
         return v.valor_texto?.trim()
-          ? [{ propiedad_id: p.id, valor_texto: v.valor_texto.trim() }]
+          ? [
+              {
+                propiedad_id: p.id,
+                valor_texto: v.valor_texto.trim(),
+              },
+            ]
           : [];
       if (kind === "oferta")
         return v.valor_numero
-          ? [{ propiedad_id: p.id, valor_numero: v.valor_numero }]
+          ? [
+              {
+                propiedad_id: p.id,
+                valor_numero: v.valor_numero,
+              },
+            ]
           : [];
       return v.minimo || v.maximo
         ? [
             {
               propiedad_id: p.id,
-              ...(v.minimo ? { minimo: v.minimo } : {}),
-              ...(v.maximo ? { maximo: v.maximo } : {}),
+              ...(v.minimo
+                ? {
+                    minimo: v.minimo,
+                  }
+                : {}),
+              ...(v.maximo
+                ? {
+                    maximo: v.maximo,
+                  }
+                : {}),
             },
           ]
         : [];
@@ -150,7 +179,10 @@ export default function MaterialFormulario({ kind }) {
           ? "Ficha guardada."
           : "Borrador creado. Agregá fotografías antes de publicar.",
       );
-      if (!id) navigate(`/mi-espacio/${route}/${saved.id}`, { replace: true });
+      if (!id)
+        navigate(`/mi-espacio/${route}/${saved.id}`, {
+          replace: true,
+        });
     } catch (e) {
       setError(e.status ? e.message : "No pudimos guardar la ficha.");
       if (e.status === 403) await refresh();
@@ -172,7 +204,12 @@ export default function MaterialFormulario({ kind }) {
     try {
       const formData = new FormData();
       formData.append("foto", file);
-      setRow(await api(`/ofertas/${id}/fotos`, { method: "POST", formData }));
+      setRow(
+        await api(`/ofertas/${id}/fotos`, {
+          method: "POST",
+          formData,
+        }),
+      );
       element.reset();
       setNotice("Fotografía guardada.");
     } catch (e) {
@@ -200,7 +237,7 @@ export default function MaterialFormulario({ kind }) {
   }
   const field = (name, label, max = 160, extra = {}) => (
     <label>
-      {label}
+      {uiText(label)}
       <input
         name={name}
         value={data[name] ?? ""}
@@ -213,45 +250,58 @@ export default function MaterialFormulario({ kind }) {
   );
   return (
     <section className="section identity-page identity-page--wide">
-      <Link to={"/mi-espacio/" + route}>Volver a mis {route}</Link>
-      <h1>{id ? "Ficha de " + kind : "Crear " + kind}</h1>
+      <Link to={"/mi-espacio/" + route}>
+        {uiText("Volver a mis") + " "}
+        {uiText(route)}
+      </Link>
+      <h1>
+        {id
+          ? uiText("Ficha de {p0}", { p0: uiText(kind) })
+          : uiText("Crear {p0}", { p0: uiText(kind) })}
+      </h1>
       {error && (
         <p role="alert" className="form-error">
-          {error}
+          {uiText(error)}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{uiText(notice)}</p>}
       {!canRead ? (
-        <p role="alert">No tenés permiso para consultar materiales.</p>
+        <p role="alert">
+          {uiText("No ten\xE9s permiso para consultar materiales.")}
+        </p>
       ) : !meta ? (
         <p role="status">
           {error ? (
-            <button onClick={() => retry((v) => v + 1)}>Reintentar</button>
+            <button onClick={() => retry((v) => v + 1)}>
+              {uiText("Reintentar")}
+            </button>
           ) : (
-            "Cargando formulario…"
+            uiText("Cargando formulario\u2026")
           )}
         </p>
       ) : (
         <>
           {row && (
             <p>
-              Estado: <strong>{row.estado}</strong>. Los cambios se validan en
-              el servidor.
+              {uiText("Estado:") + " "}
+              <strong>{row.estado}</strong>
+              {uiText(". Los cambios se validan en el servidor.")}
             </p>
           )}
           {!category && data.categoria_id && (
             <p role="alert">
-              La categoría está desactivada. Elegí una categoría activa para
-              guardar.
+              {uiText(
+                "La categor\xEDa est\xE1 desactivada. Eleg\xED una categor\xEDa activa para guardar.",
+              )}
             </p>
           )}
           <form className="identity-form" onSubmit={submit}>
             <fieldset disabled={!editable || busy}>
-              <legend>Datos de la ficha</legend>
+              <legend>{uiText("Datos de la ficha")}</legend>
               {field("titulo", "Título")}
               <div className="material-form-grid">
                 <label>
-                  Categoría
+                  {uiText("Categor\xEDa")}
                   <select
                     required
                     value={data.categoria_id}
@@ -260,13 +310,16 @@ export default function MaterialFormulario({ kind }) {
                       setValues({});
                     }}
                   >
-                    <option value="">Elegí una categoría</option>
+                    <option value="">
+                      {uiText("Eleg\xED una categor\xEDa")}
+                    </option>
                     {row &&
                       !meta.categorias.some(
                         (c) => c.id === row.categoria.id,
                       ) && (
                         <option value={row.categoria.id}>
-                          {row.categoria.nombre} (inactiva)
+                          {row.categoria.nombre}
+                          {" " + uiText("(inactiva)")}
                         </option>
                       )}
                     {meta.categorias.map((c) => (
@@ -277,16 +330,17 @@ export default function MaterialFormulario({ kind }) {
                   </select>
                 </label>
                 <label>
-                  Unidad de cantidad
+                  {uiText("Unidad de cantidad")}
                   <select
                     required
                     value={data.unidad_id}
                     onChange={(e) => set("unidad_id", e.target.value)}
                   >
-                    <option value="">Elegí una unidad</option>
+                    <option value="">{uiText("Eleg\xED una unidad")}</option>
                     {row && !row.unidad.activo && (
                       <option value={row.unidad.id}>
-                        {row.unidad.nombre} (inactiva)
+                        {row.unidad.nombre}
+                        {" " + uiText("(inactiva)")}
                       </option>
                     )}
                     {meta.unidades
@@ -314,13 +368,14 @@ export default function MaterialFormulario({ kind }) {
                 )}
               </div>
               <p className="presentation-note">
-                Usá punto decimal, sin separadores de miles. No ingresés
-                dirección exacta ni contactos privados en esta ficha.
+                {uiText(
+                  "Us\xE1 punto decimal, sin separadores de miles. No ingres\xE9s direcci\xF3n exacta ni contactos privados en esta ficha.",
+                )}
               </p>
               {kind === "oferta" ? (
                 <>
                   <label>
-                    Composición conocida
+                    {uiText("Composici\xF3n conocida")}
                     <textarea
                       required
                       value={data.composicion}
@@ -329,26 +384,29 @@ export default function MaterialFormulario({ kind }) {
                     />
                   </label>
                   <p>
-                    Indicá expresamente lo desconocido. Una fotografía no
-                    certifica composición ni seguridad.
+                    {uiText(
+                      "Indic\xE1 expresamente lo desconocido. Una fotograf\xEDa no certifica composici\xF3n ni seguridad.",
+                    )}
                   </p>
                   <div className="material-form-grid">
                     <label>
-                      Estado del material
+                      {uiText("Estado del material")}
                       <select
                         value={data.estado_material}
                         onChange={(e) => set("estado_material", e.target.value)}
                       >
-                        <option value="retazo">Retazo</option>
-                        <option value="sobrante">Sobrante</option>
+                        <option value="retazo">{uiText("Retazo")}</option>
+                        <option value="sobrante">{uiText("Sobrante")}</option>
                         <option value="usado_aprovechable">
-                          Usado aprovechable
+                          {uiText("Usado aprovechable")}
                         </option>
-                        <option value="nuevo_sin_uso">Nuevo sin uso</option>
+                        <option value="nuevo_sin_uso">
+                          {uiText("Nuevo sin uso")}
+                        </option>
                       </select>
                     </label>
                     <label>
-                      Modalidad
+                      {uiText("Modalidad")}
                       <select
                         value={data.modalidad}
                         onChange={(e) => {
@@ -359,19 +417,25 @@ export default function MaterialFormulario({ kind }) {
                           }
                         }}
                       >
-                        <option value="donacion">Donación</option>
-                        <option value="venta">Venta</option>
-                        <option value="intercambio">Intercambio</option>
+                        <option value="donacion">
+                          {uiText("Donaci\xF3n")}
+                        </option>
+                        <option value="venta">{uiText("Venta")}</option>
+                        <option value="intercambio">
+                          {uiText("Intercambio")}
+                        </option>
                       </select>
                     </label>
                     <label>
-                      Frecuencia
+                      {uiText("Frecuencia")}
                       <select
                         value={data.frecuencia}
                         onChange={(e) => set("frecuencia", e.target.value)}
                       >
-                        <option value="puntual">Puntual</option>
-                        <option value="recurrente">Recurrente</option>
+                        <option value="puntual">{uiText("Puntual")}</option>
+                        <option value="recurrente">
+                          {uiText("Recurrente")}
+                        </option>
                       </select>
                     </label>
                     {data.modalidad === "venta" && (
@@ -381,13 +445,13 @@ export default function MaterialFormulario({ kind }) {
                           pattern: "(0|[1-9][0-9]*)(\.[0-9]{1,2})?",
                         })}
                         <label>
-                          Moneda
+                          {uiText("Moneda")}
                           <select
                             value={data.moneda || "CRC"}
                             onChange={(e) => set("moneda", e.target.value)}
                           >
-                            <option value="CRC">CRC</option>
-                            <option value="USD">USD</option>
+                            <option value="CRC">{uiText("CRC")}</option>
+                            <option value="USD">{uiText("USD")}</option>
                           </select>
                         </label>
                       </>
@@ -402,8 +466,9 @@ export default function MaterialFormulario({ kind }) {
                       }
                     />
                     <span>
-                      Declaro que el material no es peligroso ni requiere
-                      tratamiento especializado.
+                      {uiText(
+                        "Declaro que el material no es peligroso ni requiere tratamiento especializado.",
+                      )}
                     </span>
                   </label>
                   <label className="check-label">
@@ -415,19 +480,21 @@ export default function MaterialFormulario({ kind }) {
                       }
                     />
                     <span>
-                      Declaro que el material es aprovechable y que la ficha
-                      refleja su estado.
+                      {uiText(
+                        "Declaro que el material es aprovechable y que la ficha refleja su estado.",
+                      )}
                     </span>
                   </label>
                   <p>
-                    Ambas declaraciones son obligatorias para publicar. No
-                    constituyen una certificación de la plataforma.
+                    {uiText(
+                      "Ambas declaraciones son obligatorias para publicar. No constituyen una certificaci\xF3n de la plataforma.",
+                    )}
                   </p>
                 </>
               ) : (
                 <>
                   <label>
-                    Descripción
+                    {uiText("Descripci\xF3n")}
                     <textarea
                       required
                       maxLength={4000}
@@ -436,7 +503,7 @@ export default function MaterialFormulario({ kind }) {
                     />
                   </label>
                   <label>
-                    Fecha objetivo (opcional)
+                    {uiText("Fecha objetivo (opcional)")}
                     <input
                       type="date"
                       value={data.fecha_objetivo || ""}
@@ -449,11 +516,19 @@ export default function MaterialFormulario({ kind }) {
               )}
             </fieldset>
             <fieldset disabled={!editable || busy}>
-              <legend>Propiedades de la categoría</legend>
+              <legend>{uiText("Propiedades de la categor\xEDa")}</legend>
               {!category ? (
-                <p>Elegí una categoría para ver sus propiedades.</p>
+                <p>
+                  {uiText(
+                    "Eleg\xED una categor\xEDa para ver sus propiedades.",
+                  )}
+                </p>
               ) : !category.propiedades.length ? (
-                <p>Esta categoría no tiene propiedades adicionales.</p>
+                <p>
+                  {uiText(
+                    "Esta categor\xEDa no tiene propiedades adicionales.",
+                  )}
+                </p>
               ) : (
                 category.propiedades.map((p) => {
                   const v = values[p.id] || {},
@@ -461,7 +536,10 @@ export default function MaterialFormulario({ kind }) {
                   const update = (key, value) =>
                     setValues((old) => ({
                       ...old,
-                      [p.id]: { ...old[p.id], [key]: value },
+                      [p.id]: {
+                        ...old[p.id],
+                        [key]: value,
+                      },
                     }));
                   return (
                     <div key={p.id}>
@@ -469,8 +547,8 @@ export default function MaterialFormulario({ kind }) {
                         {p.nombre}
                         {unit ? " (" + unit.codigo + ")" : ""} ·{" "}
                         {p.requerida
-                          ? "obligatoria al publicar/activar"
-                          : "opcional; dejar vacío si se desconoce"}
+                          ? uiText("obligatoria al publicar/activar")
+                          : uiText("opcional; dejar vac\xEDo si se desconoce")}
                       </p>
                       {p.tipo_dato === "texto" ? (
                         <label>
@@ -485,7 +563,8 @@ export default function MaterialFormulario({ kind }) {
                         </label>
                       ) : kind === "oferta" ? (
                         <label>
-                          Valor de {p.nombre}
+                          {uiText("Valor de") + " "}
+                          {p.nombre}
                           <input
                             inputMode="decimal"
                             pattern="-?(0|[1-9][0-9]*)(\.[0-9]{1,4})?"
@@ -518,29 +597,32 @@ export default function MaterialFormulario({ kind }) {
             {editable && (
               <button className="button" disabled={busy}>
                 {busy
-                  ? "Guardando…"
+                  ? uiText("Guardando\u2026")
                   : id
-                    ? "Guardar ficha"
-                    : "Guardar borrador"}
+                    ? uiText("Guardar ficha")
+                    : uiText("Guardar borrador")}
               </button>
             )}
           </form>
           {kind === "oferta" && row && (
             <section>
-              <h2>Fotografías del material</h2>
+              <h2>{uiText("Fotograf\xEDas del material")}</h2>
               <p>
-                JPEG, PNG o WebP; hasta 5 MiB, 16 megapíxeles y seis fotos. No
-                subás datos personales. Se eliminan metadatos y se normaliza la
-                imagen.
+                {uiText(
+                  "JPEG, PNG o WebP; hasta 5 MiB, 16 megap\xEDxeles y seis fotos. No sub\xE1s datos personales. Mostr\xE1 el material con claridad.",
+                )}
               </p>
               <div className="material-photo-grid">
                 {row.fotos.map((f) => (
                   <div key={f.id}>
-                    <img src={f.url} alt="Fotografía guardada del material" />
+                    <img
+                      src={f.url}
+                      alt={uiText("Fotograf\xEDa guardada del material")}
+                    />
                     {editable &&
                       ["borrador", "pausada"].includes(row.estado) && (
                         <button disabled={busy} onClick={() => remove(f.id)}>
-                          Retirar fotografía
+                          {uiText("Retirar fotograf\xEDa")}
                         </button>
                       )}
                   </div>
@@ -551,7 +633,7 @@ export default function MaterialFormulario({ kind }) {
               row.fotos.length < 6 ? (
                 <form className="identity-form" onSubmit={upload}>
                   <label>
-                    Agregar fotografía
+                    {uiText("Agregar fotograf\xEDa")}
                     <input
                       type="file"
                       name="foto"
@@ -560,19 +642,22 @@ export default function MaterialFormulario({ kind }) {
                     />
                   </label>
                   <button className="button secondary" disabled={busy}>
-                    Subir fotografía
+                    {uiText("Subir fotograf\xEDa")}
                   </button>
                 </form>
               ) : (
                 row.estado === "publicada" && (
                   <p>
-                    Pausá la oferta desde el listado para cambiar fotografías.
+                    {uiText(
+                      "Paus\xE1 la oferta desde el listado para cambiar fotograf\xEDas.",
+                    )}
                   </p>
                 )
               )}
               <p>
-                Para publicar, volvé al listado y revisá la confirmación de
-                cambio de estado.
+                {uiText(
+                  "Para publicar, volv\xE9 al listado y revis\xE1 la confirmaci\xF3n de cambio de estado.",
+                )}
               </p>
             </section>
           )}

@@ -56,7 +56,12 @@ async function run() {
           ],
         })
       ).map((p) => p.codigo),
-      auth = { user: { id: u.id }, company: { id: c.id }, permissions };
+      auth = {
+        user: { id: u.id },
+        company: { id: c.id },
+        permissions,
+        roles: [role.codigo],
+      };
     const service = require("../src/services/nori.service").createNoriService(
         m,
         { provider },
@@ -66,15 +71,24 @@ async function run() {
         contexto: { agente: "AG-01" },
       });
     const results = [];
-    for (const pregunta of [
-      "Hola, ¿cómo te llamás y en qué podés ayudarme?",
-      "¿Podés resumir lo que acabás de explicar?",
-    ]) {
+    const questions = process.argv.includes("--saludo")
+      ? ["Hola"]
+      : [
+          "Hola, ¿cómo te llamás y en qué podés ayudarme?",
+          "¿Podés resumir lo que acabás de explicar?",
+        ];
+    for (const pregunta of questions) {
+      const started = Date.now();
       const response = await service.send(auth, chat.id, {
         clave_cliente: randomUUID(),
         pregunta,
       });
       results.push({
+        duracion_servicio_ms: Date.now() - started,
+        duracion_ejecucion_ms:
+          response.turno.respuesta?.ejecucion?.duracion_ms ?? null,
+        tokens_salida:
+          response.turno.respuesta?.ejecucion?.tokens_salida ?? null,
         estado: response.turno.estado,
         fuentes: response.turno.respuesta?.fuentes.length,
         nori_identificada:
@@ -91,7 +105,7 @@ async function run() {
         turnos: recovered.turnos.length,
         resultados: results,
         persistencia:
-          recovered.turnos.length === 2 &&
+          recovered.turnos.length === questions.length &&
           recovered.turnos.every((t) => t.respuesta),
         calidad_amplia: "pendiente de evaluación humana",
       };

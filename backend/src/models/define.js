@@ -25,11 +25,19 @@ module.exports = function defineModels(sequelize) {
     ...require("./team")(sequelize, models),
     ...require("./materials")(sequelize, models),
   };
-  return {
+  const complete = {
     ...domain,
     ...require("./operations")(sequelize, domain),
     ...require("./rights")(sequelize),
     ...require("./agents")(sequelize),
     ...require("./nori")(sequelize),
+    ...require("./documents")(sequelize),
+    ...require("./support")(sequelize),
+    ...require("./announcements")(sequelize),
   };
+  complete.Notificacion.belongsTo(complete.AvisoPlataforma, {
+    as: "aviso_plataforma",
+    foreignKey: "aviso_id",
+  });
+  return complete;
 };

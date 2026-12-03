@@ -1,6 +1,25 @@
 # Trazabilidad funcional local
 
-Corte: 2026-11-26. Anteproyecto vigente; evidencia técnica en TASKS.md. La
+Estado vigente: 2026-12-03. PostgreSQL es el único motor operativo. Ver ADR 0022,
+0027 y las evidencias de TASKS.md. Las menciones MySQL siguientes corresponden
+al corte histórico, conservado sin convertirlo en estado actual.
+
+- RF-09/15: Nori coordina ocho agentes en total y usa herramientas autorizadas;
+  integración Groq real disponible. Calidad semántica integral todavía pendiente.
+- RF-16: carga, aprobación, indexación E5 local, corpus global/empresarial, fuentes,
+  aislamiento y retiro implementados con pruebas. Corpus real y cuarenta casos/80 %
+  aún no acreditados; una evaluación ficticia no los sustituye.
+- RF-17/19: Drive y workflows n8n continúan pendientes de conexión real.
+- RF-18: notificaciones privadas en campanita, lectura y contador persistidos.
+  Correo y recordatorios automáticos continúan pendientes.
+- RF-23/24: trazabilidad de ejecuciones y configuración de agentes/cuotas reales;
+  proyectos externos e integraciones todavía pendientes.
+- Ampliación autorizada: soporte empresarial y preferencias de accesibilidad;
+  no se declara accesibilidad integral por contar con controles.
+
+## Trazabilidad histórica — 2026-11-26
+
+Anteproyecto vigente; evidencia técnica en TASKS.md. La
 compilación no acredita revisión visual; RF completos incluyen criterios que
 todavía pueden depender de publicación o integración.
 

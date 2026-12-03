@@ -158,6 +158,7 @@ module.exports = (sequelize, m) => {
       tipo: req(D.STRING(40)),
       canal: req(D.STRING(20)),
       evento_clave: req(D.STRING(120)),
+      aviso_id: D.BIGINT,
       estado: req(D.STRING(30)),
       leida_en: D.DATE,
       ruta: req(D.STRING(200)),

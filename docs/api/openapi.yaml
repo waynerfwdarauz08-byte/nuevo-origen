@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Nuevo Origen — API local
-  version: 0.8.0
+  version: 0.11.0
   description: >-
     Base local, sin despliegue. Registro y login emiten cookie HttpOnly.
     Antes de cada mutación obtener /api/auth/csrf con cookies y enviar el token
@@ -13,92 +13,202 @@ info:
 servers:
   - url: http://127.0.0.1:3001
 paths:
-  /api/ia/conversaciones: {$ref: './nori.yaml#/paths/~1api~1ia~1conversaciones'}
-  /api/ia/conversaciones/{id}: {$ref: './nori.yaml#/paths/~1api~1ia~1conversaciones~1{id}'}
-  /api/ia/conversaciones/{id}/mensajes: {$ref: './nori.yaml#/paths/~1api~1ia~1conversaciones~1{id}~1mensajes'}
-  /api/ia: {$ref: './agentes.yaml#/paths/~1api~1ia'}
-  /api/ia/ejecuciones: {$ref: './agentes.yaml#/paths/~1api~1ia~1ejecuciones'}
-  /api/mensajeria/conversaciones: {$ref: './mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones'}
-  /api/mensajeria/conversaciones/{id}: {$ref: './mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones~1{id}'}
-  /api/mensajeria/conversaciones/{id}/mensajes: {$ref: './mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones~1{id}~1mensajes'}
-  /api/solicitudes: {$ref: './operaciones.json#/paths/~1api~1solicitudes'}
-  /api/solicitudes/{id}: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}'}
-  /api/solicitudes/{id}/condiciones: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}~1condiciones'}
-  /api/solicitudes/{id}/aceptar: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}~1aceptar'}
-  /api/solicitudes/{id}/rechazar: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}~1rechazar'}
-  /api/solicitudes/{id}/cancelar: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}~1cancelar'}
-  /api/solicitudes/{id}/mensajes: {$ref: './operaciones.json#/paths/~1api~1solicitudes~1{id}~1mensajes'}
-  /api/acuerdos/{id}: {$ref: './operaciones.json#/paths/~1api~1acuerdos~1{id}'}
-  /api/acuerdos/{id}/cancelar: {$ref: './operaciones.json#/paths/~1api~1acuerdos~1{id}~1cancelar'}
-  /api/acuerdos/{id}/entregas: {$ref: './operaciones.json#/paths/~1api~1acuerdos~1{id}~1entregas'}
-  /api/entregas/{id}/confirmaciones: {$ref: './operaciones.json#/paths/~1api~1entregas~1{id}~1confirmaciones'}
-  /api/entregas/{id}/evidencias: {$ref: './operaciones.json#/paths/~1api~1entregas~1{id}~1evidencias'}
-  /api/entregas/{id}/evidencias/{fileId}: {$ref: './operaciones.json#/paths/~1api~1entregas~1{id}~1evidencias~1{fileId}'}
-  /api/indicadores: {$ref: './operaciones.json#/paths/~1api~1indicadores'}
-  /api/indicadores/exportacion: {$ref: './operaciones.json#/paths/~1api~1indicadores~1exportacion'}
-  /api/seguimiento/embudo: {$ref: './operaciones.json#/paths/~1api~1seguimiento~1embudo'}
-  /api/seguimiento/atencion: {$ref: './operaciones.json#/paths/~1api~1seguimiento~1atencion'}
-  /api/notificaciones: {$ref: './operaciones.json#/paths/~1api~1notificaciones'}
-  /api/notificaciones/{id}/leida: {$ref: './operaciones.json#/paths/~1api~1notificaciones~1{id}~1leida'}
-  /api/incidencias: {$ref: './operaciones.json#/paths/~1api~1incidencias'}
-  /api/administracion/incidencias: {$ref: './operaciones.json#/paths/~1api~1administracion~1incidencias'}
-  /api/administracion/incidencias/{id}: {$ref: './operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}'}
-  /api/administracion/incidencias/{id}/asignarme: {$ref: './operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1asignarme'}
-  /api/administracion/incidencias/{id}/resolver: {$ref: './operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1resolver'}
-  /api/administracion/incidencias/{id}/evidencias/{fileId}: {$ref: './operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1evidencias~1{fileId}'}
-  /api/mi-cuenta/consentimientos: {$ref: './operaciones.json#/paths/~1api~1mi-cuenta~1consentimientos'}
-  /api/mi-cuenta/exportacion: {$ref: './operaciones.json#/paths/~1api~1mi-cuenta~1exportacion'}
-  /api/mi-cuenta/derechos: {$ref: './operaciones.json#/paths/~1api~1mi-cuenta~1derechos'}
-  /api/administracion/derechos: {$ref: './operaciones.json#/paths/~1api~1administracion~1derechos'}
-  /api/administracion/derechos/{id}/revisar: {$ref: './operaciones.json#/paths/~1api~1administracion~1derechos~1{id}~1revisar'}
-  /api/auth/recuperacion: {$ref: './operaciones.json#/paths/~1api~1auth~1recuperacion'}
-  /api/administracion/recuperacion: {$ref: './operaciones.json#/paths/~1api~1administracion~1recuperacion'}
-  /api/auth/restablecer: {$ref: './operaciones.json#/paths/~1api~1auth~1restablecer'}
-  /api/equipo/miembros/{id}/reactivar: {$ref: './operaciones.json#/paths/~1api~1equipo~1miembros~1{id}~1reactivar'}
-  /api/administracion/cuentas: {$ref: './operaciones.json#/paths/~1api~1administracion~1cuentas'}
-  /api/administracion/cuentas/{id}: {$ref: './operaciones.json#/paths/~1api~1administracion~1cuentas~1{id}'}
-  /api/administracion/politicas: {$ref: './operaciones.json#/paths/~1api~1administracion~1politicas'}
-  /api/administracion/auditoria: {$ref: './operaciones.json#/paths/~1api~1administracion~1auditoria'}
-  /api/catalogos/materiales: {$ref: './materiales.yaml#/paths/~1api~1catalogos~1materiales'}
-  /api/administracion/catalogos: {$ref: './materiales.yaml#/paths/~1api~1administracion~1catalogos'}
-  /api/administracion/categorias: {$ref: './materiales.yaml#/paths/~1api~1administracion~1categorias'}
-  /api/administracion/categorias/{id}: {$ref: './materiales.yaml#/paths/~1api~1administracion~1categorias~1{id}'}
-  /api/administracion/unidades: {$ref: './materiales.yaml#/paths/~1api~1administracion~1unidades'}
-  /api/administracion/unidades/{id}: {$ref: './materiales.yaml#/paths/~1api~1administracion~1unidades~1{id}'}
-  /api/administracion/propiedades: {$ref: './materiales.yaml#/paths/~1api~1administracion~1propiedades'}
-  /api/administracion/propiedades/{id}: {$ref: './materiales.yaml#/paths/~1api~1administracion~1propiedades~1{id}'}
-  /api/administracion/categorias/{id}/propiedades: {$ref: './materiales.yaml#/paths/~1api~1administracion~1categorias~1{id}~1propiedades'}
-  /api/catalogo/ofertas: {$ref: './materiales.yaml#/paths/~1api~1catalogo~1ofertas'}
-  /api/catalogo/ofertas/{id}: {$ref: './materiales.yaml#/paths/~1api~1catalogo~1ofertas~1{id}'}
-  /api/catalogo/empresas/{id}: {$ref: './materiales.yaml#/paths/~1api~1catalogo~1empresas~1{id}'}
-  /api/catalogo/ofertas/{id}/fotos/{fileId}: {$ref: './materiales.yaml#/paths/~1api~1catalogo~1ofertas~1{id}~1fotos~1{fileId}'}
-  /api/ofertas: {$ref: './materiales.yaml#/paths/~1api~1ofertas'}
-  /api/ofertas/{id}: {$ref: './materiales.yaml#/paths/~1api~1ofertas~1{id}'}
-  /api/ofertas/{id}/estado: {$ref: './materiales.yaml#/paths/~1api~1ofertas~1{id}~1estado'}
-  /api/ofertas/{id}/fotos: {$ref: './materiales.yaml#/paths/~1api~1ofertas~1{id}~1fotos'}
-  /api/ofertas/{id}/fotos/{fileId}: {$ref: './materiales.yaml#/paths/~1api~1ofertas~1{id}~1fotos~1{fileId}'}
-  /api/necesidades: {$ref: './materiales.yaml#/paths/~1api~1necesidades'}
-  /api/necesidades/{id}: {$ref: './materiales.yaml#/paths/~1api~1necesidades~1{id}'}
-  /api/necesidades/{id}/estado: {$ref: './materiales.yaml#/paths/~1api~1necesidades~1{id}~1estado'}
+  /api/administracion/avisos:
+    { $ref: "./avisos.yaml#/paths/~1api~1administracion~1avisos" }
+  /api/administracion/avisos/{id}:
+    { $ref: "./avisos.yaml#/paths/~1api~1administracion~1avisos~1{id}" }
+  /api/administracion/avisos/{id}/publicar:
+    {
+      $ref: "./avisos.yaml#/paths/~1api~1administracion~1avisos~1{id}~1publicar",
+    }
+  /api/administracion/avisos/{id}/retirar:
+    {
+      $ref: "./avisos.yaml#/paths/~1api~1administracion~1avisos~1{id}~1retirar",
+    }
+  /api/soporte: { $ref: "./soporte.yaml#/paths/~1api~1soporte" }
+  /api/soporte/{id}: { $ref: "./soporte.yaml#/paths/~1api~1soporte~1{id}" }
+  /api/soporte/{id}/respuestas:
+    { $ref: "./soporte.yaml#/paths/~1api~1soporte~1{id}~1respuestas" }
+  /api/documentos: { $ref: "./documentos.yaml#/paths/~1api~1documentos" }
+  /api/documentos/{id}/archivo:
+    { $ref: "./documentos.yaml#/paths/~1api~1documentos~1{id}~1archivo" }
+  /api/documentos/{id}/aprobar:
+    { $ref: "./documentos.yaml#/paths/~1api~1documentos~1{id}~1aprobar" }
+  /api/documentos/{id}/retirar:
+    { $ref: "./documentos.yaml#/paths/~1api~1documentos~1{id}~1retirar" }
+  /api/ia/supervision:
+    { $ref: "./documentos.yaml#/paths/~1api~1ia~1supervision" }
+  /api/administracion/ia/configuracion:
+    {
+      $ref: "./documentos.yaml#/paths/~1api~1administracion~1ia~1configuracion",
+    }
+  /api/ia/conversaciones:
+    { $ref: "./nori.yaml#/paths/~1api~1ia~1conversaciones" }
+  /api/ia/conversaciones/{id}:
+    { $ref: "./nori.yaml#/paths/~1api~1ia~1conversaciones~1{id}" }
+  /api/ia/conversaciones/{id}/mensajes:
+    { $ref: "./nori.yaml#/paths/~1api~1ia~1conversaciones~1{id}~1mensajes" }
+  /api/ia: { $ref: "./agentes.yaml#/paths/~1api~1ia" }
+  /api/ia/ejecuciones: { $ref: "./agentes.yaml#/paths/~1api~1ia~1ejecuciones" }
+  /api/mensajeria/conversaciones:
+    { $ref: "./mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones" }
+  /api/mensajeria/conversaciones/{id}:
+    { $ref: "./mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones~1{id}" }
+  /api/mensajeria/conversaciones/{id}/mensajes:
+    {
+      $ref: "./mensajeria.yaml#/paths/~1api~1mensajeria~1conversaciones~1{id}~1mensajes",
+    }
+  /api/solicitudes: { $ref: "./operaciones.json#/paths/~1api~1solicitudes" }
+  /api/solicitudes/{id}:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}" }
+  /api/solicitudes/{id}/condiciones:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1condiciones" }
+  /api/solicitudes/{id}/aceptar:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1aceptar" }
+  /api/solicitudes/{id}/rechazar:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1rechazar" }
+  /api/solicitudes/{id}/cancelar:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1cancelar" }
+  /api/solicitudes/{id}/mensajes:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1mensajes" }
+  /api/acuerdos/{id}:
+    { $ref: "./operaciones.json#/paths/~1api~1acuerdos~1{id}" }
+  /api/acuerdos/{id}/cancelar:
+    { $ref: "./operaciones.json#/paths/~1api~1acuerdos~1{id}~1cancelar" }
+  /api/acuerdos/{id}/entregas:
+    { $ref: "./operaciones.json#/paths/~1api~1acuerdos~1{id}~1entregas" }
+  /api/entregas/{id}/confirmaciones:
+    { $ref: "./operaciones.json#/paths/~1api~1entregas~1{id}~1confirmaciones" }
+  /api/entregas/{id}/evidencias:
+    { $ref: "./operaciones.json#/paths/~1api~1entregas~1{id}~1evidencias" }
+  /api/entregas/{id}/evidencias/{fileId}:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1entregas~1{id}~1evidencias~1{fileId}",
+    }
+  /api/indicadores: { $ref: "./operaciones.json#/paths/~1api~1indicadores" }
+  /api/indicadores/exportacion:
+    { $ref: "./operaciones.json#/paths/~1api~1indicadores~1exportacion" }
+  /api/seguimiento/embudo:
+    { $ref: "./operaciones.json#/paths/~1api~1seguimiento~1embudo" }
+  /api/seguimiento/atencion:
+    { $ref: "./operaciones.json#/paths/~1api~1seguimiento~1atencion" }
+  /api/notificaciones:
+    { $ref: "./operaciones.json#/paths/~1api~1notificaciones" }
+  /api/notificaciones/{id}/leida:
+    { $ref: "./operaciones.json#/paths/~1api~1notificaciones~1{id}~1leida" }
+  /api/incidencias: { $ref: "./operaciones.json#/paths/~1api~1incidencias" }
+  /api/administracion/incidencias:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1incidencias" }
+  /api/administracion/incidencias/{id}:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}",
+    }
+  /api/administracion/incidencias/{id}/asignarme:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1asignarme",
+    }
+  /api/administracion/incidencias/{id}/resolver:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1resolver",
+    }
+  /api/administracion/incidencias/{id}/evidencias/{fileId}:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1administracion~1incidencias~1{id}~1evidencias~1{fileId}",
+    }
+  /api/mi-cuenta/consentimientos:
+    { $ref: "./operaciones.json#/paths/~1api~1mi-cuenta~1consentimientos" }
+  /api/mi-cuenta/exportacion:
+    { $ref: "./operaciones.json#/paths/~1api~1mi-cuenta~1exportacion" }
+  /api/mi-cuenta/derechos:
+    { $ref: "./operaciones.json#/paths/~1api~1mi-cuenta~1derechos" }
+  /api/administracion/derechos:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1derechos" }
+  /api/administracion/derechos/{id}/revisar:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1administracion~1derechos~1{id}~1revisar",
+    }
+  /api/auth/recuperacion:
+    { $ref: "./operaciones.json#/paths/~1api~1auth~1recuperacion" }
+  /api/administracion/recuperacion:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1recuperacion" }
+  /api/auth/restablecer:
+    { $ref: "./operaciones.json#/paths/~1api~1auth~1restablecer" }
+  /api/equipo/miembros/{id}/reactivar:
+    {
+      $ref: "./operaciones.json#/paths/~1api~1equipo~1miembros~1{id}~1reactivar",
+    }
+  /api/administracion/cuentas:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1cuentas" }
+  /api/administracion/cuentas/{id}:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1cuentas~1{id}" }
+  /api/administracion/politicas:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1politicas" }
+  /api/administracion/auditoria:
+    { $ref: "./operaciones.json#/paths/~1api~1administracion~1auditoria" }
+  /api/catalogos/materiales:
+    { $ref: "./materiales.yaml#/paths/~1api~1catalogos~1materiales" }
+  /api/administracion/catalogos:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1catalogos" }
+  /api/administracion/categorias:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1categorias" }
+  /api/administracion/categorias/{id}:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1categorias~1{id}" }
+  /api/administracion/unidades:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1unidades" }
+  /api/administracion/unidades/{id}:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1unidades~1{id}" }
+  /api/administracion/propiedades:
+    { $ref: "./materiales.yaml#/paths/~1api~1administracion~1propiedades" }
+  /api/administracion/propiedades/{id}:
+    {
+      $ref: "./materiales.yaml#/paths/~1api~1administracion~1propiedades~1{id}",
+    }
+  /api/administracion/categorias/{id}/propiedades:
+    {
+      $ref: "./materiales.yaml#/paths/~1api~1administracion~1categorias~1{id}~1propiedades",
+    }
+  /api/catalogo/ofertas:
+    { $ref: "./materiales.yaml#/paths/~1api~1catalogo~1ofertas" }
+  /api/catalogo/ofertas/{id}:
+    { $ref: "./materiales.yaml#/paths/~1api~1catalogo~1ofertas~1{id}" }
+  /api/catalogo/empresas/{id}:
+    { $ref: "./materiales.yaml#/paths/~1api~1catalogo~1empresas~1{id}" }
+  /api/catalogo/ofertas/{id}/fotos/{fileId}:
+    {
+      $ref: "./materiales.yaml#/paths/~1api~1catalogo~1ofertas~1{id}~1fotos~1{fileId}",
+    }
+  /api/ofertas: { $ref: "./materiales.yaml#/paths/~1api~1ofertas" }
+  /api/ofertas/{id}: { $ref: "./materiales.yaml#/paths/~1api~1ofertas~1{id}" }
+  /api/ofertas/{id}/estado:
+    { $ref: "./materiales.yaml#/paths/~1api~1ofertas~1{id}~1estado" }
+  /api/ofertas/{id}/fotos:
+    { $ref: "./materiales.yaml#/paths/~1api~1ofertas~1{id}~1fotos" }
+  /api/ofertas/{id}/fotos/{fileId}:
+    { $ref: "./materiales.yaml#/paths/~1api~1ofertas~1{id}~1fotos~1{fileId}" }
+  /api/necesidades: { $ref: "./materiales.yaml#/paths/~1api~1necesidades" }
+  /api/necesidades/{id}:
+    { $ref: "./materiales.yaml#/paths/~1api~1necesidades~1{id}" }
+  /api/necesidades/{id}/estado:
+    { $ref: "./materiales.yaml#/paths/~1api~1necesidades~1{id}~1estado" }
   /api/health:
     get:
       summary: Salud del proceso, independiente de MySQL
       responses:
-        '200':
+        "200":
           description: Proceso disponible; JSON con status ok y requestId.
   /api/health/ready:
     get:
       summary: Comprueba conexión real con MySQL, sin exponer credenciales ni catálogo
       responses:
-        '200':
+        "200":
           description: JSON con status ready, database up y requestId.
-        '503':
+        "503":
           description: JSON con status unavailable, database down y requestId.
   /api/auth/csrf:
     get:
       summary: Obtener desafío CSRF ligado a cookie anónima o sesión actual
       responses:
-        '200':
+        "200":
           description: Emite nonce en cookie HttpOnly si falta. No guardar el token en URLs ni localStorage.
           content:
             application/json:
@@ -106,58 +216,58 @@ paths:
                 type: object
                 required: [csrfToken]
                 properties:
-                  csrfToken: {type: string, minLength: 64, maxLength: 64}
-        '403': {$ref: '#/components/responses/Denied'}
+                  csrfToken: { type: string, minLength: 64, maxLength: 64 }
+        "403": { $ref: "#/components/responses/Denied" }
   /api/politicas:
     get:
       summary: Borradores versionados seleccionados exclusivamente para pruebas locales
       responses:
-        '200':
+        "200":
           description: Dos textos íntegros, tipo terminos o privacidad, estado borrador, versión y aviso local.
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  aviso: {type: string}
+                  aviso: { type: string }
                   politicas:
                     type: array
                     items:
                       type: object
                       properties:
-                        id: {type: string}
-                        tipo: {type: string, enum: [terminos, privacidad]}
-                        version: {type: string}
-                        estado: {type: string, enum: [borrador]}
-                        contenido: {type: string}
-        '503': {$ref: '#/components/responses/Unavailable'}
+                        id: { type: string }
+                        tipo: { type: string, enum: [terminos, privacidad] }
+                        version: { type: string }
+                        estado: { type: string, enum: [borrador] }
+                        contenido: { type: string }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/auth/registro:
     post:
       summary: Crear empresa, administrador, aceptaciones y sesión en una transacción
       description: No admite roles, empresa_id, estado ni permisos. Correo de acceso único. Registros limitados por IP.
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ CsrfToken: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/Registro'}
+            schema: { $ref: "#/components/schemas/Registro" }
       responses:
-        '201': {$ref: '#/components/responses/Session'}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '409':
+        "201": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "409":
           description: Datos duplicados (mensaje genérico) o versión de política desactualizada; no crea empresa parcial.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
-        '429': {$ref: '#/components/responses/Limited'}
-        '503': {$ref: '#/components/responses/Unavailable'}
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/Limited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/auth/login:
     post:
       summary: Iniciar una sesión real de duración absoluta configurable
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -167,47 +277,60 @@ paths:
               additionalProperties: false
               required: [correo, password]
               properties:
-                correo: {type: string, format: email, maxLength: 254}
-                password: {type: string, minLength: 1, maxLength: 72, writeOnly: true, description: Máximo 72 bytes UTF-8.}
+                correo: { type: string, format: email, maxLength: 254 }
+                password:
+                  {
+                    type: string,
+                    minLength: 1,
+                    maxLength: 72,
+                    writeOnly: true,
+                    description: Máximo 72 bytes UTF-8.,
+                  }
       responses:
-        '200': {$ref: '#/components/responses/Session'}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '429': {$ref: '#/components/responses/Limited'}
+        "200": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "429": { $ref: "#/components/responses/Limited" }
   /api/auth/sesion:
     get:
-      summary: Consultar identidad y permisos vigentes desde MySQL, no desde roles enviados por cliente
-      security: [{SessionCookie: []}]
+      summary: Consultar identidad y permisos vigentes desde PostgreSQL, no desde roles enviados por cliente
+      security: [{ SessionCookie: [] }]
       responses:
-        '200': {$ref: '#/components/responses/Session'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
+        "200": { $ref: "#/components/responses/Session" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
   /api/auth/logout:
     post:
       summary: Revocar la sesión correspondiente en MySQL y borrar su cookie
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: {type: object, example: {}}
+            schema: { type: object, example: {} }
       responses:
-        '204': {description: Sesión revocada; una copia de la cookie no vuelve a autorizar.}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
+        "204":
+          {
+            description: Sesión revocada; una copia de la cookie no vuelve a autorizar.,
+          }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
   /api/mi-cuenta:
     get:
       summary: Perfil propio y versiones y fechas de aceptaciones locales
-      security: [{SessionCookie: []}]
+      security: [{ SessionCookie: [] }]
       responses:
-        '200': {description: 'id, nombre, correo, empresa_id y aceptaciones; sin hash ni tokens.'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
+        "200":
+          {
+            description: "id, nombre, correo, empresa_id y aceptaciones; sin hash ni tokens.",
+          }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
     patch:
       summary: Editar exclusivamente el nombre personal
       description: No permite cambiar correo, roles, empresa, contraseña ni estado. No puede retirar al último administrador.
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -217,84 +340,87 @@ paths:
               additionalProperties: false
               required: [nombre]
               properties:
-                nombre: {type: string, minLength: 1, maxLength: 120}
+                nombre: { type: string, minLength: 1, maxLength: 120 }
       responses:
-        '200': {description: Perfil propio actualizado sin campos sensibles.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
+        "200": { description: Perfil propio actualizado sin campos sensibles. }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
   /api/mi-empresa:
     get:
       summary: Perfil privado de la empresa resuelta desde la sesión; requiere perfil.leer
-      security: [{SessionCookie: []}]
+      security: [{ SessionCookie: [] }]
       responses:
-        '200':
+        "200":
           description: Solo empresa propia, incluidos sus contactos y dirección privados autorizados.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Empresa'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/Empresa" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       summary: Editar campos autorizados de la empresa propia; requiere perfil.gestionar
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
-      requestBody: {$ref: '#/components/requestBodies/EmpresaPatch'}
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody: { $ref: "#/components/requestBodies/EmpresaPatch" }
       responses:
-        '200': {description: Empresa propia actualizada.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        "200": { description: Empresa propia actualizada. }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /api/empresas/{id}:
     parameters:
       - name: id
         in: path
         required: true
-        schema: {type: string, pattern: '^[0-9]+$'}
+        schema: { type: string, pattern: "^[0-9]+$" }
     get:
       summary: Consulta privada con comprobación de pertenencia; ID ajeno devuelve 404
-      security: [{SessionCookie: []}]
+      security: [{ SessionCookie: [] }]
       responses:
-        '200': {description: Perfil de la empresa propia.}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        "200": { description: Perfil de la empresa propia. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
     patch:
       summary: Edición privada con pertenencia y permiso; nunca acepta ID de otra empresa
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
-      requestBody: {$ref: '#/components/requestBodies/EmpresaPatch'}
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody: { $ref: "#/components/requestBodies/EmpresaPatch" }
       responses:
-        '200': {description: Empresa propia actualizada.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        "200": { description: Empresa propia actualizada. }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /api/equipo:
     get:
       summary: Integrantes de la empresa de la sesión; nunca acepta empresa de destino
-      security: [{SessionCookie: []}]
-      parameters: [{$ref: '#/components/parameters/Pagina'}]
+      security: [{ SessionCookie: [] }]
+      parameters: [{ $ref: "#/components/parameters/Pagina" }]
       responses:
-        '200':
-          description: 'miembros con id/nombre/correo/estado/funciones; pagina/total/paginas. Hasta 50 registros.'
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
+        "200":
+          description: "miembros con id/nombre/correo/estado/funciones; pagina/total/paginas. Hasta 50 registros."
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
   /api/equipo/invitaciones:
     get:
       summary: Invitaciones propias sin tokens ni enlaces
-      security: [{SessionCookie: []}]
-      parameters: [{$ref: '#/components/parameters/Pagina'}]
+      security: [{ SessionCookie: [] }]
+      parameters: [{ $ref: "#/components/parameters/Pagina" }]
       responses:
-        '200': {description: 'invitaciones con id/correo/funciones/estado/vence_en/creada_en/correo_enviado false; pagina/total/paginas.'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
+        "200":
+          {
+            description: "invitaciones con id/correo/funciones/estado/vence_en/creada_en/correo_enviado false; pagina/total/paginas.",
+          }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
     post:
       summary: Crear invitación con entrega manual exclusiva de desarrollo y vigencia de una hora
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -304,40 +430,49 @@ paths:
               additionalProperties: false
               required: [correo, funciones]
               properties:
-                correo: {type: string, format: email, maxLength: 254}
+                correo: { type: string, format: email, maxLength: 254 }
                 funciones:
-                  allOf: [{$ref: '#/components/schemas/Funciones'}]
+                  allOf: [{ $ref: "#/components/schemas/Funciones" }]
                   minItems: 1
       responses:
-        '201':
-          description: 'invitacion segura y entrega con modo manual_desarrollo/correo_enviado false/aviso/enlace. Enlace solo en esta respuesta Cache-Control no-store; no se envió correo. Fragmento #token= secreto; no registrar ni incluir en listados.'
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '409': {description: Invitación pendiente duplicada o conflicto de cuenta; sin revelar cuentas existentes.}
-        '429': {$ref: '#/components/responses/Limited'}
-        '503': {description: Entrega manual deshabilitada fuera de desarrollo; no crea invitación ni simula correo.}
+        "201":
+          description: "invitacion segura y entrega con modo manual_desarrollo/correo_enviado false/aviso/enlace. Enlace solo en esta respuesta Cache-Control no-store; no se envió correo. Fragmento #token= secreto; no registrar ni incluir en listados."
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "409":
+          {
+            description: Invitación pendiente duplicada o conflicto de cuenta; sin revelar cuentas existentes.,
+          }
+        "429": { $ref: "#/components/responses/Limited" }
+        "503":
+          {
+            description: Entrega manual deshabilitada fuera de desarrollo; no crea invitación ni simula correo.,
+          }
   /api/equipo/invitaciones/{id}/revocar:
-    parameters: [{$ref: '#/components/parameters/Id'}]
+    parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
       summary: Revocar invitación propia; no elimina datos ni revierte aceptaciones
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
-      requestBody: {$ref: '#/components/requestBodies/Motivo'}
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody: { $ref: "#/components/requestBodies/Motivo" }
       responses:
-        '200': {description: Invitación revocada sin token. Repetir es idempotente.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: Invitación ya aceptada.}
+        "200":
+          {
+            description: Invitación revocada sin token. Repetir es idempotente.,
+          }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Invitación ya aceptada. }
   /api/equipo/miembros/{id}/funciones:
-    parameters: [{$ref: '#/components/parameters/Id'}]
+    parameters: [{ $ref: "#/components/parameters/Id" }]
     patch:
       summary: Sustituir funciones combinables propias; retiro efectivo en sesiones abiertas
       description: Transacción con bloqueo de empresa y autoridad revalidada. Revoca invitaciones pendientes del emisor si pierde administración. No permite roles globales.
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -347,43 +482,55 @@ paths:
               additionalProperties: false
               required: [funciones, motivo]
               properties:
-                funciones: {$ref: '#/components/schemas/Funciones'}
-                motivo: {type: string, minLength: 3, maxLength: 500}
+                funciones: { $ref: "#/components/schemas/Funciones" }
+                motivo: { type: string, minLength: 3, maxLength: 500 }
       responses:
-        '200': {description: Integrante con funciones actualizadas. Lista vacía retira todos los permisos empresariales.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: LAST_ADMIN o MEMBER_INACTIVE. Se requiere reemplazo del último administrador activo incluso bajo concurrencia.}
+        "200":
+          {
+            description: Integrante con funciones actualizadas. Lista vacía retira todos los permisos empresariales.,
+          }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          {
+            description: LAST_ADMIN o MEMBER_INACTIVE. Se requiere reemplazo del último administrador activo incluso bajo concurrencia.,
+          }
   /api/equipo/miembros/{id}/desactivar:
-    parameters: [{$ref: '#/components/parameters/Id'}]
+    parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
       summary: Desactivar integrante propio y revocar todas sus sesiones e invitaciones pendientes
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{SessionCookie: [], CsrfToken: []}]
-      requestBody: {$ref: '#/components/requestBodies/Motivo'}
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody: { $ref: "#/components/requestBodies/Motivo" }
       responses:
-        '200': {description: Integrante inactivo; repetir es idempotente. No borra empresa ni usuario.}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: LAST_ADMIN; requiere reemplazo activo.}
+        "200":
+          {
+            description: Integrante inactivo; repetir es idempotente. No borra empresa ni usuario.,
+          }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: LAST_ADMIN; requiere reemplazo activo. }
   /api/equipo/auditoria:
     get:
       summary: Cambios del equipo de la empresa propia con actor y requestId; nunca tokens
-      security: [{SessionCookie: []}]
-      parameters: [{$ref: '#/components/parameters/Pagina'}]
+      security: [{ SessionCookie: [] }]
+      parameters: [{ $ref: "#/components/parameters/Pagina" }]
       responses:
-        '200': {description: 'eventos con id/actor_id/accion/recurso_tipo/recurso_id/request_id/fecha/motivo/detalle; pagina/total/paginas.'}
-        '401': {$ref: '#/components/responses/Unauthenticated'}
-        '403': {$ref: '#/components/responses/Denied'}
+        "200":
+          {
+            description: "eventos con id/actor_id/accion/recurso_tipo/recurso_id/request_id/fecha/motivo/detalle; pagina/total/paginas.",
+          }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Denied" }
   /api/invitaciones/consultar:
     post:
       summary: Consultar token sin consumirlo; el secreto va en JSON y nunca en URL HTTP
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -393,19 +540,25 @@ paths:
               additionalProperties: false
               required: [token]
               properties:
-                token: {$ref: '#/components/schemas/TokenInvitacion'}
+                token: { $ref: "#/components/schemas/TokenInvitacion" }
       responses:
-        '200': {description: 'empresa (nombre)/correo/funciones/aviso; no-store. No consume token.'}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '410': {description: INVITATION_INVALID genérico para desconocida/vencida/usada/revocada.}
-        '429': {$ref: '#/components/responses/Limited'}
+        "200":
+          {
+            description: "empresa (nombre)/correo/funciones/aviso; no-store. No consume token.",
+          }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "410":
+          {
+            description: INVITATION_INVALID genérico para desconocida/vencida/usada/revocada.,
+          }
+        "429": { $ref: "#/components/responses/Limited" }
   /api/invitaciones/aceptar:
     post:
       summary: Crear cuenta nueva dentro de la empresa invitante y consumir token atómicamente
       description: No acepta correo/empresa/roles del navegador. No traslada cuentas existentes ni restablece contraseñas. Registra aceptaciones y auditoría en la misma transacción.
-      parameters: [{$ref: '#/components/parameters/Origin'}]
-      security: [{CsrfToken: []}]
+      parameters: [{ $ref: "#/components/parameters/Origin" }]
+      security: [{ CsrfToken: [] }]
       requestBody:
         required: true
         content:
@@ -415,18 +568,34 @@ paths:
               additionalProperties: false
               required: [token, nombre, password, aceptaciones]
               properties:
-                token: {$ref: '#/components/schemas/TokenInvitacion'}
-                nombre: {type: string, minLength: 1, maxLength: 120}
-                password: {type: string, minLength: 12, maxLength: 72, writeOnly: true, description: Máximo 72 bytes UTF-8.}
-                aceptaciones: {$ref: '#/components/schemas/Registro/properties/aceptaciones'}
-                comunicaciones_opcionales: {type: boolean, default: false}
+                token: { $ref: "#/components/schemas/TokenInvitacion" }
+                nombre: { type: string, minLength: 1, maxLength: 120 }
+                password:
+                  {
+                    type: string,
+                    minLength: 12,
+                    maxLength: 72,
+                    writeOnly: true,
+                    description: Máximo 72 bytes UTF-8.,
+                  }
+                aceptaciones:
+                  {
+                    $ref: "#/components/schemas/Registro/properties/aceptaciones",
+                  }
+                comunicaciones_opcionales: { type: boolean, default: false }
       responses:
-        '201': {$ref: '#/components/responses/Session'}
-        '400': {$ref: '#/components/responses/Invalid'}
-        '403': {$ref: '#/components/responses/Denied'}
-        '409': {description: Versión de políticas cambiada o conflicto de cuenta; no consume token ante fallo.}
-        '410': {description: INVITATION_INVALID genérico; un solo uso incluso bajo concurrencia.}
-        '429': {$ref: '#/components/responses/Limited'}
+        "201": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "403": { $ref: "#/components/responses/Denied" }
+        "409":
+          {
+            description: Versión de políticas cambiada o conflicto de cuenta; no consume token ante fallo.,
+          }
+        "410":
+          {
+            description: INVITATION_INVALID genérico; un solo uso incluso bajo concurrencia.,
+          }
+        "429": { $ref: "#/components/responses/Limited" }
 components:
   securitySchemes:
     SessionCookie:
@@ -443,17 +612,17 @@ components:
     Pagina:
       name: pagina
       in: query
-      schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+      schema: { type: integer, minimum: 1, maximum: 10000, default: 1 }
     Id:
       name: id
       in: path
       required: true
-      schema: {type: string, pattern: '^\d+$'}
+      schema: { type: string, pattern: '^\d+$' }
     Origin:
       name: Origin
       in: header
       required: true
-      schema: {type: string}
+      schema: { type: string }
       description: Origen exacto incluido en APP_ORIGINS. Por defecto http://127.0.0.1:5173 o http://127.0.0.1:3001.
   requestBodies:
     Motivo:
@@ -465,12 +634,12 @@ components:
             additionalProperties: false
             required: [motivo]
             properties:
-              motivo: {type: string, minLength: 3, maxLength: 500}
+              motivo: { type: string, minLength: 3, maxLength: 500 }
     EmpresaPatch:
       required: true
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/EmpresaCampos'}
+          schema: { $ref: "#/components/schemas/EmpresaCampos" }
   schemas:
     Funciones:
       type: array
@@ -478,10 +647,16 @@ components:
       uniqueItems: true
       items:
         type: string
-        enum: [administrador_empresa, gestor_materiales, gestor_acuerdos, analista_impacto]
+        enum:
+          [
+            administrador_empresa,
+            gestor_materiales,
+            gestor_acuerdos,
+            analista_impacto,
+          ]
     TokenInvitacion:
       type: string
-      pattern: '^[a-f0-9]{64}$'
+      pattern: "^[a-f0-9]{64}$"
       writeOnly: true
       description: Secreto aleatorio de 256 bits; solo se persiste SHA-256. No registrar cuerpo ni enlace.
     Registro:
@@ -491,16 +666,23 @@ components:
       properties:
         empresa:
           allOf:
-            - {$ref: '#/components/schemas/EmpresaCampos'}
-            - {required: [nombre, sector, correo_contacto, ubicacion_publica]}
+            - { $ref: "#/components/schemas/EmpresaCampos" }
+            - { required: [nombre, sector, correo_contacto, ubicacion_publica] }
         usuario:
           type: object
           additionalProperties: false
           required: [nombre, correo, password]
           properties:
-            nombre: {type: string, minLength: 1, maxLength: 120}
-            correo: {type: string, format: email, maxLength: 254}
-            password: {type: string, minLength: 12, maxLength: 72, writeOnly: true, description: 'Máximo 72 bytes UTF-8, sin truncamiento.'}
+            nombre: { type: string, minLength: 1, maxLength: 120 }
+            correo: { type: string, format: email, maxLength: 254 }
+            password:
+              {
+                type: string,
+                minLength: 12,
+                maxLength: 72,
+                writeOnly: true,
+                description: "Máximo 72 bytes UTF-8, sin truncamiento.",
+              }
         aceptaciones:
           type: array
           minItems: 2
@@ -511,52 +693,57 @@ components:
             additionalProperties: false
             required: [tipo, version, aceptada]
             properties:
-              tipo: {type: string, enum: [terminos, privacidad]}
-              version: {type: string, maxLength: 40}
-              aceptada: {type: boolean, enum: [true]}
-        comunicaciones_opcionales: {type: boolean, default: false, description: Preferencia separada; no se envían comunicaciones en esta etapa.}
+              tipo: { type: string, enum: [terminos, privacidad] }
+              version: { type: string, maxLength: 40 }
+              aceptada: { type: boolean, enum: [true] }
+        comunicaciones_opcionales:
+          {
+            type: boolean,
+            default: false,
+            description: Preferencia separada; no se envían comunicaciones en esta etapa.,
+          }
     EmpresaCampos:
       type: object
       additionalProperties: false
       minProperties: 1
       properties:
-        nombre: {type: string, minLength: 1, maxLength: 150}
-        sector: {type: string, minLength: 1, maxLength: 80}
-        descripcion: {type: string, maxLength: 4000}
-        correo_contacto: {type: string, format: email, maxLength: 254}
-        telefono: {type: string, maxLength: 30}
-        ubicacion_publica: {type: string, minLength: 1, maxLength: 160}
-        direccion_privada: {type: string, maxLength: 4000}
+        nombre: { type: string, minLength: 1, maxLength: 150 }
+        sector: { type: string, minLength: 1, maxLength: 80 }
+        descripcion: { type: string, maxLength: 4000 }
+        correo_contacto: { type: string, format: email, maxLength: 254 }
+        telefono: { type: string, maxLength: 30 }
+        ubicacion_publica: { type: string, minLength: 1, maxLength: 160 }
+        direccion_privada: { type: string, maxLength: 4000 }
     Empresa:
       type: object
       properties:
-        id: {type: string}
-        nombre: {type: string}
-        sector: {type: string}
-        descripcion: {type: string}
-        correo_contacto: {type: string}
-        telefono: {type: string}
-        ubicacion_publica: {type: string}
-        direccion_privada: {type: string}
+        id: { type: string }
+        nombre: { type: string }
+        sector: { type: string }
+        descripcion: { type: string }
+        correo_contacto: { type: string }
+        telefono: { type: string }
+        ubicacion_publica: { type: string }
+        direccion_privada: { type: string }
     Sesion:
       type: object
       properties:
         usuario:
           type: object
           properties:
-            id: {type: string}
-            nombre: {type: string}
-            correo: {type: string}
-            empresa_id: {type: string, nullable: true}
+            id: { type: string }
+            nombre: { type: string }
+            correo: { type: string }
+            empresa_id: { type: string, nullable: true }
         empresa:
           type: object
           properties:
-            id: {type: string}
-            nombre: {type: string}
+            id: { type: string }
+            nombre: { type: string }
           nullable: true
-        roles: {type: array, items: {type: string}}
-        permisos: {type: array, items: {type: string}}
-        vence_en: {type: string, format: date-time}
+        roles: { type: array, items: { type: string } }
+        permisos: { type: array, items: { type: string } }
+        vence_en: { type: string, format: date-time }
     Error:
       type: object
       required: [error, requestId]
@@ -564,42 +751,42 @@ components:
         error:
           type: object
           properties:
-            code: {type: string}
-            message: {type: string}
-        requestId: {type: string}
+            code: { type: string }
+            message: { type: string }
+        requestId: { type: string }
   responses:
     Session:
       description: Sesión vigente y cookie en registro/login; nunca devuelve JWT, contraseña ni hash en JSON.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Sesion'}
+          schema: { $ref: "#/components/schemas/Sesion" }
     Invalid:
       description: Campos inválidos o prohibidos. Sin valores sensibles en el mensaje.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }
     Unauthenticated:
       description: Sin sesión, vencida, manipulada o revocada; login incorrecto usa mensaje genérico.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }
     Denied:
       description: CSRF, origen o permiso rechazado.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }
     NotFound:
       description: Recurso inexistente o perteneciente a otra empresa.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }
     Limited:
       description: Límite de intentos en ventana de 15 minutos, con RateLimit y Retry-After. Almacén en memoria local.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }
     Unavailable:
       description: Configuración local o datos iniciales no disponibles; detalles internos omitidos.
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/Error'}
+          schema: { $ref: "#/components/schemas/Error" }

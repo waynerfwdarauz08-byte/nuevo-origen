@@ -7,7 +7,7 @@ const { test } = require("node:test"),
   sharp = require("sharp");
 test(
   "operación entre empresas con SQL exclusivo",
-  { skip: process.env.RUN_MYSQL_TESTS !== "1" },
+  { skip: process.env.RUN_SQL_TESTS !== "1" },
   async (t) => {
     process.env.NODE_ENV = "test";
     assert.equal(

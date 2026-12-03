@@ -151,7 +151,7 @@ async function resume() {
       );
     }
     console.log(
-      "PostgreSQL aislado disponible en 127.0.0.1:5433; desarrollo/pruebas separados. MySQL conservado.",
+      "PostgreSQL aislado disponible en 127.0.0.1:5433; desarrollo/pruebas separados.",
     );
   } finally {
     await client.end();

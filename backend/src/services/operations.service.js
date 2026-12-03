@@ -1257,10 +1257,15 @@ function createOperationsService(m) {
       return file;
     },
     async notifications(auth, page) {
-      const where = { usuario_id: auth.user.id },
-        total = await m.Notificacion.count({ where });
+      const announcements =
+        require("./announcements.service").createAnnouncementsService(m);
+      await announcements.deliver(auth);
+      const where = announcements.feedWhere(auth),
+        include = [announcements.include],
+        total = await m.Notificacion.count({ where, include, distinct: true });
       const rows = await m.Notificacion.findAll({
         where,
+        include,
         order: [["id", "DESC"]],
         limit: 30,
         offset: (page - 1) * 30,
@@ -1268,6 +1273,11 @@ function createOperationsService(m) {
       });
       return {
         avisos: rows,
+        no_leidas: await m.Notificacion.count({
+          where: { ...where, estado: { [Op.ne]: "leida" } },
+          include,
+          distinct: true,
+        }),
         pagina: page,
         total,
         paginas: Math.max(1, Math.ceil(total / 30)),
@@ -1275,11 +1285,15 @@ function createOperationsService(m) {
       };
     },
     async readNotification(auth, id) {
+      const announcements =
+        require("./announcements.service").createAnnouncementsService(m);
       const row = await m.Notificacion.findOne({
-        where: { id, usuario_id: auth.user.id },
+        where: { ...announcements.feedWhere(auth), id },
+        include: [announcements.include],
       });
       if (!row) missing();
-      await row.update({ estado: "leida", leida_en: new Date() });
+      if (row.estado !== "leida")
+        await row.update({ estado: "leida", leida_en: new Date() });
       return { estado: "leida" };
     },
   };

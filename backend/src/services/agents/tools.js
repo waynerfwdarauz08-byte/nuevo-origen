@@ -30,16 +30,16 @@ const catalog = (auth) =>
     .map((codigo) => ({
       codigo,
       nombre: names[Number(codigo.slice(-1)) - 1],
-      disponible: !["AG-04", "AG-05"].includes(codigo),
+      disponible: true,
       motivo: ["AG-04", "AG-05"].includes(codigo)
-        ? "Pendiente de corpus autorizado e integración RAG."
+        ? "Requiere modelo local preparado y documentos vigentes autorizados."
         : null,
     }));
 function createTools(m) {
   const materials = require("../materials.service").createMaterialsService(m),
     operations = require("../operations.service").createOperationsService(m);
   const source = (id, titulo, ruta, datos) => ({ id, titulo, ruta, datos });
-  async function prepare(auth, input) {
+  async function prepare(auth, input, { embeddingCache } = {}) {
     if (!has(auth, input.agente))
       fail(403, "AI_FORBIDDEN", "Tu función no permite usar este agente.");
     let selected = input.agente;
@@ -52,16 +52,13 @@ function createTools(m) {
           "Tu función no permite consultar el contexto solicitado.",
         );
     }
-    if (["AG-04", "AG-05"].includes(selected))
-      fail(
-        503,
-        "AI_CORPUS_PENDING",
-        "Este agente necesita documentos autorizados y RAG; todavía no están conectados.",
-      );
+    await require("../ai-administration.service").enabled(m, selected);
     const permittedFields = {
       "AG-01": [],
       "AG-02": ["oferta_id"],
       "AG-03": ["necesidad_id"],
+      "AG-04": ["oferta_id"],
+      "AG-05": [],
       "AG-06": ["solicitud_id"],
       "AG-07": ["desde", "hasta"],
       "AG-08": ["oferta_id", "caso_id"],
@@ -82,6 +79,38 @@ function createTools(m) {
         );
     let sources = [],
       extra = {};
+    if (["AG-04", "AG-05"].includes(selected)) {
+      const documents = require("../documents.service").createDocumentsService(
+        m,
+      );
+      sources = await documents.retrieve(
+        auth,
+        input.pregunta,
+        selected === "AG-04" ? "guia" : undefined,
+        embeddingCache,
+      );
+      if (selected === "AG-04") {
+        if (!input.oferta_id)
+          fail(400, "AI_CONTEXT_REQUIRED", "Seleccioná una oferta propia.");
+        const own = await require("./ag02.service")(
+          m,
+          { materials, operations, source },
+          auth,
+          input,
+        );
+        sources = [...own.sources, ...sources];
+      }
+      extra = {
+        recuperacion: {
+          local: true,
+          modelo: "multilingual-e5-small",
+          fragmentos: sources.filter((s) => s.id.startsWith("fragmento:"))
+            .length,
+          alcance:
+            "Solo documentos vigentes autorizados; coincidencia semántica no garantiza evidencia suficiente.",
+        },
+      };
+    }
     if (selected === "AG-01")
       sources = [
         source(
