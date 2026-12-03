@@ -1,0 +1,249 @@
+openapi: 3.0.3
+info: { title: Documentos y supervisión IA local, version: 0.9.0 }
+paths:
+  /api/documentos:
+    get:
+      summary: Listar versiones autorizadas del ámbito propio y global
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - in: query
+          name: ambito
+          schema: { type: string, enum: [todos, empresa, plataforma], default: todos }
+          description: Filtro sobre ámbitos ya autorizados. Empresa procede de la sesión; cuenta global no puede pedir empresa. No admite empresa_id.
+        - {
+            in: query,
+            name: antes,
+            schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+          }
+      responses:
+        "200":
+          {
+            description: "ambito, documentos (hasta 100 filas examinadas por página del ámbito solicitado y después filtradas por ACL), anterior, puede_cargar, puede_aprobar, embeddings. Sin textos, vectores ni claves de almacenamiento.",
+          }
+        "400": { description: Cursor, ámbito o parámetros inválidos }
+        "401": { description: Sesión requerida }
+        "403": { description: Cuenta global solicitando ámbito empresarial }
+    post:
+      summary: Cargar versión inmutable como borrador; no indexa ni aprueba
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [titulo, version, categoria, archivo]
+              properties:
+                titulo: { type: string, minLength: 3, maxLength: 180 }
+                version: { type: string, minLength: 1, maxLength: 40 }
+                categoria: { type: string, enum: [ficha, guia, politica] }
+                archivo:
+                  {
+                    type: string,
+                    format: binary,
+                    description: "PDF con texto, DOCX o TXT UTF-8. Hasta 5 MiB, 50 páginas PDF, 80000 caracteres; extracción en proceso separado con límite de tiempo.",
+                  }
+      responses:
+        "201":
+          {
+            description: Documento borrador persistido y auditado; ámbito obtenido de sesión,
+          }
+        "400": { description: Metadatos inválidos o extras }
+        "401": { description: Sesión requerida }
+        "403": { description: CSRF o permiso denegado }
+        "409": { description: Límite de 100 versiones por ámbito }
+        "422":
+          {
+            description: "Archivo inválido, límites o formato; límites multipart también rechazan campos extra",
+          }
+        "429": { description: Diez intentos por IP cada quince minutos }
+  /api/documentos/{id}/archivo:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      summary: Descargar archivo según autorización actual, como adjunto y sin caché
+      security: [{ SessionCookie: [] }]
+      responses:
+        "200":
+          {
+            description: "Archivo privado íntegro, nunca URL pública permanente",
+          }
+        "401": { description: Sesión requerida }
+        "404":
+          {
+            description: "Documento no autorizado, inexistente o archivo no disponible",
+          }
+  /api/documentos/{id}/aprobar:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      summary: Administración del ámbito revisa y autoriza versión e indexa localmente
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [roles]
+              properties:
+                roles:
+                  {
+                    type: array,
+                    minItems: 1,
+                    maxItems: 6,
+                    uniqueItems: true,
+                    items:
+                      {
+                        type: string,
+                        enum:
+                          [
+                            administrador_empresa,
+                            gestor_materiales,
+                            gestor_acuerdos,
+                            analista_impacto,
+                            administrador_plataforma,
+                            moderador,
+                          ],
+                      },
+                  }
+      responses:
+        "200":
+          {
+            description: "documento vigente y número de fragmentos. Sin resultados parciales si falla indexación o transacción.",
+          }
+        "400": { description: Entrada inválida }
+        "401": { description: Sesión requerida }
+        "403":
+          {
+            description: "Administración de otro ámbito, permiso retirado o CSRF",
+          }
+        "404": { description: Documento ajeno o inexistente }
+        "409":
+          {
+            description: "Versión ya aprobada o retirada, incluso bajo concurrencia",
+          }
+        "422":
+          {
+            description: "Funciones globales en empresa, límite de fragmentos o texto incompatible",
+          }
+        "429": { description: Diez intentos por IP cada quince minutos }
+        "503": { description: Modelo local no preparado o inválido }
+  /api/documentos/{id}/retirar:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      summary: Retirar versión y eliminar sus fragmentos de forma transaccional
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { type: object, additionalProperties: false } },
+            },
+        }
+      responses:
+        "200":
+          {
+            description: "Documento retirado. Archivo y auditoría se conservan; historial revalida fuentes.",
+          }
+        "400": { description: Entrada inválida }
+        "401": { description: Sesión requerida }
+        "403": { description: Permiso o CSRF rechazado }
+        "404": { description: Documento ajeno o inexistente }
+  /api/ia/supervision:
+    get:
+      summary: Metadatos empresariales o globales según administración autorizada
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - {
+            in: query,
+            name: antes,
+            schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+          }
+      responses:
+        "200":
+          {
+            description: "alcance, contenido_privado=false, ejecuciones (máximo 30), anterior. Incluye IDs, agente/modelo/prompt, fecha, duración, tokens, errores y referencias. Costo desconocido es null. Nunca preguntas, respuestas ni texto de documentos.",
+          }
+        "400": { description: Cursor inválido }
+        "401": { description: Sesión requerida }
+        "403":
+          { description: Administración empresarial o de plataforma requerida }
+  /api/administracion/ia/configuracion:
+    get:
+      summary: Consultar cuotas y agentes activos sin secretos
+      security: [{ SessionCookie: [] }]
+      responses:
+        "200":
+          {
+            description: "usuario_dia, empresa_dia, agentes_activos, actualizada_en, secretos_editables=false",
+          }
+        "401": { description: Sesión requerida }
+        "403": { description: Administración de plataforma requerida }
+    patch:
+      summary: Actualizar límites locales y agentes con motivo y auditoría transaccional
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [usuario_dia, empresa_dia, agentes_activos, motivo]
+              properties:
+                usuario_dia: { type: integer, minimum: 1, maximum: 100 }
+                empresa_dia:
+                  {
+                    type: integer,
+                    minimum: 1,
+                    maximum: 1000,
+                    description: No inferior a cuota individual,
+                  }
+                agentes_activos:
+                  {
+                    type: array,
+                    maxItems: 8,
+                    uniqueItems: true,
+                    items:
+                      {
+                        type: string,
+                        enum:
+                          [
+                            AG-01,
+                            AG-02,
+                            AG-03,
+                            AG-04,
+                            AG-05,
+                            AG-06,
+                            AG-07,
+                            AG-08,
+                          ],
+                      },
+                  }
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        "200":
+          {
+            description: Configuración persistida; cambios efectivos en consultas nuevas de sesiones abiertas,
+          }
+        "400":
+          {
+            description: "Entrada inválida, campos extra o cuota empresarial menor a individual",
+          }
+        "401": { description: Sesión requerida }
+        "403": { description: Autorización vigente o CSRF rechazado }
+components:
+  parameters:
+    Id:
+      {
+        in: path,
+        name: id,
+        required: true,
+        schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+      }
+  securitySchemes:
+    SessionCookie: { type: apiKey, in: cookie, name: no_session }
+    CsrfToken: { type: apiKey, in: header, name: X-CSRF-Token }

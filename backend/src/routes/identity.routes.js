@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 const { createIdentityService } = require("../services/identity.service");
 const { csrf } = require("../middlewares/csrf");
 const schemas = require("../schemas/identity");
-module.exports = (models, config) => {
+module.exports = (models, config, aiProvider) => {
   const router = Router();
   const service = createIdentityService(models, config);
   const controller = require("../controllers/identity.controller")(
@@ -35,6 +35,34 @@ module.exports = (models, config) => {
     next();
   };
   const ipLimit = limiter(config.ipLimit);
+  router.use(
+    require("./documents.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./ai-administration.routes")({ models, auth, protection }),
+  );
+  router.use(
+    require("./agents.routes")({
+      models,
+      config,
+      identity: service,
+      auth,
+      protection,
+      limiter,
+      provider: aiProvider,
+    }),
+  );
+  router.use(
+    require("./nori.routes")({
+      models,
+      config,
+      identity: service,
+      auth,
+      protection,
+      limiter,
+      provider: aiProvider,
+    }),
+  );
   const loginLimit = limiter(config.loginLimit, {
     keyGenerator: (req) =>
       ipKeyGenerator(req.ip) +
@@ -99,6 +127,36 @@ module.exports = (models, config) => {
       protection,
       limiter,
     }),
+  );
+  router.use(
+    require("./materials.routes")({
+      models,
+      identity: service,
+      auth,
+      protection,
+      limiter,
+    }),
+  );
+  router.use(
+    require("./operations.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./messaging.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./incidents.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./rights.routes")({ models, config, auth, protection, limiter }),
+  );
+  router.use(
+    require("./platform.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./support.routes")({ models, auth, protection, limiter }),
+  );
+  router.use(
+    require("./announcements.routes")({ models, auth, protection, limiter }),
   );
   return router;
 };

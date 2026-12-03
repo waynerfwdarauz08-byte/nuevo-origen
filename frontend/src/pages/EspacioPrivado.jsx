@@ -1,7 +1,10 @@
+import { dateLocale } from "../services/i18n.js";
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { useSession } from "../components/SessionProvider";
 import { api } from "../services/identity";
 import { Link } from "react-router-dom";
+import { roleLabel } from "../services/presentation";
 export default function EspacioPrivado() {
   const { session, refresh } = useSession();
   const [account, setAccount] = useState(null);
@@ -15,9 +18,13 @@ export default function EspacioPrivado() {
     const c = new AbortController();
     setError("");
     Promise.all([
-      api("/mi-cuenta", { signal: c.signal }),
+      api("/mi-cuenta", {
+        signal: c.signal,
+      }),
       session.permisos.includes("perfil.leer")
-        ? api("/mi-empresa", { signal: c.signal })
+        ? api("/mi-empresa", {
+            signal: c.signal,
+          })
         : Promise.resolve(session.empresa),
     ])
       .then(([a, e]) => {
@@ -53,7 +60,11 @@ export default function EspacioPrivado() {
         body: Object.fromEntries(fields.map((key) => [key, f.get(key)])),
       });
       if (companyForm) setCompany(data);
-      else setAccount({ ...account, ...data });
+      else
+        setAccount({
+          ...account,
+          ...data,
+        });
       await refresh();
       setSuccess("Cambios guardados.");
     } catch (e) {
@@ -64,48 +75,82 @@ export default function EspacioPrivado() {
   }
   return (
     <section className="section identity-page identity-page--wide">
-      <h1>Tu espacio empresarial</h1>
+      <h1>
+        {session.empresa
+          ? uiText("Tu espacio empresarial")
+          : uiText("Tu cuenta de plataforma")}
+      </h1>
+      {session.permisos.includes("materiales.leer") && (
+        <nav
+          className="material-actions"
+          aria-label={uiText("Materiales de mi empresa")}
+        >
+          <Link className="button" to="/mi-espacio/ofertas">
+            {uiText("Mis ofertas")}
+          </Link>
+          <Link className="button secondary" to="/mi-espacio/necesidades">
+            {uiText("Mis necesidades")}
+          </Link>
+          <Link to="/catalogo">{uiText("Cat\xE1logo p\xFAblico")}</Link>
+        </nav>
+      )}
+      {session.roles.includes("administrador_plataforma") &&
+        session.permisos.includes("categorias.gestionar") && (
+          <p>
+            <Link className="button" to="/mi-espacio/catalogos">
+              {uiText("Administrar categor\xEDas, unidades y propiedades")}
+            </Link>
+          </p>
+        )}
       {session.roles.includes("administrador_empresa") &&
         session.permisos.includes("equipo.gestionar") && (
           <p>
             <Link className="button" to="/mi-espacio/equipo">
-              Gestionar equipo
+              {uiText("Gestionar equipo")}
             </Link>
           </p>
         )}
       <p>
-        Sesión de <strong>{session.usuario.nombre}</strong> ·{" "}
+        {uiText("Sesi\xF3n de") + " "}
+        <strong>{session.usuario.nombre}</strong> ·{" "}
         <strong>{session.empresa?.nombre}</strong>
       </p>
       <p className="presentation-note">
-        Funciones: {session.roles.join(", ")}. La sesión vence el{" "}
-        {new Date(session.vence_en).toLocaleString("es-CR", {
-          timeZone: "America/Costa_Rica",
-        })}{" "}
-        (Costa Rica).
+        {uiText("Tus funciones:") + " "}
+        {session.roles.map(roleLabel).join(", ")}.
       </p>
+      <details className="presentation-note">
+        <summary>{uiText("Detalles de acceso")}</summary>
+        <p>
+          {uiText("Tu sesi\xF3n vence el")}{" "}
+          {new Date(session.vence_en).toLocaleString(dateLocale(), {
+            timeZone: "America/Costa_Rica",
+          })}{" "}
+          {uiText("(Costa Rica).")}
+        </p>
+      </details>
       {error && (
         <div role="alert">
-          <p>{error}</p>
+          <p>{uiText(error)}</p>
           {!account && (
             <button className="button" onClick={() => retry(attempt + 1)}>
-              Reintentar
+              {uiText("Reintentar")}
             </button>
           )}
         </div>
       )}
-      {success && <p role="status">{success}</p>}
-      {!account || !company ? (
-        <p role="status">Cargando perfil…</p>
+      {success && <p role="status">{uiText(success)}</p>}
+      {!account || (session.empresa && !company) ? (
+        <p role="status">{uiText("Cargando perfil\u2026")}</p>
       ) : (
         <div className="profile-columns">
           <form
             className="identity-form"
             onSubmit={(event) => save(event, false)}
           >
-            <h2>Tu perfil</h2>
+            <h2>{uiText("Tu perfil")}</h2>
             <label>
-              Nombre
+              {uiText("Nombre")}
               <input
                 name="nombre"
                 defaultValue={account.nombre}
@@ -114,81 +159,85 @@ export default function EspacioPrivado() {
               />
             </label>
             <label>
-              Correo de acceso
+              {uiText("Correo de acceso")}
               <input value={account.correo} readOnly type="email" />
             </label>
             <p className="presentation-note">
-              El cambio de correo requiere verificación y todavía no está
-              habilitado.
+              {uiText(
+                "El cambio de correo requiere verificaci\xF3n y todav\xEDa no est\xE1 habilitado.",
+              )}
             </p>
             <button className="button" disabled={busy}>
-              Guardar mi perfil
+              {uiText("Guardar mi perfil")}
             </button>
-            <h3>Aceptaciones registradas</h3>
+            <h3>{uiText("Aceptaciones registradas")}</h3>
             {account.aceptaciones.map((a) => (
               <p className="presentation-note" key={a.tipo}>
                 {a.tipo}: {a.version} ·{" "}
-                {new Date(a.aceptada_en).toLocaleString("es-CR", {
+                {new Date(a.aceptada_en).toLocaleString(dateLocale(), {
                   timeZone: "America/Costa_Rica",
                 })}{" "}
-                · borrador local.
+                {uiText("\xB7 documento en borrador.")}
               </p>
             ))}
           </form>
-          <form
-            className="identity-form"
-            onSubmit={(event) => save(event, true)}
-          >
-            <h2>Tu empresa</h2>
-            {!canEdit && (
-              <p>
-                Tu función permite consultar el perfil empresarial, sin
-                modificarlo.
-              </p>
-            )}
-            <fieldset disabled={!canEdit || busy}>
-              <legend>Datos empresariales</legend>
-              {[
-                ["nombre", "Nombre", 150],
-                ["sector", "Sector", 80],
-                ["correo_contacto", "Correo de contacto", 254],
-                ["telefono", "Teléfono", 30],
-                ["ubicacion_publica", "Ubicación pública aproximada", 160],
-              ].map(([name, label, max]) => (
-                <label key={name}>
-                  {label}
-                  <input
-                    name={name}
-                    defaultValue={company[name]}
-                    maxLength={max}
-                    type={name === "correo_contacto" ? "email" : "text"}
-                    required={name !== "telefono"}
+          {company && (
+            <form
+              className="identity-form"
+              onSubmit={(event) => save(event, true)}
+            >
+              <h2>{uiText("Tu empresa")}</h2>
+              {!canEdit && (
+                <p>
+                  {uiText(
+                    "Tu funci\xF3n permite consultar el perfil empresarial, sin modificarlo.",
+                  )}
+                </p>
+              )}
+              <fieldset disabled={!canEdit || busy}>
+                <legend>{uiText("Datos empresariales")}</legend>
+                {[
+                  ["nombre", "Nombre", 150],
+                  ["sector", "Sector", 80],
+                  ["correo_contacto", "Correo de contacto", 254],
+                  ["telefono", "Teléfono", 30],
+                  ["ubicacion_publica", "Ubicación pública aproximada", 160],
+                ].map(([name, label, max]) => (
+                  <label key={name}>
+                    {uiText(label)}
+                    <input
+                      name={name}
+                      defaultValue={company[name]}
+                      maxLength={max}
+                      type={name === "correo_contacto" ? "email" : "text"}
+                      required={name !== "telefono"}
+                    />
+                  </label>
+                ))}
+                <label>
+                  {uiText("Descripci\xF3n")}
+                  <textarea
+                    name="descripcion"
+                    defaultValue={company.descripcion}
+                    maxLength={4000}
                   />
                 </label>
-              ))}
-              <label>
-                Descripción
-                <textarea
-                  name="descripcion"
-                  defaultValue={company.descripcion}
-                  maxLength={4000}
-                />
-              </label>
-              <label>
-                Dirección privada
-                <textarea
-                  name="direccion_privada"
-                  defaultValue={company.direccion_privada}
-                  maxLength={4000}
-                />
-              </label>
-            </fieldset>
-            {canEdit && (
-              <button className="button" disabled={busy}>
-                Guardar empresa
-              </button>
-            )}
-          </form>
+                <label>
+                  {uiText("Direcci\xF3n privada")}
+                  <textarea
+                    name="direccion_privada"
+                    defaultValue={company.direccion_privada}
+                    maxLength={4000}
+                  />
+                </label>
+              </fieldset>
+              {canEdit && (
+                <button className="button" disabled={busy}>
+                  {uiText("Guardar empresa")}
+                </button>
+              )}
+            </form>
+          )}
         </div>
       )}
     </section>

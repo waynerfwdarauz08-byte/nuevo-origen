@@ -1,0 +1,102 @@
+.documents-page > p {
+  max-width: 76ch;
+  line-height: 1.7;
+}
+.documents-privacy {
+  max-width: 76ch;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.documents-privacy summary {
+  cursor: pointer;
+  padding: 0.35rem 0;
+}
+.documents-privacy p {
+  line-height: 1.65;
+}
+.documents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.documents-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #dadfd3;
+  border-radius: 20px;
+  background: #fffdf8;
+  overflow-wrap: anywhere;
+}
+.documents-card h2 {
+  margin: 0.7rem 0;
+  font-size: 1.5rem;
+}
+.documents-card p,
+.documents-card details {
+  margin: 1rem 0;
+  line-height: 1.6;
+}
+.documents-card fieldset {
+  border: 1px solid #d0d8c8;
+  border-radius: 12px;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  min-width: 0;
+}
+.documents-page .documents-role {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+}
+.documents-role input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  accent-color: #354638;
+}
+.documents-upload {
+  background: #f0f2e9;
+  border-radius: 16px;
+  padding: 1.3rem;
+  margin: 1.5rem 0;
+}
+.documents-upload summary,
+.documents-card summary {
+  cursor: pointer;
+  min-height: 32px;
+  font-weight: 600;
+}
+.documents-upload form {
+  margin: 1rem 0 0;
+}
+.documents-page .documents-upload input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 0;
+}
+.documents-page .documents-upload input[type="file"]::file-selector-button {
+  font-size: 0.875rem;
+}
+.documents-file-name {
+  margin: -0.6rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.documents-notice {
+  padding: 1rem;
+  border-left: 4px solid #526d48;
+  background: #edf3e5;
+}
+.documents-model {
+  color: #52614e;
+  font-size: 0.9rem;
+}
+.documents-download {
+  display: inline-block;
+  padding: 0.5rem 0;
+  min-height: 44px;
+}

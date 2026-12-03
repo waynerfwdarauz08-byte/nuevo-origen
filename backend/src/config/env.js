@@ -4,6 +4,9 @@ function readConfig(env = process.env) {
   if (!["development", "test"].includes(mode))
     throw new Error("Esta etapa solo permite desarrollo local y pruebas.");
   const prefix = mode === "test" ? "TEST_DB_" : "DB_";
+  const dialect = env[`${prefix}DIALECT`] || "postgres";
+  if (dialect !== "postgres")
+    throw new Error("La aplicación requiere PostgreSQL.");
   const name = env[`${prefix}NAME`] || `nuevo_origen_${mode}`;
   if (mode === "test" && name !== "nuevo_origen_test")
     throw new Error(
@@ -11,9 +14,9 @@ function readConfig(env = process.env) {
     );
   const dbHost = env[`${prefix}HOST`] || "127.0.0.1";
   if (!["127.0.0.1", "localhost", "::1"].includes(dbHost))
-    throw new Error("Solo se permite MySQL local en esta etapa.");
+    throw new Error("Solo se permiten bases locales en esta etapa.");
   const port = Number(env.PORT || 3001);
-  const dbPort = Number(env[`${prefix}PORT`] || 3307);
+  const dbPort = Number(env[`${prefix}PORT`] || 5433);
   if (![port, dbPort].every((x) => Number.isInteger(x) && x > 0 && x <= 65535))
     throw new Error("Puerto inválido.");
   return {
@@ -28,9 +31,9 @@ function readConfig(env = process.env) {
       password: env[`${prefix}PASSWORD`] || "",
       host: dbHost,
       port: dbPort,
-      dialect: "mysql",
+      dialect,
       logging: false,
-      dialectOptions: { connectTimeout: 2000 },
+      dialectOptions: { connectionTimeoutMillis: 2000 },
       pool: { max: 5, min: 0, acquire: 3000, idle: 1000 },
     },
   };

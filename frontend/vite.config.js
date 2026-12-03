@@ -10,5 +10,14 @@ export default defineConfig(({ mode }) => {
       proxy: { "/api": env.API_PROXY_TARGET || "http://127.0.0.1:3001" },
     },
     preview: { port: 4173, strictPort: true },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("/src/locales/")) return "language";
+          },
+        },
+      },
+    },
   };
 });

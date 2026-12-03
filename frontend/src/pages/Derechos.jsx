@@ -1,0 +1,410 @@
+import { uiText } from "../services/i18n.js";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../services/identity";
+import { useSession } from "../components/SessionProvider";
+import { useOperation, OperationStatus } from "../components/OperationForms";
+export function Recuperacion() {
+  const op = useOperation(),
+    [aviso, setAviso] = useState("");
+  return (
+    <section className="section identity-shell">
+      <h1>{uiText("Recuperar acceso")}</h1>
+      <p>
+        {uiText(
+          "Para recuperar el acceso, la administraci\xF3n debe verificar tu identidad. Por ahora no enviamos enlaces de recuperaci\xF3n por correo.",
+        )}
+      </p>
+      <form
+        className="identity-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          op.run("/auth/recuperacion", {
+            correo: new FormData(e.currentTarget).get("correo"),
+          }).then((r) => {
+            if (r) setAviso(r.aviso);
+          });
+        }}
+      >
+        <label>
+          {uiText("Correo de la cuenta")}
+          <input name="correo" type="email" required autoComplete="email" />
+        </label>
+        <button disabled={op.busy}>
+          {uiText("Consultar recuperaci\xF3n")}
+        </button>
+      </form>
+      <OperationStatus operation={op} />
+      {aviso && <p role="status">{aviso}</p>}
+      <Link to="/acceso">{uiText("Volver al acceso")}</Link>
+    </section>
+  );
+}
+export function Restablecer() {
+  const op = useOperation(),
+    [token] = useState(
+      () =>
+        new URLSearchParams(window.location.hash.slice(1)).get("token") || "",
+    ),
+    [done, setDone] = useState(false);
+  useEffect(() => {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }, []);
+  return (
+    <section className="section identity-shell">
+      <h1>{uiText("Restablecer contrase\xF1a")}</h1>
+      {done ? (
+        <p role="status">
+          {uiText(
+            "Contrase\xF1a actualizada. Todas las sesiones anteriores fueron revocadas.",
+          ) + " "}
+          <Link to="/acceso">{uiText("Iniciar sesi\xF3n")}</Link>
+        </p>
+      ) : !token ? (
+        <p>
+          {uiText(
+            "No hay un enlace de recuperaci\xF3n disponible. Solicit\xE1 uno nuevo a la administraci\xF3n.",
+          )}
+        </p>
+      ) : (
+        <form
+          className="identity-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget),
+              p = f.get("password");
+            if (p !== f.get("repetir")) {
+              e.currentTarget.elements.repetir.setCustomValidity(
+                "Las contraseñas deben coincidir.",
+              );
+              e.currentTarget.reportValidity();
+              return;
+            }
+            if (
+              await op.run("/auth/restablecer", {
+                token,
+                password: p,
+              })
+            )
+              setDone(true);
+          }}
+        >
+          <label>
+            {uiText("Nueva contrase\xF1a")}
+            <input
+              required
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={72}
+            />
+          </label>
+          <label>
+            {uiText("Repetir contrase\xF1a")}
+            <input
+              required
+              name="repetir"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={72}
+              onChange={(e) => e.target.setCustomValidity("")}
+            />
+          </label>
+          <p>
+            {uiText(
+              "Al confirmar se cerrar\xE1n todas las sesiones y se revocar\xE1n enlaces pendientes emitidos por esta cuenta.",
+            )}
+          </p>
+          <button disabled={op.busy}>
+            {uiText("Guardar nueva contrase\xF1a")}
+          </button>
+        </form>
+      )}
+      <OperationStatus operation={op} />
+    </section>
+  );
+}
+export default function Derechos() {
+  const { session } = useSession(),
+    op = useOperation(),
+    [data, setData] = useState(null),
+    [preference, setPreference] = useState(false),
+    [error, setError] = useState(""),
+    [revision, refresh] = useState(0),
+    [link, setLink] = useState("");
+  const admin =
+    session.permisos.includes("derechos.procesar") && !session.empresa;
+  useEffect(() => {
+    const c = new AbortController();
+    Promise.all([
+      api(admin ? "/administracion/derechos" : "/mi-cuenta/derechos", {
+        signal: c.signal,
+      }),
+      api("/mi-cuenta/consentimientos", {
+        signal: c.signal,
+      }),
+    ])
+      .then(([d, p]) => {
+        setData(d);
+        setPreference(p.comunicaciones_opcionales);
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) setError(e.message);
+      });
+    return () => c.abort();
+  }, [revision, admin]);
+  async function exportData(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const result = await op.run("/mi-cuenta/exportacion", {
+      password: new FormData(form).get("password"),
+    });
+    if (result) {
+      form.reset();
+      const url = URL.createObjectURL(
+          new Blob([JSON.stringify(result, null, 2)], {
+            type: "application/json",
+          }),
+        ),
+        a = document.createElement("a");
+      a.href = url;
+      a.download = "mis-datos.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  }
+  return (
+    <section className="section">
+      <h1>{uiText("Privacidad y derechos")}</h1>
+      <p className="draft-notice">
+        {uiText(
+          "Las pol\xEDticas siguen en revisi\xF3n. Tu solicitud ser\xE1 revisada por la administraci\xF3n antes de realizar cambios; enviarla no elimina tus datos ni cierra tu empresa.",
+        )}
+      </p>
+      <OperationStatus operation={op} />
+      {error && <p role="alert">{uiText(error)}</p>}
+      <form
+        className="identity-form identity-card"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await op.run(
+            "/mi-cuenta/consentimientos",
+            {
+              comunicaciones_opcionales: preference,
+            },
+            "PUT",
+          );
+        }}
+      >
+        <h2>{uiText("Preferencias opcionales")}</h2>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={preference}
+            onChange={(e) => setPreference(e.target.checked)}
+          />
+          {uiText("Acepto comunicaciones opcionales")}
+        </label>
+        <button disabled={op.busy || !data}>
+          {uiText("Guardar preferencia")}
+        </button>
+        <p>
+          {uiText(
+            "Esta elecci\xF3n es independiente de los avisos necesarios para usar tu cuenta. El env\xEDo de correos todav\xEDa no est\xE1 disponible.",
+          )}
+        </p>
+      </form>
+      <form className="identity-form identity-card" onSubmit={exportData}>
+        <h2>{uiText("Exportar mis datos")}</h2>
+        <p>
+          {uiText(
+            "Incluye perfil propio, aceptaciones, consentimientos y solicitudes de derechos; excluye datos privados de otras personas.",
+          )}
+        </p>
+        <label>
+          {uiText("Contrase\xF1a actual")}
+          <input
+            type="password"
+            name="password"
+            required
+            autoComplete="current-password"
+            maxLength={72}
+          />
+        </label>
+        <button disabled={op.busy}>{uiText("Descargar mis datos")}</button>
+      </form>
+      {!admin && (
+        <form
+          className="identity-form identity-card"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget,
+              f = new FormData(form);
+            if (
+              await op.run("/mi-cuenta/derechos", {
+                tipo: f.get("tipo"),
+                detalle: f.get("detalle"),
+                password: f.get("password"),
+              })
+            ) {
+              form.reset();
+              refresh((v) => v + 1);
+            }
+          }}
+        >
+          <h2>{uiText("Solicitar revisi\xF3n de mis datos")}</h2>
+          <label>
+            {uiText("Tipo")}
+            <select name="tipo" required defaultValue="">
+              <option value="" disabled>
+                {uiText("Seleccionar")}
+              </option>
+              <option value="acceso">{uiText("Acceso")}</option>
+              <option value="rectificacion">
+                {uiText("Rectificaci\xF3n")}
+              </option>
+              <option value="eliminacion">{uiText("Eliminaci\xF3n")}</option>
+              <option value="baja">{uiText("Baja personal")}</option>
+              {session.permisos.includes("empresa.baja") && (
+                <option value="baja_empresa">
+                  {uiText("Baja empresarial sujeta a revisi?n")}
+                </option>
+              )}
+            </select>
+          </label>
+          <label>
+            {uiText("Qu\xE9 necesit\xE1s revisar")}
+            <textarea name="detalle" required minLength={10} maxLength={4000} />
+          </label>
+          <label>
+            {uiText("Contrase\xF1a actual")}
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+            />
+          </label>
+          <button disabled={op.busy}>{uiText("Registrar solicitud")}</button>
+        </form>
+      )}
+      <h2>
+        {admin ? uiText("Solicitudes para revisar") : uiText("Mis solicitudes")}
+      </h2>
+      {!data ? (
+        <p role="status">{uiText("Cargando\u2026")}</p>
+      ) : data.solicitudes.length ? (
+        data.solicitudes.map((r) => (
+          <article className="identity-card" key={r.id}>
+            <h3>
+              #{r.id} · {r.tipo} · {r.estado}
+            </h3>
+            <p>{r.detalle}</p>
+            {r.resolucion && (
+              <p>
+                {uiText("Revisi\xF3n:") + " "}
+                {r.resolucion}
+              </p>
+            )}
+            {admin && (
+              <form
+                className="identity-form"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (
+                    await op.run(`/administracion/derechos/${r.id}/revisar`, {
+                      motivo: new FormData(e.currentTarget).get("motivo"),
+                    })
+                  )
+                    refresh((v) => v + 1);
+                }}
+              >
+                <label>
+                  {uiText("Nota de revisi\xF3n")}
+                  <textarea
+                    name="motivo"
+                    required
+                    minLength={10}
+                    maxLength={4000}
+                  />
+                </label>
+                <button disabled={op.busy}>
+                  {uiText("Registrar revisi\xF3n pendiente")}
+                </button>
+              </form>
+            )}
+          </article>
+        ))
+      ) : (
+        <p>{uiText("No hay solicitudes registradas.")}</p>
+      )}
+      {admin && import.meta.env.DEV && (
+        <form
+          className="identity-form identity-card"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setLink("");
+            const f = new FormData(e.currentTarget),
+              r = await op.run("/administracion/recuperacion", {
+                usuario_id: f.get("usuario_id"),
+                identidad_verificada: true,
+                motivo: f.get("motivo"),
+              });
+            if (r) setLink(r.entrega.enlace);
+          }}
+        >
+          <h2>{uiText("Restablecer el acceso a una cuenta")}</h2>
+          <p>
+            {uiText(
+              "Disponible solo en desarrollo. Verific\xE1 la identidad antes de crear el enlace.",
+            )}
+          </p>
+          <label>
+            {uiText("ID de la cuenta verificada")}
+            <input
+              name="usuario_id"
+              required
+              inputMode="numeric"
+              pattern="[1-9][0-9]*"
+            />
+          </label>
+          <label>
+            {uiText("Motivo y m\xE9todo de verificaci\xF3n")}
+            <textarea name="motivo" required minLength={10} maxLength={4000} />
+          </label>
+          <label className="check-row">
+            <input type="checkbox" required />
+            {uiText(
+              "Verifiqu\xE9 por un medio independiente que la persona es titular de la cuenta.",
+            )}
+          </label>
+          <button disabled={op.busy}>
+            {uiText("Emitir enlace sin enviar correo")}
+          </button>
+          {link && (
+            <div className="draft-notice">
+              <p>
+                {uiText(
+                  "No se envi\xF3 correo. Entrega privada y de una sola vez; vence en una hora.",
+                )}
+              </p>
+              <label>
+                {uiText("Enlace privado")}
+                <input readOnly value={link} />
+              </label>
+              <button type="button" onClick={() => setLink("")}>
+                {uiText("Ocultar enlace")}
+              </button>
+            </div>
+          )}
+        </form>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,343 @@
+.utility-dialog {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.reading-controls {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.reader-toolbar {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  z-index: 2147483647;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--moss);
+  background: var(--warm);
+  box-shadow: 0 4px 24px #0003;
+}
+.reader-toolbar button {
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--moss);
+  background: var(--moss);
+  color: var(--warm);
+}
+:root[data-reading-spacing="true"] :is(p, li, label, input, textarea, select) {
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  word-spacing: 0.1em;
+}
+:root[data-highlight-links="true"] a {
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --moss: #e0eadf;
+  --warm: #151c18;
+  --earth: #e2b18a;
+  --sage: #29362d;
+  --line: #697b6c;
+  --muted: #b6c8b8;
+  background: #151c18;
+  color: #e0eadf;
+}
+:root[data-theme="dark"] body {
+  background: #151c18;
+  color: #e0eadf;
+}
+:root[data-theme="dark"]
+  :is(
+    .site-header,
+    .site-footer,
+    .mobile-nav,
+    .identity-page,
+    .identity-card,
+    .private-content,
+    .workspace-content,
+    .workspace-sidebar,
+    .workspace-nav,
+    .team-card,
+    .material-card,
+    .sample-card,
+    .support-case,
+    .utility-dialog,
+    .agent-result,
+    .document-card,
+    .nori-layout,
+    .nori-sidebar,
+    .nori-chat,
+    .nori-history,
+    .nori-messages,
+    .nori-conversation,
+    .nori-input-wrap,
+    .nori-context,
+    .messaging-sidebar,
+    .messaging-thread,
+    .message-composer,
+    .message-list,
+    .catalog-filters
+  ) {
+  color: #e0eadf;
+  background: #202b24;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"]
+  :is(
+    input,
+    textarea,
+    select,
+    .header-tool,
+    .menu-toggle,
+    .workspace-sections-toggle,
+    .nori-new-chat,
+    .nori-history-item,
+    .nori-resource-card,
+    .nori-suggestion,
+    .nori-source,
+    .notification-list li,
+    .support-message,
+    .sample-card__footer
+  ) {
+  color: #e0eadf;
+  background: #18231c;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #a9b9ab;
+}
+:root[data-theme="dark"]
+  :is(
+    .button,
+    button:not(.text-button):not(.header-tool):not(.menu-toggle):not(
+        .workspace-sections-toggle
+      ):not(.nori-new-chat):not(.nori-history-item):not(.category-tile):not(
+        .nori-suggestion
+      ),
+    .workspace-nav a.active,
+    .nori-send
+  ) {
+  background: #c5dfbc;
+  color: #15231a;
+  border-color: #c5dfbc;
+}
+:root[data-theme="dark"]
+  :is(
+    .text-button,
+    .nori-caption,
+    .nori-meta,
+    .nori-subtitle,
+    .nori-chat-time,
+    .nori-disclaimer,
+    .document-meta,
+    .material-card__meta,
+    .sample-card__meta,
+    .icon-line,
+    .sample-card__footer strong,
+    .material-price,
+    .notification-list time
+  ) {
+  color: #bbcfb9;
+}
+:root[data-theme="dark"]
+  :is(
+    .site-footer__bottom,
+    .sample-card__body > p,
+    .presentation-note,
+    .nori-setup,
+    .nori-history-inner > p
+  ) {
+  color: #bbcfb9;
+}
+:root[data-theme="dark"]
+  :is(
+    .quick-search,
+    .chat-shell,
+    .chat-inbox,
+    .chat-main,
+    .chat-composer,
+    .chat-empty,
+    .chat-message,
+    .identity-form fieldset,
+    .workspace .identity-form fieldset,
+    .availability-dialog
+  ) {
+  color: #e0eadf;
+  background: #202b24;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"]
+  .workspace
+  .identity-form
+  :is(input:not([type="checkbox"]), textarea, select) {
+  color: #e0eadf;
+  background: #18231c;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-welcome > p,
+    .nori-routing-note,
+    .nori-composer-note,
+    .nori-context summary small,
+    .nori-speaker small
+  ) {
+  color: #bbcfb9;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-message-user,
+    .nori-context-fields,
+    .nori-sources a,
+    .chat-message--mine,
+    .chat-thread-avatar
+  ) {
+  color: #e0eadf;
+  background: #293b2d;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"] .nori-input-wrap textarea {
+  color: #e0eadf;
+}
+:root[data-theme="dark"]
+  :is(
+    .draft-notice,
+    .document-upload,
+    .document-approval,
+    .how-panel,
+    .category-tile,
+    .support-message.is-staff,
+    .nori-user-message,
+    .nori-message--user,
+    .nori-context-panel,
+    .nori-context summary,
+    .nori-history-item.is-active,
+    .message--own,
+    .status-pill,
+    .material-badge
+  ) {
+  color: #e0eadf;
+  background: #293b2d;
+  border-color: #849881;
+}
+:root[data-theme="dark"] :is(.purpose-panel, .home-closing > div) {
+  color: #f0f5ea;
+  background: #2e4432;
+}
+:root[data-theme="dark"] .site-logo img {
+  background: #f7f4ed;
+  border-radius: 8px;
+  padding: 5px;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-title,
+    .nori-agent-label,
+    .nori-answer,
+    .nori-answer-text,
+    .nori-context-title,
+    .nori-history-title,
+    .nori-input-label,
+    .nori-intro,
+    .nori-heading,
+    .nori-content,
+    .nori-role
+  ) {
+  color: #e0eadf;
+}
+:root[data-theme="dark"] :is(.nori-page, .nori-shell, .nori-center) {
+  --nori-green: #e0eadf;
+  --nori-line: #697b6c;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-shell,
+    .nori-form,
+    .nori-composer,
+    .nori-answer,
+    .nori-assistant-bubble,
+    .nori-context-selector,
+    .nori-options,
+    .nori-setup
+  ) {
+  color: #e0eadf;
+  background: #202b24;
+  border-color: #697b6c;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-identity p,
+    .nori-eyebrow,
+    .nori-history small,
+    .nori-history-inner > p,
+    .nori-input-hint,
+    .nori-footer-note
+  ) {
+  color: #bbcfb9;
+}
+:root[data-theme="dark"]
+  :is(
+    .nori-user-bubble,
+    .nori-history > summary span,
+    .nori-warning,
+    .nori-quick-actions
+  ) {
+  color: #e0eadf;
+  background: #293b2d;
+}
+:root[data-theme="dark"]
+  :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #e7c68b;
+  outline-offset: 4px;
+}
+:root[data-theme="dark"][data-contrast="true"] {
+  --moss: #fff;
+  --warm: #080d09;
+  --sage: #182b1b;
+  --line: #c2d3bf;
+  --muted: #e4efdf;
+  color: #fff;
+  background: #080d09;
+}
+:root[data-theme="dark"][data-contrast="true"]
+  :is(
+    .site-header,
+    .site-footer,
+    .identity-page,
+    .workspace-sidebar,
+    .utility-dialog,
+    .support-case,
+    .team-card,
+    .material-card,
+    .nori-chat,
+    .agent-result
+  ) {
+  color: #fff;
+  background: #080d09;
+  border-color: #c2d3bf;
+}
+:root[data-theme="dark"][data-contrast="true"]
+  :is(a, button, input, select, textarea, summary):focus-visible {
+  outline-color: #ffe09b;
+}
+@media (max-width: 480px) {
+  .reader-toolbar {
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+}

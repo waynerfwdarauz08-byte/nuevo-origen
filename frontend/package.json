@@ -10,7 +10,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser/regressions.cjs",
+    "test:announcements:browser": "node --env-file=../backend/.env tests/browser/announcements.cjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

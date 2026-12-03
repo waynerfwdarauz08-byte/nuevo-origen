@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info: { title: Avisos generales de plataforma, version: 0.11.0 }
+paths:
+  /api/administracion/avisos:
+    get:
+      summary: Historial administrativo paginado; solo administrador global con plataforma.configurar
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - {
+            in: query,
+            name: pagina,
+            schema: { type: integer, minimum: 1, maximum: 999999, default: 1 },
+          }
+      responses:
+        "200":
+          {
+            description: "avisos, total, pagina, paginas; veinte por página. Incluye borradores/retirados/vencidos, sin claves cliente.",
+          }
+        "400": { description: Filtro inválido o parámetros extra }
+        "401": { description: Sesión requerida }
+        "403": { description: Empresa o función global sin autorización }
+    post:
+      summary: Guardar borrador con clave idempotente por autor
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [titulo, mensaje, clave_cliente]
+              properties:
+                titulo:
+                  { $ref: "#/components/schemas/Contenido/properties/titulo" }
+                mensaje:
+                  { $ref: "#/components/schemas/Contenido/properties/mensaje" }
+                vence_en:
+                  { $ref: "#/components/schemas/Contenido/properties/vence_en" }
+                clave_cliente: { type: string, format: uuid }
+      responses:
+        "201":
+          {
+            description: Borrador creado o reintento exacto del mismo autor/clave,
+          }
+        "400": { description: Campos extra/invalidos o vencimiento pasado }
+        "401": { description: Sesión requerida }
+        "403": { description: CSRF o autorización rechazados }
+        "409": { description: Clave usada con contenido diferente }
+        "429":
+          {
+            description: Límite de treinta mutaciones por IP cada quince minutos,
+          }
+  /api/administracion/avisos/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      summary: Editar únicamente borrador con versión actual
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [titulo, mensaje, version]
+              properties:
+                titulo:
+                  { $ref: "#/components/schemas/Contenido/properties/titulo" }
+                mensaje:
+                  { $ref: "#/components/schemas/Contenido/properties/mensaje" }
+                vence_en:
+                  { $ref: "#/components/schemas/Contenido/properties/vence_en" }
+                version: { type: integer, minimum: 1, maximum: 2147483646 }
+      responses:
+        "200": { description: Borrador actualizado y versión incrementada }
+        "400": { description: Entrada inválida o campos extra }
+        "401": { description: Sesión requerida }
+        "403": { description: Autorización o CSRF rechazados }
+        "404": { description: Aviso inexistente }
+        "409": { description: Versión obsoleta o aviso ya publicado/retirado }
+  /api/administracion/avisos/{id}/publicar:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      summary: Publicar inmediatamente para todas las cuentas, con confirmación de la versión revisada
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, confirmar]
+              properties:
+                version: { type: integer, minimum: 1 }
+                confirmar: { type: boolean, enum: [true] }
+      responses:
+        "200":
+          {
+            description: Publicado o reintento exacto ya publicado; auditoría única,
+          }
+        "400":
+          { description: Sin confirmación, campos extra o vencimiento pasado }
+        "401": { description: Sesión requerida }
+        "403": { description: Autorización vigente o CSRF rechazados }
+        "404": { description: Aviso inexistente }
+        "409": { description: Estado o versión cambiaron }
+  /api/administracion/avisos/{id}/retirar:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      summary: Retirar sin borrar historial y excluir de campanitas/contador
+      security: [{ SessionCookie: [], CsrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, motivo]
+              properties:
+                version: { type: integer, minimum: 1 }
+                motivo: { type: string, minLength: 5, maxLength: 500 }
+      responses:
+        "200": { description: Retirado o reintento exacto ya retirado }
+        "400": { description: Entrada inválida }
+        "401": { description: Sesión requerida }
+        "403": { description: Autorización o CSRF rechazados }
+        "404": { description: Aviso inexistente }
+        "409": { description: Estado o versión cambiaron }
+components:
+  securitySchemes:
+    SessionCookie: { type: apiKey, in: cookie, name: no_session }
+    CsrfToken: { type: apiKey, in: header, name: X-CSRF-Token }
+  parameters:
+    Id:
+      {
+        in: path,
+        name: id,
+        required: true,
+        schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+      }
+  schemas:
+    Contenido:
+      type: object
+      required: [titulo, mensaje]
+      description: "Texto plano. Campos permitidos de creación: titulo, mensaje, vence_en, clave_cliente; de edición: titulo, mensaje, vence_en, version. No admite HTML ejecutable, empresa, roles ni estado enviados por cliente."
+      properties:
+        titulo: { type: string, minLength: 5, maxLength: 160 }
+        mensaje: { type: string, minLength: 10, maxLength: 4000 }
+        vence_en:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: ISO con zona; posterior al momento de guardar/publicar,
+          }

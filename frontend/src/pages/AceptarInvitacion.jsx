@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/identity";
@@ -25,10 +26,14 @@ export default function AceptarInvitacion() {
     Promise.all([
       api("/invitaciones/consultar", {
         method: "POST",
-        body: { token },
+        body: {
+          token,
+        },
         signal: c.signal,
       }),
-      api("/politicas", { signal: c.signal }),
+      api("/politicas", {
+        signal: c.signal,
+      }),
     ])
       .then(([d, p]) => {
         setDetails(d);
@@ -59,7 +64,9 @@ export default function AceptarInvitacion() {
         })),
         comunicaciones_opcionales: f.get("comunicaciones") === "on",
       });
-      navigate("/mi-espacio", { replace: true });
+      navigate("/mi-espacio", {
+        replace: true,
+      });
     } catch (e) {
       setError(e.status ? e.message : "No pudimos aceptar la invitación.");
     } finally {
@@ -68,48 +75,56 @@ export default function AceptarInvitacion() {
   }
   return (
     <section className="section identity-page">
-      <h1>Aceptar invitación</h1>
+      <h1>{uiText("Aceptar invitaci\xF3n")}</h1>
       <p>
-        El enlace es privado y de un solo uso. Se retiró de la barra de
-        direcciones; si recargás, necesitás abrir el enlace original.
+        {uiText(
+          "El enlace es privado y de un solo uso. Se retir\xF3 de la barra de direcciones; si recarg\xE1s, necesit\xE1s abrir el enlace original.",
+        )}
       </p>
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {uiText(error)}
         </p>
       )}
       {!details || !policies ? (
         <>
           {!error ? (
-            <p role="status">Consultando invitación…</p>
+            <p role="status">{uiText("Consultando invitaci\xF3n\u2026")}</p>
           ) : (
             <button className="button" onClick={() => retry((v) => v + 1)}>
-              Reintentar
+              {uiText("Reintentar")}
             </button>
           )}
         </>
       ) : (
         <>
           <p>
-            Empresa: <strong>{details.empresa}</strong>
+            {uiText("Empresa:") + " "}
+            <strong>{details.empresa}</strong>
           </p>
-          <p>Cuenta: {details.correo}</p>
           <p>
-            Funciones: {details.funciones.map((c) => functions[c]).join(", ")}
+            {uiText("Cuenta:") + " "}
+            {details.correo}
+          </p>
+          <p>
+            {uiText("Funciones:") + " "}
+            {details.funciones.map((c) => functions[c]).join(", ")}
           </p>
           <p className="draft-notice">
-            No se envió correo. Los términos y la privacidad son borradores
-            locales, no documentos definitivos.
+            {uiText(
+              "Esta invitaci\xF3n se comparte mediante enlace; no se envi\xF3 por correo. Los t\xE9rminos y la privacidad son borradores, no versiones definitivas.",
+            )}
           </p>
           {session ? (
             <p role="alert">
-              Cerrá tu sesión desde la cabecera antes de aceptar esta
-              invitación. No se trasladarán cuentas existentes entre empresas.
+              {uiText(
+                "Cerr\xE1 tu sesi\xF3n desde la cabecera antes de aceptar esta invitaci\xF3n. No se trasladar\xE1n cuentas existentes entre empresas.",
+              )}
             </p>
           ) : (
             <form className="identity-form" onSubmit={submit}>
               <label>
-                Nombre
+                {uiText("Nombre")}
                 <input
                   name="nombre"
                   required
@@ -118,7 +133,7 @@ export default function AceptarInvitacion() {
                 />
               </label>
               <label>
-                Contraseña nueva
+                {uiText("Contrase\xF1a nueva")}
                 <input
                   type="password"
                   name="password"
@@ -128,35 +143,40 @@ export default function AceptarInvitacion() {
                   autoComplete="new-password"
                 />
               </label>
-              <p>Al menos 12 caracteres y hasta 72 bytes.</p>
+              <p>{uiText("Al menos 12 caracteres y hasta 72 bytes.")}</p>
               <fieldset>
-                <legend>Aceptaciones para la prueba local</legend>
+                <legend>{uiText("T\xE9rminos y privacidad")}</legend>
                 {policies.map((p) => (
                   <label className="check-label" key={p.tipo}>
                     <input type="checkbox" required name={p.tipo} />
                     <span>
-                      Acepto el borrador de{" "}
+                      {uiText("Acepto el borrador de")}{" "}
                       <Link
                         target="_blank"
                         rel="noopener noreferrer"
                         to={"/politicas/" + p.tipo}
                       >
-                        {p.tipo} (otra pestaña)
+                        {p.tipo}
+                        {" " + uiText("(otra pesta\xF1a)")}
                       </Link>
-                      , versión {p.version}.
+                      {uiText(", versi\xF3n") + " "}
+                      {p.version}.
                     </span>
                   </label>
                 ))}
                 <label className="check-label">
                   <input type="checkbox" name="comunicaciones" />
                   <span>
-                    Quiero comunicaciones opcionales; no se enviarán correos en
-                    esta etapa.
+                    {uiText(
+                      "Quiero comunicaciones opcionales; no se enviar\xE1n correos en esta etapa.",
+                    )}
                   </span>
                 </label>
               </fieldset>
               <button className="button" disabled={busy}>
-                {busy ? "Aceptando…" : "Aceptar y crear mi cuenta"}
+                {busy
+                  ? uiText("Aceptando\u2026")
+                  : uiText("Aceptar y crear mi cuenta")}
               </button>
             </form>
           )}

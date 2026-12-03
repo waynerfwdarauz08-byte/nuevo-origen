@@ -1,20 +1,22 @@
+import { uiText } from "../services/i18n.js";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
+import PrivateLayout from "../components/PrivateLayout";
 export default function RequireSession() {
   const { session, loading, error, refresh } = useSession();
   const location = useLocation();
   if (loading)
     return (
       <section className="section" role="status">
-        Consultando tu sesión…
+        {uiText("Consultando tu sesi\xF3n\u2026")}
       </section>
     );
   if (error)
     return (
       <section className="section">
-        <p role="alert">{error}</p>
+        <p role="alert">{uiText(error)}</p>
         <button className="button" onClick={refresh}>
-          Reintentar
+          {uiText("Reintentar")}
         </button>
       </section>
     );
@@ -30,5 +32,9 @@ export default function RequireSession() {
         replace
       />
     );
-  return <Outlet />;
+  return (
+    <PrivateLayout>
+      <Outlet />
+    </PrivateLayout>
+  );
 }

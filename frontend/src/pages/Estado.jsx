@@ -1,3 +1,4 @@
+import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { consultarSalud } from "../services/api.js";
 export default function Estado() {
@@ -26,37 +27,44 @@ export default function Estado() {
   }, [attempt]);
   return (
     <section className="section status-page">
-      <p className="eyebrow">ENTORNO DE DESARROLLO</p>
-      <h1>Estado de la base local</h1>
+      <p className="eyebrow">{uiText("ENTORNO DE DESARROLLO")}</p>
+      <h1>{uiText("Estado de la base local")}</h1>
       <p>
-        Esta consulta comprueba la API y su conexión a MySQL. No acredita
-        autenticación ni permisos operativos.
+        {uiText(
+          "Esta consulta comprueba la API y su conexi\xF3n a PostgreSQL. No acredita autenticaci\xF3n ni permisos operativos.",
+        )}
       </p>
       <div className="status" role="status" aria-live="polite">
         {error ? (
           <p>
-            No pudimos contactar con la API. Comprobá que el servidor local esté
-            iniciado e intentá de nuevo.
+            {uiText(
+              "No pudimos contactar con la API. Comprob\xE1 que el servidor local est\xE9 iniciado e intent\xE1 de nuevo.",
+            )}
           </p>
         ) : !result ? (
-          <p>Consultando el estado…</p>
+          <p>{uiText("Consultando el estado\u2026")}</p>
         ) : (
           <>
             <h2>
               {result.status === "ready"
-                ? "Base local disponible"
-                : "La base de datos no está disponible"}
+                ? uiText("Base local disponible")
+                : uiText("La base de datos no est\xE1 disponible")}
             </h2>
             <p>
-              API: disponible · MySQL:{" "}
-              {result.database === "up" ? "conectado" : "sin conexión"}
+              {uiText("API: disponible \xB7 PostgreSQL:")}{" "}
+              {result.database === "up"
+                ? uiText("conectado")
+                : uiText("sin conexi\xF3n")}
             </p>
-            <small>Referencia de consulta: {result.requestId}</small>
+            <small>
+              {uiText("Referencia de consulta:") + " "}
+              {result.requestId}
+            </small>
           </>
         )}
       </div>
       <button className="button" onClick={() => retry(attempt + 1)}>
-        Volver a consultar
+        {uiText("Volver a consultar")}
       </button>
     </section>
   );

@@ -1,0 +1,133 @@
+openapi: 3.0.3
+info:
+  title: Soporte empresarial
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:3001
+security:
+  - SessionCookie: []
+paths:
+  /api/soporte:
+    get:
+      security:
+        - SessionCookie: []
+      summary: Casos de la empresa actual; plataforma autorizada ve todos
+      description: Miembros activos de la misma empresa comparten sus casos. Moderación sin plataforma.configurar recibe 403.
+      parameters:
+        - {
+            name: pagina,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 999999, default: 1 },
+          }
+      responses:
+        "200":
+          {
+            description: "casos (id, empresa_id, asunto, categoria, estado, creada_en, actualizada_en), total, pagina, paginas; máximo 20 casos",
+          }
+        "401": { description: Sesión ausente o revocada }
+        "403": { description: Sin autorización }
+    post:
+      security:
+        - SessionCookie: []
+      summary: Crear caso en la empresa de la sesión
+      description: Requiere Origin y X-CSRF-Token válidos. Campos extra rechazados. Caso, auditoría y notificaciones en una transacción. No correo ni adjuntos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [asunto, categoria, descripcion]
+              properties:
+                asunto: { type: string, minLength: 5, maxLength: 160 }
+                categoria:
+                  {
+                    type: string,
+                    enum: [acceso, publicaciones, acuerdos, nori, otro],
+                  }
+                descripcion: { type: string, minLength: 10, maxLength: 4000 }
+      responses:
+        "201": { description: Resumen del caso persistido }
+        "400": { description: Entrada inválida }
+        "401": { description: Sesión requerida }
+        "403": { description: CSRF o permiso denegado }
+        "429": { description: Demasiados intentos }
+  /api/soporte/{id}:
+    parameters:
+      - {
+          name: id,
+          in: path,
+          required: true,
+          schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+        }
+    get:
+      security:
+        - SessionCookie: []
+      summary: Detalle y respuestas de un caso autorizado
+      parameters:
+        - {
+            name: antes,
+            in: query,
+            schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+          }
+      responses:
+        "200":
+          {
+            description: "Resumen, descripcion, respuestas (id, origen empresa/plataforma, texto, creada_en) y anterior (cursor o null); últimas 50 en orden ascendente",
+          }
+        "404": { description: Caso inexistente o de otra empresa }
+    patch:
+      security:
+        - SessionCookie: []
+      summary: Cambiar estado con confirmación explícita
+      description: "CSRF obligatorio. Empresa solo cierra o reabre; plataforma atiende y resuelve. abierto → en_atencion/cerrado; en_atencion → resuelto/cerrado/abierto; resuelto → cerrado/abierto; cerrado → abierto. Bloqueo de fila, auditoría y avisos transaccionales."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estado]
+              properties:
+                estado:
+                  {
+                    type: string,
+                    enum: [abierto, en_atencion, resuelto, cerrado],
+                  }
+      responses:
+        "200": { description: Estado persistido }
+        "403": { description: Permiso o CSRF denegado }
+        "404": { description: Caso ajeno o inexistente }
+        "409": { description: Transición no permitida }
+  /api/soporte/{id}/respuestas:
+    parameters:
+      - {
+          name: id,
+          in: path,
+          required: true,
+          schema: { type: string, pattern: '^[1-9]\d{0,17}$' },
+        }
+    post:
+      security:
+        - SessionCookie: []
+      summary: Responder sin enviar correo
+      description: CSRF obligatorio. Reabre un caso resuelto; un caso cerrado debe reabrirse explícitamente. Texto privado excluido de auditoría y logs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [texto]
+              properties:
+                texto: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        "201": { description: ID de respuesta persistida }
+        "404": { description: Caso ajeno o inexistente }
+        "409": { description: Caso cerrado }
+components:
+  securitySchemes:
+    SessionCookie: { type: apiKey, in: cookie, name: no_session }

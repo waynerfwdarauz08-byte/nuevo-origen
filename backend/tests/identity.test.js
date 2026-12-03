@@ -28,8 +28,8 @@ test("cookies previstas para HTTPS y validación de configuración de identidad"
   );
 });
 test(
-  "identidad real con MySQL exclusivo: registro, sesión, permisos y aislamiento",
-  { skip: process.env.RUN_MYSQL_TESTS !== "1" },
+  "identidad real con SQL exclusivo: registro, sesión, permisos y aislamiento",
+  { skip: process.env.RUN_SQL_TESTS !== "1" },
   async (t) => {
     process.env.NODE_ENV = "test";
     const { readConfig } = require("../src/config/env");
@@ -408,7 +408,7 @@ test(
         },
       );
       await t.test(
-        "logout revoca en MySQL; cookie capturada no vuelve a autorizar",
+        "logout revoca en PostgreSQL; cookie capturada no vuelve a autorizar",
         async () => {
           const agent = request.agent(app);
           const pre = await challenge(agent);
