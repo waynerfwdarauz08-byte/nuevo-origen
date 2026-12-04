@@ -1,6 +1,22 @@
 # Preparación de producción — estado y condiciones
 
-Actualizado 2026-12-03. Documento de preparación; no acredita despliegue ni corte productivo.
+Actualizado 2026-12-04. Documento de preparación; no acredita despliegue ni corte productivo.
+
+## Verificación de recuperación local — 2026-12-04
+
+Respaldo cifrado AES-256-GCM y restauración en una base nueva comprobados:
+46 tablas, 336 filas y un archivo; comparación sin diferencias. Base de origen
+conservada y accesos revocados en la copia. Evidencia ignorada en
+`.local/cierre-backup.log` y `.local/cierre-restauracion.log`. La copia de
+recuperación permanece aislada; no reemplaza desarrollo ni pruebas.
+
+Comando local desde backend: `npm run recovery:backup`. La restauración usa
+`npm run recovery:restore-postgres -- .local/backups/ARCHIVO.enc`, indicando
+la ruta real del respaldo y conservando su clave fuera de Git. El script crea
+un destino nuevo y rechaza sobrescribir uno ocupado. No borrar respaldos ni
+claves hasta aprobar conservación. La programación diaria, almacenamiento
+externo y ensayo de tiempos productivos siguen pendientes; este ensayo manual
+no los acredita. Producción y conexiones remotas continúan bloqueadas.
 
 ## Decisión y fuentes
 

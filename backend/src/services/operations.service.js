@@ -830,13 +830,15 @@ function createOperationsService(m) {
         paginas: Math.max(1, Math.ceil(total / 30)),
       };
     },
-    async getRequest(auth, id) {
+    async requestHistory(auth, id, after) {
       await requestAccess(auth, id);
-      const result = await requestDto(id);
-      const history = await m.HistorialEstado.findAll({
-        where: { solicitud_id: id },
+      const rows = await m.HistorialEstado.findAll({
+        where: {
+          solicitud_id: id,
+          ...(after ? { id: { [Op.gt]: after } } : {}),
+        },
         order: [["id", "ASC"]],
-        limit: 200,
+        limit: 51,
         attributes: [
           "id",
           "actor_id",
@@ -846,7 +848,34 @@ function createOperationsService(m) {
           "fecha",
         ],
       });
-      return { ...result, historial: history };
+      const items = rows.slice(0, 50);
+      return {
+        historial: items,
+        siguiente: rows.length > 50 ? String(items.at(-1).id) : null,
+      };
+    },
+    async getRequest(auth, id) {
+      await requestAccess(auth, id);
+      const result = await requestDto(id);
+      const history = await m.HistorialEstado.findAll({
+        where: { solicitud_id: id },
+        order: [["id", "ASC"]],
+        limit: 51,
+        attributes: [
+          "id",
+          "actor_id",
+          "estado_anterior",
+          "estado_nuevo",
+          "motivo",
+          "fecha",
+        ],
+      });
+      return {
+        ...result,
+        historial: history.slice(0, 50),
+        historial_siguiente:
+          history.length > 50 ? String(history[49].id) : null,
+      };
     },
     async list(auth, page) {
       permission(auth);

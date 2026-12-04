@@ -112,6 +112,52 @@ function createRightsService(m, config) {
           where: { usuario_id: user.id },
           transaction: t,
         });
+        // Export only authored messages still belonging to the current company.
+        // Explicit attributes exclude client keys, storage keys and credentials.
+        let messages = [];
+        if (auth.company && auth.permissions.includes("acuerdos.gestionar")) {
+          await ops.actor(auth, t);
+          const requests = await m.Solicitud.findAll({
+            include: [
+              { model: m.Oferta, as: "oferta", attributes: ["empresa_id"] },
+            ],
+            where: {
+              [Op.or]: [
+                { solicitante_empresa_id: user.empresa_id },
+                { "$oferta.empresa_id$": user.empresa_id },
+              ],
+            },
+            attributes: ["id"],
+            transaction: t,
+          });
+          if (requests.length)
+            messages = await m.Mensaje.findAll({
+              where: {
+                autor_id: user.id,
+                solicitud_id: requests.map((row) => row.id),
+              },
+              attributes: ["id", "solicitud_id", "contenido", "enviado_en"],
+              order: [["id", "ASC"]],
+              transaction: t,
+            });
+        }
+        const documents = await m.Documento.findAll({
+          where: { usuario_id: user.id, empresa_id: user.empresa_id || null },
+          attributes: [
+            "id",
+            "titulo",
+            "version",
+            "categoria",
+            "estado",
+            "nombre",
+            "mime",
+            "bytes",
+            "creada_en",
+            "aprobada_en",
+          ],
+          order: [["id", "ASC"]],
+          transaction: t,
+        });
         await audit(
           auth,
           "datos.exportados",
@@ -123,7 +169,12 @@ function createRightsService(m, config) {
         return {
           generado_en: new Date(),
           alcance:
-            "Perfil propio, aceptaciones, consentimientos e historial de derechos. No incluye conversaciones ni datos de terceros.",
+            "Perfil propio, aceptaciones, consentimientos, historial de derechos, mensajes propios con acceso vigente y metadatos de documentos propios del ámbito actual. No incluye mensajes ajenos, archivos originales ni historial de IA.",
+          exclusiones: [
+            "Mensajes de otras personas",
+            "Archivos originales: descarga autenticada desde Documentos",
+            "Historial de IA: pendiente de ampliar en la etapa de IA",
+          ],
           perfil: {
             id: String(user.id),
             nombre: user.nombre,
@@ -134,6 +185,8 @@ function createRightsService(m, config) {
           aceptaciones: acceptances,
           consentimientos: consents,
           solicitudes: rights,
+          mensajes_propios: messages,
+          documentos_propios: documents,
         };
       });
     },

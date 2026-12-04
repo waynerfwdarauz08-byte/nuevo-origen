@@ -9,6 +9,10 @@ module.exports = (s, metrics) => {
         .json(await s.create(req.auth, req.validated, req.requestId)),
     get: async (req, res) =>
       res.json(await s.getRequest(req.auth, req.params.id)),
+    history: async (req, res) =>
+      res.json(
+        await s.requestHistory(req.auth, req.params.id, req.historyAfter),
+      ),
     revise: async (req, res) =>
       res.json(
         await s.revise(req.auth, req.params.id, req.validated, req.requestId),

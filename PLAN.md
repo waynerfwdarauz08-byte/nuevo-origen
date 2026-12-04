@@ -347,3 +347,11 @@ Publicar una oferta con la primera.
 Buscarla con la segunda.
 Recargar y comprobar persistencia.
 Verificar que ninguna accede a información privada de la otra.
+
+## Cierre local ? ADR 0029, 2026-12-04
+
+Prioridad actual: historial paginado y ampliaci?n de exportaci?n propia, con
+pruebas de aislamiento y permisos. IA, RAG y workflows se retoman despu?s por
+instrucci?n del responsable. No se habilita producci?n ni eliminaci?n definitiva.
+Exportaci?n integral de originales e historial IA permanece pendiente; la
+descarga comunica su alcance real. Ver TASKS.md para evidencia de esta entrega.

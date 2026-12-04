@@ -1,7 +1,6 @@
-import { dateLocale } from "../services/i18n.js";
+import RequestHistory from "../components/RequestHistory";
 import { uiText } from "../services/i18n.js";
 import StatusBadge from "../components/StatusBadge";
-import { statusLabel } from "../services/presentation";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -401,25 +400,12 @@ export function SolicitudDetalle() {
               />
             </>
           )}
-          <section className="request-history">
-            <h2>{uiText("Historial")}</h2>
-            {data.historial.map((h) => (
-              <article className="team-card" key={h.id}>
-                <p>
-                  {h.estado_anterior
-                    ? statusLabel(h.estado_anterior)
-                    : uiText("Inicio")}{" "}
-                  → {statusLabel(h.estado_nuevo)}
-                </p>
-                <p>{h.motivo}</p>
-                <p className="presentation-note">
-                  {new Date(h.fecha).toLocaleString(dateLocale())}
-                  {" " + uiText("\xB7 Actor #")}
-                  {h.actor_id}
-                </p>
-              </article>
-            ))}
-          </section>
+          <RequestHistory
+            key={`${id}-${attempt}`}
+            id={id}
+            initial={data.historial}
+            next={data.historial_siguiente}
+          />
         </>
       )}
     </section>

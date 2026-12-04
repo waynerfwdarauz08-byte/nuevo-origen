@@ -1,5 +1,10 @@
 // Traducciones de interfaz propias; contenidos empresariales conservan su idioma original.
 export default {
+  "Cargar más": "Load more",
+  "No pudimos cargar el historial.": "We could not load the history.",
+  "Revisá la página del historial.": "Check the history page.",
+  "Incluye perfil, aceptaciones, consentimientos, solicitudes de derechos, mensajes propios con acceso vigente y datos de tus documentos. Los archivos se descargan desde Documentos; el historial de IA sigue pendiente.":
+    "Includes your profile, acceptances, consents, rights requests, your own messages with current access and your document details. Download files from Documents; AI history export remains pending.",
   "(Costa Rica).": "(Costa Rica).",
   "(abre en otra pestaña)": "(opens in a new tab)",
   "(inactiva)": "(inactive)",
