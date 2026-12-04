@@ -59,6 +59,15 @@ async function main() {
         respuestas: [],
         anterior: id === "101" ? "100" : null,
       });
+      let historyFailures = 0;
+      const events = Array.from({ length: 206 }, (_, index) => ({
+        id: String(index + 1),
+        actor_id: "1",
+        estado_anterior: "enviada",
+        estado_nuevo: "enviada",
+        motivo: `Evento ficticio ${index + 1}`,
+        fecha: new Date().toISOString(),
+      }));
       await context.route("**/api/**", async (route) => {
         const u = new URL(route.request().url());
         let data = {};
@@ -79,7 +88,35 @@ async function main() {
             pagina: 1,
             paginas: 1,
           };
-        else if (u.pathname === "/api/soporte")
+        else if (u.pathname === "/api/solicitudes/901")
+          data = {
+            id: "901",
+            titulo: "Solicitud ficticia",
+            estado: "cancelada",
+            version: 1,
+            solicitante: { id: "1", nombre: "Empresa ficticia" },
+            propuesta: {
+              condiciones: "Condiciones ficticias",
+              modalidad: "donacion",
+              fecha_prevista: null,
+              lineas: [],
+            },
+            historial: events.slice(0, 50),
+            historial_siguiente: "50",
+          };
+        else if (u.pathname === "/api/solicitudes/901/historial") {
+          if (!historyFailures++)
+            return route.fulfill({
+              status: 503,
+              json: { message: "No pudimos cargar el historial." },
+            });
+          const after = Number(u.searchParams.get("despues") || 0),
+            rows = events.slice(after, after + 50);
+          data = {
+            historial: rows,
+            siguiente: after + 50 < events.length ? rows.at(-1).id : null,
+          };
+        } else if (u.pathname === "/api/soporte")
           data = { casos: [row("101"), row("102")], total: 2, paginas: 1 };
         else if (
           u.pathname === "/api/soporte/101" &&
@@ -161,6 +198,48 @@ async function main() {
           .count(),
         1,
       );
+      await page.goto(front + "/mi-espacio/solicitudes/901");
+      await page.locator(".request-history .team-card").last().waitFor();
+      assert.equal(
+        await page.locator(".request-history .team-card").count(),
+        50,
+      );
+      await page
+        .getByRole("button", { name: "Cargar más", exact: true })
+        .click();
+      await page.getByRole("alert").waitFor();
+      assert.equal(
+        await page.locator(".request-history .team-card").count(),
+        50,
+      );
+      for (const total of [100, 150, 200, 206]) {
+        await page
+          .getByRole("button", { name: "Cargar más", exact: true })
+          .click();
+        await page.waitForFunction(
+          (n) =>
+            document.querySelectorAll(".request-history .team-card").length ===
+            n,
+          total,
+        );
+      }
+      assert.equal(
+        await page
+          .getByRole("button", { name: "Cargar más", exact: true })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth + 1,
+        ),
+        false,
+      );
+      await page.screenshot({
+        path: path.join(out, "request-history-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+      });
       await page
         .getByRole("button", { name: "Preferencias de accesibilidad" })
         .click();
@@ -238,12 +317,27 @@ async function main() {
         await Promise.all([...document.images].map((img) => img.decode()));
         await document.fonts.ready;
       });
-      assert.equal(await page.evaluate(() => [...document.images].some((img) => !img.naturalWidth)), false);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      await page.screenshot({ path: path.join(out, "home-" + width + ".png"), fullPage: true, animations: "disabled" });
+      assert.equal(
+        await page.evaluate(() =>
+          [...document.images].some((img) => !img.naturalWidth),
+        ),
+        false,
+      );
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth + 1,
+        ),
+        false,
+      );
+      await page.screenshot({
+        path: path.join(out, "home-" + width + ".png"),
+        fullPage: true,
+        animations: "disabled",
+      });
       report.push({
         width,
         historial_aislado: true,
+        solicitud_206_eventos_y_reintento: true,
         ingles: true,
         teclado: true,
         ambitos: true,

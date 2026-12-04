@@ -51,6 +51,27 @@ module.exports = ({ models, auth, protection, limiter }) => {
     c.create,
   );
   router.get("/solicitudes/:id", auth, ids, c.get);
+  router.get(
+    "/solicitudes/:id/historial",
+    auth,
+    ids,
+    (req, res, next) => {
+      if (
+        Object.keys(req.query).some((key) => key !== "despues") ||
+        (req.query.despues !== undefined &&
+          (!id.safeParse(req.query.despues).success ||
+            BigInt(req.query.despues) > 9223372036854775807n))
+      )
+        throw new IdentityError(
+          400,
+          "INVALID_PAGE",
+          "Revisá la página del historial.",
+        );
+      req.historyAfter = req.query.despues;
+      next();
+    },
+    c.history,
+  );
   router.put(
     "/solicitudes/:id/condiciones",
     ...change,

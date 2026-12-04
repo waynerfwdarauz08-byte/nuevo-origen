@@ -149,7 +149,8 @@
               "pattern": "^[1-9][0-9]*$"
             }
           }
-        ]
+        ],
+        "description": "historial incluye los primeros 50 eventos e historial_siguiente permite continuar por /historial?despues=cursor."
       }
     },
     "/api/solicitudes/{id}/condiciones": {
@@ -1635,7 +1636,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Contrase?a actual y CSRF. Perfil, aceptaciones, consentimientos, solicitudes, mensajes_propios escritos por el titular con permiso vigente y documentos_propios (solo metadatos del ?mbito actual). exclusiones explica archivos originales e historial IA pendientes de exportaci?n integral. Sin mensajes ajenos, claves de cliente, rutas internas ni vectores."
       }
     },
     "/api/mi-cuenta/derechos": {
@@ -2303,6 +2305,54 @@
             }
           }
         ]
+      }
+    },
+    "/api/solicitudes/{id}/historial": {
+      "get": {
+        "summary": "Historial propio por cursor ascendente; acuerdos.gestionar",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          },
+          {
+            "name": "despues",
+            "in": "query",
+            "required": false,
+            "description": "ID BIGINT del ?ltimo evento recibido, sin convertir a Number.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "historial: hasta 50 eventos; siguiente: cursor string o null. Cada evento contiene id, actor_id, estado_anterior, estado_nuevo, motivo y fecha."
+          },
+          "400": {
+            "description": "Cursor o filtros inv?lidos"
+          },
+          "401": {
+            "description": "Sin sesi?n vigente"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "Solicitud inexistente o ajena"
+          }
+        }
       }
     }
   },

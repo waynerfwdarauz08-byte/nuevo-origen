@@ -277,7 +277,8 @@ Pendientes específicos:
 - [x] Indicadores SQL, tendencia diaria, unidades/direcciones y masas separadas; exportación CSV autorizada.
 - [ ] Recorrido manual de solicitudes, conversación, acuerdos, entregas, indicadores y casos.
 - [ ] Teclado y responsive 360/768/1440 px de estas pantallas nuevas.
-- [ ] Paginación del historial de solicitud más allá de 200 eventos.
+- [x] Paginación del historial de solicitud más allá de 200 eventos: ADR 0029,
+  prueba SQL y navegador con 206 eventos; evidencia del cierre local 2026-12-04.
 
 ## 5. IA
 
@@ -1138,3 +1139,57 @@ futura y avisos a visitantes fuera de alcance. Pendientes previos de calidad RAG
 servicios externos y políticas/conservación se mantienen. Artefactos ignorados:
 `.local/announcements-browser/`; pruebas permanentes en backend/tests y
 frontend/tests/browser/announcements.cjs.
+
+## Cierre local antes de IA/RAG/workflows — ADR 0029, 2026-12-04
+
+- [x] Historial de solicitudes en bloques de 50 eventos, cursor BIGINT como
+  cadena, sin el corte de 200. API adicional con validación estricta del cursor
+  y rango PostgreSQL, sesión, permiso y pertenencia empresarial por consulta.
+- [x] Interfaz con Cargar más, carga, error/reintento, deduplicación por ID y
+  cancelación al desmontar/cambiar solicitud. Conserva componentes y estilos
+  existentes. No se crean eventos ficticios en desarrollo.
+- [x] Exportación con contraseña actual agrega mensajes propios de solicitudes
+  accesibles y metadatos de documentos propios del ámbito actual. Campos
+  permitidos explícitos; no exporta mensajes ajenos, claves de cliente, rutas
+  internas, hashes de contraseñas o vectores. Exclusiones visibles en JSON/UI.
+- [x] Nuevas regresiones SQL: 206 eventos sin duplicados y en orden, consulta
+  anónima y ajena denegadas, cursores/filtros inválidos, mensajes/documentos
+  propios frente a ajenos y retiro de permisos efectivo en sesión abierta.
+- [x] Regresión final `npm run test:postgres`: **196/196**, cero fallos,
+  cancelaciones u omisiones. Datos ficticios solo en `nuevo_origen_test`.
+  La primera ejecución encontró PostgreSQL aislado detenido; se inició la
+  instancia 5433 y se repitieron pruebas. Dos fixtures nuevos inicialmente
+  reutilizaban sesiones revocadas por pruebas previas; se separaron las cuentas
+  ficticias y se repitió la suite completa. No se ocultan estos intentos fallidos.
+- [x] Frontend `npm test`: **14/14**; `npm run build`: **136 módulos**.
+  La compilación inicial fue bloqueada por el aislamiento de archivos del
+  entorno; repetida con acceso autorizado, terminó correctamente.
+- [x] Edge headless `npm run test:browser` a **360/768/1440 px**: recorrido
+  de 206 eventos, error temporal y reintento, sin duplicados ni overflow; también
+  soporte, teclado, inglés, ámbitos, API 502 e imágenes de inicio. API ficticia
+  de UI identificada; no sustituye las verificaciones de autorización SQL.
+- [x] Respaldo cifrado AES-256-GCM y restauración en destino PostgreSQL nuevo:
+  **46 tablas, 336 filas y un archivo**, comparación sin diferencias. Origen
+  conservado; sesiones revocadas en la copia. Ninguna base ocupada sobrescrita.
+- [x] ADR nuevo, PLAN, README, contrato API y preparación de producción
+  actualizados. Guía manual en `docs/api/pruebas-manuales-cierre-local.md`.
+  Sin nuevas migraciones o dependencias, cambios de proveedores o despliegue.
+- [ ] Exportación integral de archivos originales e historial de IA; el alcance
+  actual no se presenta como exportación completa. Originales disponibles
+  mediante descarga autenticada en Documentos según permisos.
+- [ ] Validación manual del responsable de estos controles, lector de pantalla,
+  tacto real y navegadores adicionales. Ajustes visuales históricos pendientes.
+- [ ] Políticas definitivas y conservación aprobada antes de ejecutar bajas o
+  anonimización. No se implementa eliminación definitiva por suposición.
+- [ ] Configuración y comprobación productivas, respaldos diarios externos y
+  tiempos de recuperación. El ensayo local no acredita estos controles.
+- [ ] IA, RAG y workflows pospuestos por instrucción actual del responsable;
+  corpus real revisado y evaluación semántica siguen pendientes. No se hicieron
+  conexiones externas nuevas ni llamadas reales a Groq en esta entrega.
+
+Evidencia ignorada: `.local/cierre-local-tests-final.log`,
+`.local/cierre-operaciones-tests.log`, `.local/cierre-backup.log`,
+`.local/cierre-restauracion.log` y `.local/browser-regressions/`.
+Servidor Vite temporal de pruebas detenido. La instancia PostgreSQL aislada
+queda disponible. Cambios locales en `feature/cierre-local-calidad-derechos`;
+sin commit, push o integración a main en esta entrega.

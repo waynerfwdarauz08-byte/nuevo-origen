@@ -1459,6 +1459,169 @@ test(
           );
         },
       );
+      await t.test(
+        "historial paginado supera 200 eventos y rechaza acceso ajeno",
+        async () => {
+          const a = await company("HistA"),
+            b = await company("HistB"),
+            c = await company("HistC");
+          const o = await offer(a),
+            r = await create(b, o, "1");
+          await m.HistorialEstado.bulkCreate(
+            Array.from({ length: 205 }, (_, index) => ({
+              solicitud_id: r.id,
+              actor_id: a.user,
+              estado_anterior: "enviada",
+              estado_nuevo: "enviada",
+              motivo: `Evento ficticio ${index}`,
+              fecha: new Date(),
+            })),
+          );
+          const initial = (
+            await b.a.get(`/api/solicitudes/${r.id}`).expect(200)
+          ).body;
+          assert.equal(initial.historial.length, 50);
+          const ids = initial.historial.map((row) => String(row.id));
+          let cursor = initial.historial_siguiente;
+          while (cursor) {
+            const page = (
+              await b.a
+                .get(`/api/solicitudes/${r.id}/historial?despues=${cursor}`)
+                .expect(200)
+            ).body;
+            assert.ok(page.historial.length <= 50);
+            ids.push(...page.historial.map((row) => String(row.id)));
+            cursor = page.siguiente;
+          }
+          assert.equal(ids.length, 206);
+          assert.equal(new Set(ids).size, 206);
+          assert.ok(
+            ids.every(
+              (id, index) => !index || BigInt(id) > BigInt(ids[index - 1]),
+            ),
+          );
+          await c.a.get(`/api/solicitudes/${r.id}/historial`).expect(404);
+          await request(app)
+            .get(`/api/solicitudes/${r.id}/historial`)
+            .expect(401);
+          for (const query of [
+            "despues=-1",
+            "despues=1.5",
+            "despues=999999999999999999999999",
+            "despues=9223372036854775808",
+            "despues=1&despues=2",
+            "empresa_id=1",
+          ])
+            await b.a
+              .get(`/api/solicitudes/${r.id}/historial?${query}`)
+              .expect(400);
+        },
+      );
+      await t.test(
+        "exportación incluye solo mensajes propios y no filtra claves",
+        async () => {
+          const a = await company("ExportA"),
+            b = await company("ExportB"),
+            c = await company("ExportC");
+          const o = await offer(a),
+            r = await create(b, o, "1");
+          const own = await m.Mensaje.create({
+            solicitud_id: r.id,
+            autor_id: a.user,
+            contenido: "Texto ficticio propio exportable",
+            enviado_en: new Date(),
+            clave_cliente: randomUUID(),
+          });
+          await m.Mensaje.create({
+            solicitud_id: r.id,
+            autor_id: b.user,
+            contenido: "Texto ficticio ajeno privado",
+            enviado_en: new Date(),
+            clave_cliente: randomUUID(),
+          });
+          const document = await m.Documento.create({
+            usuario_id: a.user,
+            empresa_id: a.id,
+            titulo: "Documento ficticio propio",
+            version: "1",
+            categoria: "guia",
+            estado: "borrador",
+            roles_json: [],
+            clave_objeto: randomUUID(),
+            nombre: "ficticio.txt",
+            mime: "text/plain",
+            bytes: 10,
+            hash: "a".repeat(64),
+            paginas_json: [],
+            creada_en: new Date(),
+          });
+          await m.Documento.create({
+            usuario_id: b.user,
+            empresa_id: b.id,
+            titulo: "Documento ficticio ajeno",
+            version: "1",
+            categoria: "guia",
+            estado: "borrador",
+            roles_json: [],
+            clave_objeto: randomUUID(),
+            nombre: "ajeno.txt",
+            mime: "text/plain",
+            bytes: 10,
+            hash: "b".repeat(64),
+            paginas_json: [],
+            creada_en: new Date(),
+          });
+          const result = await mutate(a.a, "/mi-cuenta/exportacion", {
+            password,
+          });
+          assert.equal(result.status, 200);
+          assert.ok(
+            result.body.mensajes_propios.some(
+              (row) => String(row.id) === String(own.id),
+            ),
+          );
+          const serialized = JSON.stringify(result.body);
+          for (const forbidden of [
+            "Texto ficticio ajeno privado",
+            "clave_cliente",
+            "password_hash",
+            "clave_objeto",
+            "vector_json",
+            "Documento ficticio ajeno",
+          ])
+            assert.ok(!serialized.includes(forbidden));
+          const other = await mutate(c.a, "/mi-cuenta/exportacion", {
+            password,
+          });
+          assert.equal(other.status, 200);
+          assert.ok(
+            !JSON.stringify(other.body).includes(
+              "Texto ficticio propio exportable",
+            ),
+          );
+          assert.ok(Array.isArray(result.body.documentos_propios));
+          assert.ok(
+            result.body.documentos_propios.some(
+              (row) => String(row.id) === String(document.id),
+            ),
+          );
+          assert.ok(result.body.exclusiones.length > 0);
+          const roles = await m.UsuarioRol.findAll({
+            where: { usuario_id: a.user },
+            raw: true,
+          });
+          try {
+            await m.UsuarioRol.destroy({ where: { usuario_id: a.user } });
+            const restricted = await mutate(a.a, "/mi-cuenta/exportacion", {
+              password,
+            });
+            assert.equal(restricted.status, 200);
+            assert.deepEqual(restricted.body.mensajes_propios, []);
+          } finally {
+            await m.UsuarioRol.bulkCreate(roles);
+          }
+        },
+      );
     } finally {
       await m.sequelize.close();
     }

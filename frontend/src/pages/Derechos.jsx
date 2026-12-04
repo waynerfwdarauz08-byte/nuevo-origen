@@ -224,7 +224,7 @@ export default function Derechos() {
         <h2>{uiText("Exportar mis datos")}</h2>
         <p>
           {uiText(
-            "Incluye perfil propio, aceptaciones, consentimientos y solicitudes de derechos; excluye datos privados de otras personas.",
+            "Incluye perfil, aceptaciones, consentimientos, solicitudes de derechos, mensajes propios con acceso vigente y datos de tus documentos. Los archivos se descargan desde Documentos; el historial de IA sigue pendiente.",
           )}
         </p>
         <label>

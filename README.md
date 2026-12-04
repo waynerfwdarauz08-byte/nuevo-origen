@@ -268,3 +268,14 @@ Los ADR aceptados y las evidencias anteriores se conservan como historia.
 El README anterior está archivado en
 docs/gobernanza/README-historico-antes-postgresql.md; sus comandos MySQL ya no
 son instrucciones vigentes.
+
+### Historial y exportaci?n propia (ADR 0029)
+
+En el detalle de una solicitud, el historial muestra 50 eventos y permite
+**Cargar m?s**, sin el antiguo l?mite de 200. Cada consulta verifica permisos.
+En **Mi cuenta ? Exportar mis datos**, confirmar la contrase?a actual: el JSON
+incluye mensajes propios con acceso vigente y metadatos de documentos propios,
+adem?s de perfil, aceptaciones, consentimientos y solicitudes de derechos.
+No incluye mensajes ajenos, originales de archivos ni historial de IA. Los
+originales se descargan desde Documentos seg?n permisos; exportaci?n integral pendiente.
+No hay nuevas variables, dependencias o migraciones para esta ampliaci?n.

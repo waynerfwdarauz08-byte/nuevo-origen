@@ -61,6 +61,8 @@ paths:
   /api/solicitudes: { $ref: "./operaciones.json#/paths/~1api~1solicitudes" }
   /api/solicitudes/{id}:
     { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}" }
+  /api/solicitudes/{id}/historial:
+    { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1historial" }
   /api/solicitudes/{id}/condiciones:
     { $ref: "./operaciones.json#/paths/~1api~1solicitudes~1{id}~1condiciones" }
   /api/solicitudes/{id}/aceptar:
