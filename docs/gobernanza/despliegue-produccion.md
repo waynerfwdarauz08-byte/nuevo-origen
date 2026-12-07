@@ -26,6 +26,13 @@ El cliente web Google de acceso ya tiene el origen Vercel según el responsable;
 solo se verificó que el selector abre, sin terminar autenticación. El endpoint
 de políticas devuelve ambos documentos como borradores locales de pruebas.
 No habilitar onboarding comercial como si esos textos estuvieran aprobados.
+El responsable definió el despliegue actual como demostración académica con
+datos ficticios. Los términos de Vercel Hobby limitan el plan a uso personal o
+no comercial y contemplan tratamiento de contenido para entrenamiento de IA:
+https://vercel.com/legal/terms. No introducir datos privados reales bajo esta
+configuración por suposición. Supabase declara cifrado en reposo y TLS; eso no
+equivale a cifrado de cada columna por Nuevo Origen:
+https://supabase.com/security.
 Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
 
 ## Orden para crear y configurar recursos

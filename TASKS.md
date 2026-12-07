@@ -2,6 +2,22 @@
 
 ## Despliegue HTTPS inicial — 2026-12-07
 
+- [x] El responsable confirmó que este despliegue Vercel Hobby es solo una
+  demostración académica con cuentas controladas y datos ficticios. Conteo
+  agregado de cuentas: 6, de las cuales 2 usan dominios reservados de prueba
+  y 4 usan otros dominios; no se imprimieron direcciones. Esta confirmación
+  humana no acredita revisión individual de cada dato ni autoriza uso comercial.
+- [x] Comprobación agregada de Supabase sin mostrar valores: 6/6 contraseñas
+  con formato bcrypt coste 12 y 20/20 sesiones con hash SHA-256 de longitud
+  esperada. Código productivo: cookie `__Host-` con HttpOnly, Secure,
+  SameSite=Lax; validación SQL de sesión, vencimiento y revocación.
+  Se observó la cookie CSRF remota con esos atributos, pero no se inspeccionó
+  directamente una cookie de sesión en el navegador productivo.
+- [ ] Cifrado individual de campos sensibles: no implementado de forma
+  general. Supabase cifra datos en reposo y TLS protege tránsito; una cuenta
+  SQL autorizada puede ver campos legibles. Evaluar clasificación de datos,
+  necesidad de cifrado por campo y gestión de claves antes de uso real.
+
 - [x] Vercel Hobby creado por el responsable con raíz `frontend`, preset Vite y
   variables del proxy limitadas a Production. Página
   `https://nuevo-origen.vercel.app/`: HTTP 200 y TLS verificado.

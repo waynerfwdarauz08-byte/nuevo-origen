@@ -12,6 +12,10 @@ productiva permanecen pendientes. Ver TASKS.md.
 El cliente web Google tiene el origen Vercel agregado según el responsable;
 el selector abrió, sin completar login. La consulta pública confirmó términos
 y privacidad como borradores locales de pruebas, sin aprobación final.
+El responsable definió el despliegue Hobby como demostración académica con
+cuentas controladas y datos ficticios; uso comercial no autorizado por esa
+confirmación. Contraseñas/sesiones verificadas solo mediante formatos agregados
+de hashes, sin valores; cifrado de campos individuales no se presume.
 Actualización 2026-12-07: proyecto Supabase creado y acceso exclusivo de migración
 verificado realmente con TLS y Sequelize (nuevo_origen_migrador). Posteriormente
 se aplicaron 11 migraciones: 50 tablas del sistema y 2 técnicas, RLS activo y
