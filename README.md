@@ -23,13 +23,17 @@ validaciones manuales del responsable.
 Para configurar Storage desde backend: `npm run storage:configure`. Ingreso
 oculto, nunca pegar claves aquí ni en VITE_*. Ver [guía de Storage](docs/gobernanza/configurar-storage-supabase.md).
 Carga/descarga del archivo trasladado e integridad por hash verificadas;
-descarga anónima denegada. Siguen pendientes la comprobación HTTPS con permisos
-empresariales, recuperación productiva de base y bucket, políticas definitivas,
+descarga anónima denegada. Siguen pendientes la revisión exhaustiva de permisos
+empresariales por recurso, recuperación productiva de base y bucket, políticas definitivas,
 configuración restante, correo productivo y capacidad RAG. El correo de Render
 permanece desactivado; las políticas trasladadas son borradores.
-El dominio Vercel fue autorizado manualmente en el cliente Google de acceso;
-el selector abre, pero no se completó el inicio con esa cuenta. El endpoint
-público de políticas confirma términos y privacidad como borradores locales.
+El dominio Vercel fue autorizado manualmente en el cliente Google de acceso y
+el responsable completó Google Login. El endpoint público de políticas
+confirma términos y privacidad como borradores locales. Nori respondió tras
+activar en Render la confirmación de
+retención cero ya registrada para la misma cuenta Groq. Los metadatos SQL
+recientes registran turnos y ejecuciones completados con uso de tokens; RAG y
+calidad de los ocho agentes siguen sin validación productiva.
 
 ## Antecedente de preparación — 2026-12-04
 

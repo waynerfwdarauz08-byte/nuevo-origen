@@ -2,6 +2,18 @@
 
 ## Despliegue HTTPS inicial — 2026-12-07
 
+- [x] Acceso con Google en Vercel completado y funcionando según nueva
+  validación manual reportada por el responsable. No es prueba automatizada;
+  estado de publicación/verificación del consentimiento Google sigue pendiente.
+- [x] Nori: aviso de indisponibilidad localizado en
+  `GROQ_ZDR_CONFIRMED=false` del entorno Render. Se comparó en privado que usa
+  la misma clave Groq probada localmente y que la confirmación del operador era
+  `true` allí; el responsable cambió solo el indicador en Render y reportó que
+  Nori respondió a «hola». Consulta agregada posterior en Supabase, sin leer
+  contenido: 3 turnos recientes completados y 5 ejecuciones recientes
+  completadas con uso de tokens del modelo autorizado. Esto no acredita RAG,
+  ocho agentes completos ni calidad semántica.
+
 - [x] El responsable confirmó que este despliegue Vercel Hobby es solo una
   demostración académica con cuentas controladas y datos ficticios. Conteo
   agregado de cuentas: 6, de las cuales 2 usan dominios reservados de prueba
@@ -46,8 +58,9 @@
 - [ ] Completar revisión de permisos por recurso, navegación y operaciones en
   navegador; el cambio manual de empresa no cubre todos los casos.
 - [ ] Correo Gmail API productivo: Render sigue con `MAIL_ENABLED=false`;
-  verificar enlaces y entrega real antes de activarlo. Google OAuth de acceso
-  requiere autorizar el dominio Vercel y comprobar consentimiento productivo.
+  verificar enlaces y entrega real antes de activarlo. El dominio Vercel ya
+  está autorizado para Google Login y hubo acceso manual exitoso, pero el
+  estado productivo del consentimiento Google sigue pendiente.
 - [ ] RAG E5 en los recursos de Render Free, políticas definitivas, corpus
   aprobado, respaldos y recuperación productiva, disponibilidad y monitoreo.
   No declarar el sistema completo por el despliegue HTTPS inicial.

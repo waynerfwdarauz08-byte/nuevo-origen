@@ -22,10 +22,16 @@ responsable reportó acceso con cuenta existente y sesión vigente tras recarga;
 al cambiar a la segunda empresa vio solo los datos de esta.
 Correo productivo continúa desactivado; revisión exhaustiva de permisos, RAG y
 recuperación productiva de respaldos siguen pendientes. Ver TASKS.md.
-El cliente web Google de acceso ya tiene el origen Vercel según el responsable;
-solo se verificó que el selector abre, sin terminar autenticación. El endpoint
+El cliente web Google de acceso ya tiene el origen Vercel y el responsable
+completó Google Login. El endpoint
 de políticas devuelve ambos documentos como borradores locales de pruebas.
 No habilitar onboarding comercial como si esos textos estuvieran aprobados.
+Nori mostró indisponibilidad porque Render conservaba
+`GROQ_ZDR_CONFIRMED=false`; se comprobó que la clave es la misma de la prueba
+local con confirmación del operador y, tras alinear el indicador, el
+responsable obtuvo respuesta. SQL registró ejecuciones recientes completas
+con uso de tokens, sin revisar contenido. RAG y consentimiento Google
+productivo siguen pendientes.
 El responsable definió el despliegue actual como demostración académica con
 datos ficticios. Los términos de Vercel Hobby limitan el plan a uso personal o
 no comercial y contemplan tratamiento de contenido para entrenamiento de IA:
