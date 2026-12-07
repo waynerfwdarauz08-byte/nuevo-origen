@@ -28,6 +28,9 @@
   desactivado y `APP_ORIGINS` vacío hasta crear Vercel.
 - [x] `frontend/vercel.json` generado desde la URL real del backend, sin
   secretos. Pruebas frontend posteriores: **16/16**; sitio Vercel no creado aún.
+- [x] `.local/vercel-import.env` generado y validado con dos variables del
+  proxy (`API_BACKEND_ORIGIN`, `PROXY_SHARED_SECRET`), ignorado por Git.
+  No importado ni desplegado todavía.
 
 - [x] Respaldo cifrado del origen y restauración en una base local separada:
   50 tablas/380 filas y un archivo coincidentes; origen conservado. Evidencia

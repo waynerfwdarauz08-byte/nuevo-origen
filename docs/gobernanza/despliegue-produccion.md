@@ -78,6 +78,10 @@ Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
    **servidor** API_BACKEND_ORIGIN y PROXY_SHARED_SECRET, sin VITE_. El secreto
    coincide con Render. Configurar APP_ORIGINS al origen Vercel exacto y autorizar
    ese origen en Google login. No permitir previews arbitrarias.
+   Las dos variables están preparadas localmente en `.local/vercel-import.env`,
+   ignorado por Git. Cargarlas como variables privadas de Vercel para producción,
+   sin pegar valores en chats. Confirmar el dominio real antes de habilitar el
+   correo y las rutas de usuarios.
 10. Comprobar recorrido HTTPS: registro con políticas aprobadas, acceso Google
     real, cookies Secure/HttpOnly/SameSite, CSRF, expiración/revocación, aislamiento,
     límites tras reinicio, archivos hasta 5 MiB, permisos de descarga, conservación
