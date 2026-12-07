@@ -19,6 +19,14 @@
   empresa y visualización exclusiva de los datos de esa empresa. No es prueba
   automatizada ni cubre todas las rutas y recursos privados.
 - [x] Perfil privado sin sesión desde Vercel: HTTP 401, comprobación del agente.
+- [x] El responsable agregó manualmente `https://nuevo-origen.vercel.app` a
+  los orígenes JavaScript del cliente web Google de acceso y reportó que el
+  selector abre y permite llegar a la entrada de credenciales. No completó
+  el acceso por no disponer de la contraseña de esa cuenta; no marcar login
+  Google productivo como probado.
+- [x] `/api/politicas` público consultado desde Vercel: HTTP 200; términos y
+  privacidad mantienen estado `borrador`, versión local de pruebas y aviso
+  explícito de que no son documentos definitivos. No se aprobaron políticas.
 - [ ] Completar revisión de permisos por recurso, navegación y operaciones en
   navegador; el cambio manual de empresa no cubre todos los casos.
 - [ ] Correo Gmail API productivo: Render sigue con `MAIL_ENABLED=false`;

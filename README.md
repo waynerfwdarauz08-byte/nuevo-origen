@@ -27,6 +27,9 @@ descarga anónima denegada. Siguen pendientes la comprobación HTTPS con permiso
 empresariales, recuperación productiva de base y bucket, políticas definitivas,
 configuración restante, correo productivo y capacidad RAG. El correo de Render
 permanece desactivado; las políticas trasladadas son borradores.
+El dominio Vercel fue autorizado manualmente en el cliente Google de acceso;
+el selector abre, pero no se completó el inicio con esa cuenta. El endpoint
+público de políticas confirma términos y privacidad como borradores locales.
 
 ## Antecedente de preparación — 2026-12-04
 

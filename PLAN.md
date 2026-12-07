@@ -9,6 +9,9 @@ después cierre de sesión, acceso con la otra empresa y datos propios visibles.
 Correo productivo sigue desactivado; aislamiento empresarial en el sitio,
 Google OAuth productivo, capacidad RAG, políticas definitivas y recuperación
 productiva permanecen pendientes. Ver TASKS.md.
+El cliente web Google tiene el origen Vercel agregado según el responsable;
+el selector abrió, sin completar login. La consulta pública confirmó términos
+y privacidad como borradores locales de pruebas, sin aprobación final.
 Actualización 2026-12-07: proyecto Supabase creado y acceso exclusivo de migración
 verificado realmente con TLS y Sequelize (nuevo_origen_migrador). Posteriormente
 se aplicaron 11 migraciones: 50 tablas del sistema y 2 técnicas, RLS activo y
