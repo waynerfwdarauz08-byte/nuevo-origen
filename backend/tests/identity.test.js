@@ -8,6 +8,7 @@ const { readSecurity } = require("../src/config/security");
 test("cookies previstas para HTTPS y validación de configuración de identidad", () => {
   const c = readSecurity({
     NODE_ENV: "production",
+    PROXY_SHARED_SECRET: randomBytes(32).toString("hex"),
     JWT_SECRET: "x".repeat(64),
     APP_ORIGINS: "https://app.example.test",
   });

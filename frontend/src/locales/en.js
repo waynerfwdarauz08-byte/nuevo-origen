@@ -1,5 +1,45 @@
 // Traducciones de interfaz propias; contenidos empresariales conservan su idioma original.
 export default {
+  "Mostrar contraseña": "Show password",
+  "Ocultar contraseña": "Hide password",
+  "Te ayudamos a volver a tu cuenta.":
+    "Let us help you get back into your account.",
+  "No pudimos consultar las opciones de recuperación.":
+    "We could not check your recovery options.",
+  "Enviando solicitud…": "Submitting request…",
+  "Solicitar enlace de recuperación": "Request a recovery link",
+  "Otras formas de volver": "Other ways to sign in",
+  "La recuperación por correo todavía no está disponible. Podés usar Google si ya lo vinculaste o solicitar ayuda a la administración.":
+    "Email recovery is not available yet. You can use Google if you already linked it, or ask the administrator for help.",
+  "Entrar con mi cuenta de Google": "Sign in with my Google account",
+  "Solicitar otro enlace": "Request another link",
+  "Preparando acceso con Google…": "Preparing Google sign-in…",
+  "Reintentar Google": "Retry Google sign-in",
+  "o usá tu correo": "or use your email",
+  "Continuar con Google": "Continue with Google",
+  "Elegir otra cuenta de Google": "Choose another Google account",
+  "No pudimos conectar con Google. Volvé a intentarlo.":
+    "We could not connect to Google. Try again.",
+  "Google confirmó tu correo. Completá los datos de empresa y creá una contraseña propia para confirmar operaciones sensibles.":
+    "Google confirmed your email. Complete your company details and create your own password to confirm sensitive operations.",
+  "Si ya tenés cuenta, ingresá con tu contraseña y vinculá Google desde tu perfil.":
+    "If you already have an account, sign in with your password and link Google from your profile.",
+  "Volver al registro con contraseña": "Return to password registration",
+  "Acceso con Google": "Sign in with Google",
+  "Tu cuenta de Google está vinculada.": "Your Google account is linked.",
+  "Vinculá la cuenta de Google que usa tu mismo correo de acceso.":
+    "Link the Google account that uses your current sign-in email.",
+  "Google vinculado. Ya podés usarlo para iniciar sesión.":
+    "Google linked. You can now use it to sign in.",
+  "Google desvinculado. Se cerraron las otras sesiones; conservás el acceso con contraseña.":
+    "Google unlinked. Your other sessions were closed; you can still sign in with your password.",
+  "Confirmo que quiero desvincular Google y cerrar mis otras sesiones.":
+    "I confirm that I want to unlink Google and close my other sessions.",
+  "Desvincular Google": "Unlink Google",
+  "No pudimos consultar tu acceso con Google.":
+    "We could not check your Google sign-in settings.",
+  "No pudimos actualizar tu acceso con Google.":
+    "We could not update your Google sign-in settings.",
   "Cargar más": "Load more",
   "No pudimos cargar el historial.": "We could not load the history.",
   "Revisá la página del historial.": "Check the history page.",

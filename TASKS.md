@@ -1,5 +1,264 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Traslado verificado a Supabase — 2026-12-07
+
+- [x] Respaldo cifrado del origen y restauración en una base local separada:
+  50 tablas/380 filas y un archivo coincidentes; origen conservado. Evidencia
+  privada: `.local/pre-supabase-backup.log`, `.local/pre-supabase-restore.log`
+  y `.local/recovery-reports/`, ignorados por Git.
+- [x] Copia a Supabase de 50 tablas/380 filas (6 usuarios, 3 empresas) y un
+  archivo privado; hash/tamaño y lectura autorizada verificados, acceso público
+  directo denegado. Las 50 tablas coinciden con la copia segura y se cotejaron
+  38 secuencias sin ajuste. Resultado: `.local/supabase-transfer-result.json`.
+- [x] Sesiones (2), tokens temporales (2) y desafíos Google (30) invalidados
+  solo en el destino; 2 políticas continúan como borradores. Los originales
+  locales y la configuración de la página local no cambiaron.
+- [x] Corregido el reintento del traslado al encontrar metadatos de seeders ya
+  existentes; primera ejecución insertó datos/archivo y se detuvo en ese
+  metadato. Reintento comprobó igualdad y completó sin duplicar filas.
+  Pruebas aisladas del traslado: 4/4; no equivalen a un recorrido HTTPS.
+- [x] Benchmark adicional del mismo E5 local con perfil compacto: 384
+  dimensiones, 4298 ms y 508 MiB RSS/pico en Windows, sin backend completo.
+- [x] Regresión backend completa ejecutada contra `nuevo_origen_test` después
+  del traslado y ajustes de Storage/RAG: **226/226**, cero fallos u omisiones.
+  Incluye las cuatro pruebas aisladas nuevas de traslado. No prueba Render.
+- [x] Frontend: **16/16** pruebas y compilación Vite de **142 módulos**. No
+  sustituye la revisión visual ni un recorrido en Vercel.
+- [x] Antes de preparar Git se comprobó que `.env`, `.env.production`,
+  `.local/backups` y `.model-cache` están ignorados; diez valores secretos
+  reales no aparecen en archivos candidatos de texto. Búsqueda adicional de
+  formatos comunes de claves sin coincidencias. No equivale a una auditoría
+  externa ni acredita que se haya hecho push.
+- [ ] Configurar Render y Vercel, comprobar permisos empresariales y cookies
+  por HTTPS, correo, reinicio/redeploy y restauración productiva.
+- [ ] Resolver capacidad de E5 junto al backend en Render Free (512 MiB),
+  consentimiento productivo Google, políticas aprobadas y corpus real. La
+  copia no se sincroniza automáticamente; cotejar cambios locales antes del
+  corte final. No declarar producción operativa por el traslado de datos.
+
+## Preparación para producción — ADR 0033, 2026-12-04
+
+- [x] Registradas las decisiones del responsable: Vercel/Render/Supabase gratuitos
+  inicialmente, proyectos aún inexistentes y Gmail API con permiso solo de envío.
+- [x] Preparados TLS PostgreSQL con CA/hostname verificados, rol de migración
+  separado, proxy autenticado, cabeceras de seguridad, límites persistentes y
+  almacenamiento privado Supabase. Conexiones remotas pendientes; desarrollo
+  conserva su base y almacenamiento local.
+- [x] Transporte Gmail HTTPS y asistente OAuth local con PKCE/state, secreto
+  oculto y scope único gmail.send. Reutiliza cola cifrada. Sin correo real por
+  API ni cambios a la configuración SMTP privada existente.
+- [x] production:check ejecutado sin conexiones: DB/TLS, secretos/origen,
+  almacenamiento y Gmail API pendientes, salida 1 esperada. SQL de seguridad
+  generado para 50 tablas; no aplicado en Supabase.
+- [x] Medición E5 offline ficticia: 384 dimensiones, 5980 ms, RSS 503 MiB y pico
+  504 MiB. No mide capacidad Linux/Render ni concurrencia con Express completo.
+- [x] Regresión PostgreSQL final **218/218**, cero fallos/omisiones/cancelaciones,
+  exclusivamente nuevo_origen_test. Incluye veinte incrementos concurrentes desde
+  dos instancias del contador, vencimiento y decremento; aislamiento y operaciones
+  existentes. Primer pase: 216/217 por fixture antiguo sin secreto del proxy;
+  corregido el fixture, no relajado el control, y repetida la suite completa.
+- [x] Frontend **16/16** y build **142 módulos**. Proxy probado con destino fijo,
+  sobreescritura de cabeceras e IP oficial x-real-ip, rutas multipart separadas.
+  Primera prueba asumía x-forwarded-for; se corrigió tras consultar la librería
+  oficial instalada. No equivale a verificar Vercel real.
+- [x] Pruebas de TLS/configuración, gateway, bucket público rechazado, límites de
+  archivos y Gmail API con transporte controlado, sin llamadas de correo reales.
+  Sintaxis de asistente/servidor revisada; npm audit --omit=dev backend reportó
+  cero vulnerabilidades conocidas. No es certificación de seguridad.
+- [x] Migración 20261204000300 presente en desarrollo y pruebas; comprobación
+  idempotente informó esquema actualizado. 49 tablas de dominio + 1 infraestructura.
+  git diff --check sin errores; no hubo destrucción de bases ni purga de negocio.
+- [ ] Crear proyectos y configurar secretos/CA/rol/bucket; autorizar Gmail API,
+  verificar consentimiento productivo Google y entrega real.
+- [ ] Aplicar migraciones y seguridad al Supabase exclusivo; verificar RLS/TLS y
+  migrar datos/archivos con respaldo e integridad, sin borrar originales.
+- [ ] Resolver capacidad RAG para Render Free de 512 MB; no asumir que cabe ni
+  cambiar proveedor/modelo sin decisión del responsable.
+- [ ] Despliegue y pruebas HTTPS: cookies/CSRF, permisos/aislamiento, límites tras
+  reinicio, archivos hasta 5 MiB y persistencia después de redeploy.
+- [ ] Políticas definitivas, conservación, corpus aprobado, calidad de agentes,
+  n8n, monitoreo, cuotas/condiciones de planes y restauración productiva.
+
+Guía: docs/gobernanza/despliegue-produccion.md. Documentado no equivale a
+implementado o verificado remotamente. No se publicó ni se hizo push.
+Evidencia de regresión: `.local/production-postgres-tests.log`, ignorada por Git.
+No se repitieron capturas ni pruebas visuales en esta preparación de backend;
+la evidencia anterior no se extiende a un despliegue inexistente.
+
+## Supabase: acceso de migraciones verificado — 2026-12-07
+
+- [x] El responsable reportó manualmente autorización Gmail API, recepción del
+  correo, restablecimiento y acceso con la contraseña nueva. No se atribuye al
+  agente ni a pruebas automatizadas; consentimiento productivo Google pendiente.
+- [x] Proyecto Supabase nuevo-origen confirmado en el panel autenticado. El
+  responsable reportó bucket privado y exigencia SSL habilitados. La privacidad
+  efectiva del bucket mediante API y sus credenciales sigue pendiente.
+- [x] Diagnosticado rechazo 28P01 del acceso postgres por los dos modos del
+  pooler. Host/usuario confirmados; panel sin restricciones ni IP bloqueadas.
+  No se determinó si la causa era contraseña o caché; no se afirma que el
+  responsable ingresó mal la clave. Conexión directa IPv6 no accesible.
+- [x] Con autorización puntual del responsable se creó nuevo_origen_migrador:
+  LOGIN y conexión/USAGE/CREATE en public; sin superusuario, creación de bases,
+  creación de roles, replicación o bypass RLS. No se cambió postgres.
+  Se utilizó verificador SCRAM, sin contraseña en claro en la consulta SQL.
+- [x] Conexión real por Session pooler 5432 verificada con node-postgres y
+  Sequelize usando la configuración efectiva del CLI. CA/hostname verificados,
+  TLS en PostgreSQL activo y permisos contrastados contra pg_roles.
+- [x] Credenciales de migración activadas en backend/.env.production únicamente
+  después de la comprobación. Anteriores conservadas en archivo privado; datos
+  nuevos y SQL con verificador en .local/, fuera de Git. No se modificó backend/.env
+  ni código funcional. Reporte sin secretos: .local/supabase-connection-check.json.
+- [x] Inventario remoto: cero tablas en public. Se creó solo el rol autorizado,
+  sin migraciones ni datos de negocio trasladados, borrados o sobrescritos.
+- [ ] Aplicar migraciones al destino nuevo y comprobar tablas/restricciones.
+  Usuario de ejecución distinto de migraciones, permisos/RLS y almacenamiento
+  siguen pendientes. Nunca usar el rol migrador en Render como usuario de la API.
+- [ ] Verificar traslado/restauración de datos y archivos antes de cambiar la
+  aplicación local o habilitar producción. Render/Vercel y capacidad RAG pendientes.
+
+El acceso para migraciones funciona; esto no acredita backend desplegado,
+aplicación utilizando Supabase ni operación productiva completa.
+
+## Supabase: acceso de migraciones verificado — 2026-12-07
+
+- [x] El responsable reportó manualmente autorización Gmail API, recepción del
+  correo, restablecimiento y acceso con la contraseña nueva. No se atribuye al
+  agente ni a pruebas automatizadas; consentimiento productivo Google pendiente.
+- [x] Proyecto Supabase nuevo-origen confirmado en el panel autenticado. El
+  responsable reportó bucket privado y exigencia SSL habilitados. La privacidad
+  efectiva del bucket mediante API y sus credenciales sigue pendiente.
+- [x] Diagnosticado rechazo 28P01 del acceso postgres por los dos modos del
+  pooler. Host/usuario confirmados; panel sin restricciones ni IP bloqueadas.
+  No se determinó si la causa era contraseña o caché; no se afirma que el
+  responsable ingresó mal la clave. Conexión directa IPv6 no accesible.
+- [x] Con autorización puntual del responsable se creó nuevo_origen_migrador:
+  LOGIN y conexión/USAGE/CREATE en public; sin superusuario, creación de bases,
+  creación de roles, replicación o bypass RLS. No se cambió postgres.
+  Se utilizó verificador SCRAM, sin contraseña en claro en la consulta SQL.
+- [x] Conexión real por Session pooler 5432 verificada con node-postgres y
+  Sequelize usando la configuración efectiva del CLI. CA/hostname verificados,
+  TLS en PostgreSQL activo y permisos contrastados contra pg_roles.
+- [x] Credenciales de migración activadas en backend/.env.production únicamente
+  después de la comprobación. Anteriores conservadas en archivo privado; datos
+  nuevos y SQL con verificador en .local/, fuera de Git. No se modificó backend/.env
+  ni código funcional. Reporte sin secretos: .local/supabase-connection-check.json.
+- [x] Inventario remoto: cero tablas en public. Se creó solo el rol autorizado,
+  sin migraciones ni datos de negocio trasladados, borrados o sobrescritos.
+- [ ] Aplicar migraciones al destino nuevo y comprobar tablas/restricciones.
+  Usuario de ejecución distinto de migraciones, permisos/RLS y almacenamiento
+  siguen pendientes. Nunca usar el rol migrador en Render como usuario de la API.
+- [ ] Verificar traslado/restauración de datos y archivos antes de cambiar la
+  aplicación local o habilitar producción. Render/Vercel y capacidad RAG pendientes.
+
+El acceso para migraciones funciona; esto no acredita backend desplegado,
+aplicación utilizando Supabase ni operación productiva completa.
+
+## Supabase: esquema y permisos iniciales — 2026-12-07
+
+- [x] Aplicadas las 11 migraciones PostgreSQL existentes en el destino nuevo,
+  con nuevo_origen_migrador, sin reinicios, undo, DROP ni traslado de datos locales.
+  Resultado: 50 tablas del sistema y SequelizeMeta. Registro local ignorado:
+  .local/supabase-migrations.log. Código funcional sin cambios en esta entrega.
+- [x] Ejecutados exclusivamente seeders 20261124000100-roles-permisos.js y
+  20261126000100-catalogos-materiales.js: 6 roles, 36 permisos, 8 categorías,
+  10 unidades y 3 propiedades. Dos entradas en SequelizeData; políticas borrador
+  y cuentas/empresas de demostración excluidas. Cero usuarios, empresas y políticas.
+- [x] Verificadas 91 FK, 20 CHECK, 22 restricciones únicas y 52 claves primarias;
+  restricciones validadas. Incluye las dos tablas técnicas de Sequelize.
+- [x] RLS habilitado en las 52 tablas de public y acceso directo SELECT/INSERT/
+  UPDATE/DELETE de anon/authenticated denegado en todas. Propiedad contrastada
+  antes de aplicar cambios; sin modificaciones a auth, storage u otros esquemas.
+- [x] Confirmado nuevamente que nuevo_origen_migrador conecta por TLS con permisos
+  limitados. El error P0001 reportado corresponde al guard de recreación de ese
+  usuario, ya existente; no se debe repetir su SQL ni borrarlo para continuar.
+- [x] Preparados .local/supabase-runtime.sql y .local/supabase-runtime.json,
+  ignorados por Git, con verificador SCRAM en SQL y credencial privada independiente.
+  Usuario previsto: nuevo_origen_app, sin permisos de crear tablas/bases/usuarios
+  o bypass RLS. Preparado no equivale a usuario creado o conexión verificada.
+- [ ] Ejecutar creación del usuario runtime en el panel de Supabase. Automatización
+  del navegador no disponible: trusted Node process exited unexpectedly tras
+  recuperación acotada. El acceso administrativo postgres por contraseña sigue
+  rechazado; no se cambia de nuevo ni se atribuye la causa al responsable.
+- [ ] Verificar conexión runtime, conceder DML/secuencias y políticas RLS del
+  backend como propietario de las tablas, y activar DB_USER/DB_PASSWORD solo tras
+  verificar. No ejecutar GRANT de esquema desde un rol sin grant option; el SQL
+  de creación preparado otorga USAGE desde el operador del panel.
+- [ ] Bucket verificado por API, configuración productiva restante, respaldos con
+  restauración, datos/archivos locales y despliegue. La página sigue usando la base
+  local. No hay pruebas automatizadas ejecutadas contra producción; la evidencia
+  de esta etapa es aplicación de migraciones e inspección operativa de metadatos.
+
+Reporte sin secretos: .local/supabase-schema-check.json. La cuenta del backend
+todavía no está activada ni se considera resuelta la preparación productiva.
+
+## Supabase: usuario del backend conectado — 2026-12-07
+
+- [x] El responsable ejecutó el SQL privado de nuevo_origen_app y reportó la
+  fila de resultado mediante captura. El agente verificó después el acceso real
+  con la credencial privada preparada, sin publicarla ni cambiar postgres.
+- [x] Usuario runtime con LOGIN, sin superusuario, CREATEDB, CREATEROLE,
+  replicación, bypass RLS, propiedad de tablas o CREATE en public. Distinto de
+  nuevo_origen_migrador; no usar credenciales de migración en el backend desplegado.
+- [x] DML explícito y USAGE/SELECT de secuencias concedidos en las 50 tablas
+  del sistema, por su propietario migrador. Sin permisos sobre SequelizeMeta y
+  SequelizeData. No se ampliaron privilegios administrativos del migrador.
+- [x] Verificadas 50 políticas nuevo_origen_backend para el servicio backend,
+  RLS activo y cero tablas con DML directo para anon/authenticated. Las políticas
+  permiten operar al backend de confianza: el aislamiento empresarial sigue
+  dependiendo de la autorización de la API; no se afirma filtrado SQL por empresa.
+- [x] Conexión real con CA/hostname verificados, TLS PostgreSQL activo y consultas
+  mediante modelos Sequelize: 6 roles, 8 categorías y cero usuarios. Inspección
+  operativa sin insertar cuentas ni ejecutar pruebas de negocio en producción.
+- [x] DB_USER/DB_PASSWORD guardados en backend/.env.production después de todas
+  las comprobaciones; configuración anterior conservada fuera de Git. No se
+  modificó backend/.env, código funcional ni se trasladaron datos locales.
+- [x] Evidencia sin secretos en .local/supabase-runtime-check.json; archivos
+  privados y credenciales excluidos de Git. No se hizo commit ni push.
+- [x] production:check sin conexiones volvió a ejecutarse: DB/CA configurados;
+  origen HTTPS/secretos, Storage y correo del entorno productivo pendientes.
+  Salida 1 esperada por esos faltantes. La verificación real de DB/TLS/Sequelize
+  anterior se conserva por separado del diagnóstico de configuración.
+- [ ] Configurar y verificar el bucket mediante el backend, secretos/orígenes
+  productivos, Google/correo en dominio definitivo, respaldo/restauración y
+  traslado autorizado de datos/archivos. Las políticas finales siguen pendientes.
+- [ ] Crear/configurar Render y Vercel, resolver recursos RAG y verificar el
+  recorrido completo HTTPS. Conectar la base no acredita despliegue ni registro
+  empresarial operativo en Supabase; actualmente no hay cuentas allí.
+
+Esta actualización completa los pendientes anteriores de creación/conexión
+runtime. La aplicación abierta en desarrollo continúa usando PostgreSQL local.
+
+## Supabase Storage privado conectado — 2026-12-07
+
+- [x] URL y bucket productivos configurados; clave sb_secret_ ingresada por el
+  responsable mediante storage:configure, oculta y fuera del chat/Git. El asistente
+  verificó el bucket real antes de guardar en backend/.env.production.
+- [x] Corregido adaptador para nuevas secret keys: solo cabecera apikey; legacy
+  service_role conserva Bearer. Rechazadas claves públicas/anon, JWT legacy de
+  otro proyecto/vencidos y dos claves diferentes en la configuración.
+- [x] Usuario reportó el primer rechazo de comprobación anónima. Se investigó
+  una consulta sin credenciales: Supabase devolvía 400 InvalidRequest por faltar
+  authorization. Corregida clasificación exacta y cubierto también 400 ajeno,
+  que sigue rechazándose. No se atribuyó el fallo a una clave inválida.
+- [x] Segundo intento del asistente informado exitoso por el responsable.
+  Verificación independiente del agente con clave guardada: adaptador consulta
+  bucket privado y listado autenticado correcto, raíz vacía. No se subieron,
+  retiraron ni trasladaron archivos. Desarrollo sigue usando almacenamiento local.
+- [x] Regresión PostgreSQL exclusiva nuevo_origen_test: **222/222**, sin fallos,
+  omisiones o cancelaciones. Incluye fotografías/documentos y permisos locales.
+  Tras ajustar el caso 400 del asistente, repetidas sus **4/4** pruebas focales,
+  incluyendo respuestas controladas y archivos temporales ficticios; no Storage
+  productivo como destino de pruebas automatizadas. Evidencia:
+  .local/storage-postgres-regression.log y .local/supabase-storage-check.json.
+- [x] Asistente comprueba antes de guardar, conserva otras credenciales y no
+  sobrescribe edición concurrente. Ejemplos, guía y documentación actualizados.
+- [ ] Transferencia y descarga reales con permisos, separación entre empresas
+  en el entorno desplegado, migración de originales/hashes y restauración de
+  respaldos. No afirmar probado el ciclo completo de archivos por consultar
+  solo metadatos/listado de bucket. Render/Vercel todavía pendientes.
+
+No cambió el diseño ni se sustituyó backend/.env. No hay publicación ni push.
+
 ## Convenciones
 
 - [ ] Pendiente.
@@ -1193,3 +1452,162 @@ Evidencia ignorada: `.local/cierre-local-tests-final.log`,
 Servidor Vite temporal de pruebas detenido. La instancia PostgreSQL aislada
 queda disponible. Cambios locales en `feature/cierre-local-calidad-derechos`;
 sin commit, push o integración a main en esta entrega.
+
+## Acceso con Google preparado — ADR 0030, 2026-12-04
+
+- [x] Flujo opcional junto a contraseña, con biblioteca oficial google-auth-library
+  10.9.1 en backend y lockfile. Instalación auditada: cero vulnerabilidades
+  informadas en ese momento; no equivale a garantía permanente.
+- [x] Verificación criptográfica con biblioteca oficial: firma, emisor, audiencia,
+  vencimiento, identificador estable, correo verificado Gmail/Workspace y nonce.
+  Prueba RSA con claves ficticias y certificados en memoria, sin consultar Google.
+- [x] Desafío de diez minutos, cookie HttpOnly y solo hash persistido. Propósito
+  y titular comprobados; consumo transaccional, replays y concurrencia probados.
+  SDK externo solo tras click; no One Tap ni almacenamiento de credenciales.
+- [x] Registro transaccional conserva empresa/usuario/roles empresariales,
+  contraseña propia, aceptaciones versionadas y consentimiento sin premarcar.
+  Se agrega identidad y auditoría en la misma transacción; fallo revierte todo.
+- [x] Vinculación propia desde perfil con contraseña y mismo correo verificado;
+  no se fusionan cuentas por correo. Unicidad por sujeto y usuario. Desvincular
+  conserva acceso por contraseña/sesión actual y revoca otras sesiones.
+- [x] Sesiones y permisos actuales de Nuevo Origen, sin roles/empresa del cliente.
+  Usuarios/empresas inactivos rechazados. Errores de confirmación privada devuelven
+  400 y no expulsan la sesión del navegador como si hubiera vencido.
+- [x] Exportación propia informa proveedor/fecha de vínculo, sin sujeto externo
+  ni token. Auditoría sin credenciales; actualización del borrador de privacidad
+  documenta el tratamiento previsto y mantiene su estado no publicable.
+- [x] Migración aditiva PostgreSQL `20261204000100-acceso-google.js` aplicada
+  en desarrollo y pruebas: identidades_google, desafios_google, FK, unicidad,
+  CHECK e índice. 48 tablas de dominio; ninguna base reiniciada ni datos borrados.
+- [x] Regresión completa SQL **205/205**, cero fallos, omisiones o cancelaciones.
+  Tras ajustes finales de errores/exportación: Google+operaciones **30/30**.
+  Las primeras pruebas detectaron request_id ausente en auditoría; se corrigió
+  y repitió la verificación. No se atribuyen esas ejecuciones fallidas como éxitos.
+- [x] Frontend **14/14**, compilación correcta de **139 módulos**. Edge headless
+  con SDK/API ficticios a **360/768/1440**: registro, vínculo/desvínculo, retorno
+  público, consentimiento no marcado, sin tokens/contraseñas en localStorage,
+  sin errores JS o desbordamiento horizontal detectados. No es acceso Google real.
+- [x] Comando `npm run google:configure`, guía de consola/configuración y pruebas
+  manuales, contrato API, README, PLAN y DER actualizados; ADR aceptados conservados.
+  También corregidos caracteres dañados en las notas documentales del ADR 0029.
+- [x] Cliente OAuth web creado según confirmación del responsable; configuración
+  local GOOGLE_CLIENT_ID comprobada posteriormente como presente, sin mostrar
+  su valor. Esto no acredita un acceso Google real exitoso.
+- [ ] Prueba real de Gmail/Workspace, selector cancelado, expiración/reintento,
+  navegador real, lector y teclado del botón oficial; no sustituirla por mocks.
+- [ ] Configuración productiva, dominios/contacto/políticas aprobadas y revisión
+  de CSP/COOP/cookies. No se publicaron recursos ni se solicitaron APIs Gmail/Drive.
+
+Evidencia ignorada: `.local/google-tests.log`, `.local/google-regresion-final.log`,
+`.local/google-cierre-tests.log`, `.local/google-browser/`. La guía vigente está
+en `docs/gobernanza/configurar-acceso-google.md`. IA/RAG/workflows siguen para
+la siguiente etapa. No se creó un proyecto Google ni se hicieron llamadas reales
+de autenticación. Cambios locales sin commit/push de esta entrega.
+Configuración local comprobada: Google deshabilitado. Servidor Vite temporal
+de pruebas detenido; PostgreSQL local conservado disponible.
+
+## Ajuste visual del acceso — ADR 0031, 2026-12-04
+
+- [x] Sustituido el doble paso por un solo botón oficial al entrar, blanco con
+  borde y texto signin_with localizado. No hay botón adicional para elegir otra
+  cuenta ni se intenta simular el popup oficial con componentes propios.
+- [x] Acceso en tarjeta compacta, separador de métodos, botón de correo de ancho
+  completo, marca/tipografías existentes y adaptación móvil. Errores y reintentos
+  se muestran dentro del formulario, sin capa de fondo de la aplicación.
+- [x] SDK cargado al mostrar el control habilitado (sustituye carga tras click).
+  Nonce renovado antes de vencer, callbacks desmontados descartados y bloqueo de
+  doble envío. Solo emisión de desafíos aumenta a mínimo 30/15 min; login mantiene
+  su límite. COOP same-origin-allow-popups en Vite y preview, sin despliegue.
+- [x] Frontend **14/14**, build correcto de **140 módulos**; Google/SQL **9/9**.
+  Edge headless con SDK/API ficticios: botón único, parámetros signin_with/outline,
+  error y reintento sin cambio del fondo, registro, vínculo/desvínculo y retorno
+  a **360/768/1440**, sin errores JS u overflow. Captura móvil inspeccionada.
+- [x] ADR 0031, guía, README y borrador de privacidad actualizados. ADR 0030
+  conservado como decisión histórica; no se modifican sus términos retroactivamente.
+- [x] Estado local actual: Google configurado. Se comprobó solo su disponibilidad,
+  sin imprimir ID ni secretos. Servidor temporal 5174 de pruebas detenido.
+- [ ] Pantalla negra del selector Google real: causa sin confirmar. Se intentó
+  observar con control del navegador, pero se detuvo al no poder identificar
+  la URL con seguridad. COOP/tema claro son medidas de compatibilidad; las
+  pruebas con SDK ficticio no acreditan que el problema real esté resuelto.
+- [ ] Nueva revisión manual del responsable con su cuenta real, incluido cierre
+  del selector, teclado, móviles y accesibilidad; sin atribuir pruebas simuladas.
+
+Evidencia ignorada: `.local/google-boton-tests.log` y `.local/google-browser/`.
+No se introdujeron contraseñas, aceptaron permisos de Google, publicaron recursos
+ni subieron los cambios a GitHub durante este ajuste.
+
+## Botones compartidos y recuperación preparada — ADR 0032, 2026-12-04
+
+- [x] Variantes compartidas principal, secundaria/outline, peligro, enlace de
+  acción, foco, deshabilitado y áreas táctiles. Corregidas prioridades de hover
+  y tema oscuro; retiradas reglas duplicadas de botones del espacio privado.
+  Logo, fuentes, navegación y módulos de negocio conservados.
+- [x] Campos con mostrar/ocultar contraseña en acceso y restablecimiento, nombres
+  accesibles, corrección de validación al editar la primera contraseña y enlace
+  para solicitar otro token. Recuperación informa canales realmente configurados.
+- [x] SMTP configurable sin proveedor elegido, TLS obligatorio/certificados
+  validados y timeouts. Desactivado por defecto. Nodemailer actual 10.6.3 y lockfile;
+  npm informó cero vulnerabilidades tras actualizar la dependencia. La primera
+  selección de rama antigua reportó una vulnerabilidad y fue reemplazada; no se
+  ejecutó audit fix --force ni se ocultó ese resultado.
+- [x] Cola cifrada AES-256-GCM, clave independiente fuera de Git, worker solo con
+  correo habilitado, bloqueo/lease, tres intentos, enlace estable en reintentos,
+  enfriamiento por usuario y fallos guardados como código sin mensajes SMTP.
+  La respuesta pública no consulta existencia de cuenta ni revela token/trabajo.
+- [x] Reutilizados tokens hash de uso único y una hora; restablecer revoca sesiones
+  y enlaces pendientes según comportamiento existente. Sin credenciales en logs.
+  No se promete exactamente una entrega ni recepción por aceptación SMTP.
+- [x] Migración aditiva `20261204000200-correo-recuperacion.js` aplicada en
+  desarrollo y pruebas. Tabla correos_recuperacion, FK, CHECK e índice; 49 tablas
+  de dominio. Ninguna base reiniciada, sobrescrita o datos de negocio eliminados.
+- [x] Pruebas focalizadas de correo **7/7**: configuración, respuesta genérica,
+  cifrado, CSRF, cuenta inexistente/inactiva, token único, cierre de sesiones,
+  reintentos/fallo final, concurrencia, cooldown y recuperación de lease agotado.
+  Transporte ficticio identificado; no correos reales.
+- [x] Regresión PostgreSQL completa **212/212**, sin fallos/omisiones/cancelaciones.
+  Frontend **14/14**, compilación final de **142 módulos**.
+- [x] Navegador Edge headless: recuperación/restablecimiento y seis variantes de
+  controles a **360/768/1440** en claro/oscuro. Contraste hover >=4.5 en muestras,
+  foco con Tab/Shift+Tab, área >=44 px, errores y ausencia de overflow comprobados.
+  Doce capturas; muestras móviles inspeccionadas. API ficticia de UI identificada.
+  La primera comprobación de foco usaba foco programático tras ratón y se ajustó
+  a navegación de teclado real; luego se repitió la suite. No certificar WCAG.
+- [x] Regresiones de soporte/documentos/inglés/historial/portada y Google con API
+  ficticia a tres anchos. Avisos/campanita con Express y PostgreSQL de pruebas:
+  circuito de publicación, lectura individual y retiro, sin errores JS detectados.
+- [x] Comandos mail:configure y mail:check, guía, ADR nuevo, contrato API, PLAN,
+  README, DER y borrador de privacidad actualizados. mail:check confirmó correo
+  desactivado; no estableció conexión SMTP ni envió mensajes.
+- [ ] Elegir proveedor/remitente, configurar credenciales localmente, verificar
+  conexión TLS/autenticación y entrega real/bandeja de entrada. El responsable
+  confirmó que no tiene servicio; no se eligió Gmail u otro por suposición.
+- [ ] Revisión manual de todas las pantallas y controles, lector de pantalla,
+  tacto y navegadores adicionales. Las muestras no acreditan revisión integral.
+- [ ] Observabilidad/capacidad y recuperación productivas de la cola, políticas
+  y conservación aprobadas. No se implementa purga de datos de negocio ni despliegue.
+- [ ] Pantalla negra del selector Google real continúa pendiente de diagnóstico;
+  las pruebas de botones y recuperación no la dan por resuelta.
+
+Artefactos ignorados: `.local/recuperacion-correo-tests.log`,
+`.local/controles-recuperacion-regresion.log`, `.local/recuperacion-controles-browser.log`,
+`.local/recovery-controls-browser/`, `.local/controles-*-browser.log` y
+`.local/controles-build-final.log`. No se hizo commit/push en esta entrega.
+Servidor Vite temporal de pruebas 5174 detenido al terminar. No se detuvieron
+servidores del responsable ni se modificó la configuración real de correo.
+
+## Recuperación — validación reportada por el responsable, 2026-12-04
+
+- [x] El responsable eligió Gmail para las pruebas, configuró una contraseña de
+  aplicación localmente y compartió el resultado de mail:check: conexión TLS y
+  autenticación SMTP verificadas. Evidencia reportada, no ejecución del agente.
+- [x] Después de indicar que el registro duplicado debía continuar por recuperación,
+  el responsable confirmó «SI SI FUNCIONA». Se registra como validación manual
+  general del flujo de recuperación, no como prueba automatizada.
+- [ ] Confirmación manual específica de enlace usado/vencido, contraseña anterior
+  rechazada y sesiones anteriores cerradas; el reporte general no se extiende
+  a estas comprobaciones. La evidencia automatizada anterior se conserva aparte.
+
+No se recibieron ni registraron contraseñas, enlaces de recuperación o claves.
+Gmail se seleccionó para pruebas; proveedor/remitente y operación productivos
+continúan sujetos a revisión. No se hizo commit/push en esta actualización.

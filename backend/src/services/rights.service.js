@@ -158,6 +158,11 @@ function createRightsService(m, config) {
           order: [["id", "ASC"]],
           transaction: t,
         });
+        const google = await m.IdentidadGoogle.findOne({
+          where: { usuario_id: user.id },
+          attributes: ["vinculada_en"],
+          transaction: t,
+        });
         await audit(
           auth,
           "datos.exportados",
@@ -187,6 +192,9 @@ function createRightsService(m, config) {
           solicitudes: rights,
           mensajes_propios: messages,
           documentos_propios: documents,
+          accesos_vinculados: google
+            ? [{ proveedor: "google", vinculada_en: google.vinculada_en }]
+            : [],
         };
       });
     },

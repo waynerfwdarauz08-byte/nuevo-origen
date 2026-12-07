@@ -97,12 +97,12 @@ module.exports = ({ models, auth, protection, limiter }) => {
         parsed(id, req.params.fileId),
         req.requestId,
       );
-      const path = require("../services/photo.service")
+      const bytes = await require("../services/photo.service")
         .createPhotoService()
-        .path(file);
+        .read(file);
       res.set("Cache-Control", "private, no-store");
       res.type(file.mime);
-      res.sendFile(path, { dotfiles: "allow" });
+      res.send(bytes);
     },
   );
   return router;

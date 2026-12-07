@@ -1637,7 +1637,7 @@
             }
           }
         },
-        "description": "Contrase?a actual y CSRF. Perfil, aceptaciones, consentimientos, solicitudes, mensajes_propios escritos por el titular con permiso vigente y documentos_propios (solo metadatos del ?mbito actual). exclusiones explica archivos originales e historial IA pendientes de exportaci?n integral. Sin mensajes ajenos, claves de cliente, rutas internas ni vectores."
+        "description": "Contraseña actual y CSRF. Perfil, aceptaciones, consentimientos, solicitudes, mensajes_propios escritos por el titular con permiso vigente y documentos_propios (solo metadatos del ámbito actual). accesos_vinculados incluye proveedor y fecha, sin identificador externo. exclusiones explica archivos originales e historial IA pendientes de exportación integral. Sin mensajes ajenos, claves de cliente, rutas internas ni vectores."
       }
     },
     "/api/mi-cuenta/derechos": {
@@ -1823,11 +1823,11 @@
     },
     "/api/auth/recuperacion": {
       "post": {
-        "summary": "Aviso genérico independiente de existencia de cuenta",
+        "summary": "Solicitud genérica de recuperación; cola cifrada solo si correo habilitado",
         "security": [],
         "responses": {
           "202": {
-            "description": "No se envió correo; canal externo pendiente."
+            "description": "aviso genérico, correo_disponible boolean y correo_enviado false. Con correo configurado se encola cualquier dirección válida sin consultar existencia de cuenta; el worker procesa después. En caso contrario informa indisponibilidad sin simular envío. Ningún token o ID de trabajo se devuelve."
           },
           "400": {
             "description": "Entrada inválida o campo no permitido."
@@ -2329,7 +2329,7 @@
             "name": "despues",
             "in": "query",
             "required": false,
-            "description": "ID BIGINT del ?ltimo evento recibido, sin convertir a Number.",
+            "description": "ID BIGINT del último evento recibido, sin convertir a Number.",
             "schema": {
               "type": "string",
               "pattern": "^[1-9][0-9]{0,19}$"
@@ -2341,10 +2341,10 @@
             "description": "historial: hasta 50 eventos; siguiente: cursor string o null. Cada evento contiene id, actor_id, estado_anterior, estado_nuevo, motivo y fecha."
           },
           "400": {
-            "description": "Cursor o filtros inv?lidos"
+            "description": "Cursor o filtros inválidos"
           },
           "401": {
-            "description": "Sin sesi?n vigente"
+            "description": "Sin sesión vigente"
           },
           "403": {
             "description": "Sin permiso"

@@ -2,7 +2,29 @@
 
 Versión: 0.1
 Estado: BORRADOR NO PUBLICABLE
+
+Actualización técnica ADR 0032, aún sin proveedor de correo: recuperación opcional
+preparada mediante SMTP. Si se habilita, se encola dirección cifrada y se genera
+un enlace de uso único para cuentas activas. El destinatario y enlace temporal
+se eliminan del payload tras aceptación SMTP, descarte o fallo definitivo; queda
+metadata de operación sujeta a conservación pendiente de aprobar. La respuesta
+pública no revela si existe cuenta. El proveedor recibirá dirección y mensaje
+necesarios para el envío, sin conversaciones o documentos empresariales. Identidad
+del proveedor, condiciones y configuración deben revisarse antes de activarlo;
+esto no aprueba la política ni acredita una entrega real.
 Fecha: 2026-11-24
+
+Actualización técnica 2026-12-04 (ADR 0030), pendiente de aprobación de este
+borrador: acceso opcional con Google Identity Services. La implementación
+preparada verifica identidad básica y conserva identificador externo y fecha de
+vínculo para cuentas que lo elijan. Según ADR 0031, el SDK oficial se carga al
+mostrar el botón en acceso, registro o perfil si Google está habilitado;
+Google recibe la interacción del navegador necesaria para autenticar. No se
+solicitan mensajes de Gmail, archivos Drive o documentos empresariales. No se
+guardan tokens Google; desafíos temporales de diez minutos persisten como hash.
+El titular puede desvincular Google confirmando su contraseña propia. Plazos
+definitivos de conservación, contacto, configuración real y uso productivo
+siguen pendientes. Esta nota no convierte la política en documento definitivo.
 
 ## 1. Responsable
 

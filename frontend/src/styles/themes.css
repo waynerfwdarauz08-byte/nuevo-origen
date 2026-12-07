@@ -124,12 +124,14 @@
 :root[data-theme="dark"]
   :is(
     .button,
-    button:not(.text-button):not(.header-tool):not(.menu-toggle):not(
-        .workspace-sections-toggle
-      ):not(.nori-new-chat):not(.nori-history-item):not(.category-tile):not(
-        .nori-suggestion
-      ),
-    .workspace-nav a.active,
+    :where(
+      button:not(.text-button):not(.password-toggle):not(.header-tool):not(
+          .menu-toggle
+        ):not(.workspace-sections-toggle):not(.nori-new-chat):not(
+          .nori-history-item
+        ):not(.category-tile):not(.nori-suggestion)
+    ),
+    :where(.workspace-nav a.active),
     .nori-send
   ) {
   background: #c5dfbc;

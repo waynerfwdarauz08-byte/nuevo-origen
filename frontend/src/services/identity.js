@@ -75,7 +75,12 @@ export async function api(
   if (response.status === 204) return null;
   if (
     response.status === 401 &&
-    !["/auth/login", "/auth/sesion"].includes(path)
+    ![
+      "/auth/login",
+      "/auth/sesion",
+      "/auth/google/login",
+      "/auth/google/registro",
+    ].includes(path)
   )
     window.dispatchEvent(new Event("session-ended"));
   const data =

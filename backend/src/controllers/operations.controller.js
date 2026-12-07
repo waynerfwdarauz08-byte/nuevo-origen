@@ -96,16 +96,8 @@ module.exports = (s, metrics) => {
       );
       res
         .type("image/webp")
-        .sendFile(photos.path(f), { dotfiles: "allow" }, (error) => {
-          if (error && !res.headersSent)
-            res.status(404).json({
-              error: {
-                code: "NOT_FOUND",
-                message: "No encontramos la evidencia.",
-              },
-              requestId: req.requestId,
-            });
-        });
+        .set("Cache-Control", "private, no-store")
+        .send(await photos.read(f));
     },
     indicators: async (req, res) =>
       res.json(await metrics.indicators(req.auth, req.period)),

@@ -133,21 +133,6 @@
 .workspace button[aria-busy="true"] {
   cursor: wait;
 }
-.workspace .button.secondary {
-  background: white;
-  color: var(--moss);
-}
-.workspace .button.secondary:hover {
-  background: var(--sage);
-}
-.workspace .button.danger {
-  background: white;
-  border-color: var(--earth);
-  color: #65422e;
-}
-.workspace .button.danger:hover {
-  background: #f6eee6;
-}
 .workspace .identity-form > button {
   justify-self: start;
 }

@@ -1,7 +1,33 @@
 # PLAN.md — Plan de implementación
 
 Fecha base: 2026-11-24
-Estado vigente 2026-12-03: PostgreSQL como único motor de aplicación (ADR 0022). Notificaciones, soporte y accesibilidad en verificación; ver TASKS.md. Las evidencias históricas identifican su motor original.
+Actualización 2026-12-07: proyecto Supabase creado y acceso exclusivo de migración
+verificado realmente con TLS y Sequelize (nuevo_origen_migrador). Posteriormente
+se aplicaron 11 migraciones: 50 tablas del sistema y 2 técnicas, RLS activo y
+acceso directo anon/authenticated retirado. Roles/permisos y catálogos iniciales
+cargados sin políticas o cuentas de demostración. Usuario runtime nuevo_origen_app
+creado por el responsable y verificado por el agente con TLS y modelos Sequelize;
+50 políticas de acceso del servicio backend, permisos DML/secuencias y metadatos
+de migración separados. Configuración productiva guardada sin activar en desarrollo.
+Correo/recuperación Gmail API validados
+manualmente por el responsable; consentimiento productivo pendiente.
+Storage privado verificado con secret key. Copia de 50 tablas/380 filas y un
+archivo trasladada a Supabase con respaldo cifrado, ensayo de restauración,
+integridad del archivo y cotejo de 38 secuencias. Sesiones, tokens y desafíos
+temporales invalidados solo en la copia. El origen y la configuración local no
+cambiaron; no existe sincronización continua ni despliegue HTTPS. Siguientes
+pasos: secretos/orígenes productivos, Render/Vercel y recorrido completo.
+Ver evidencia TASKS.md.
+
+Actualización productiva 2026-12-04, ADR 0033: el responsable autoriza preparar
+Vercel/Render/Supabase, inicialmente gratuitos, y Gmail API solo envío. Aún no
+existen proyectos. Se conserva desarrollo separado. Crear recursos, configurar
+secretos/TLS/roles/bucket, aplicar migraciones y verificar recorridos HTTPS antes
+de declarar publicación. RAG completo condicionado a capacidad real: inferencia
+local de E5 midió pico 504 MiB sin Express. Políticas, corpus, n8n y recuperación
+productiva mantienen pendientes. Ver guía de despliegue y TASKS.md.
+
+Estado vigente 2026-12-04: PostgreSQL como único motor de aplicación (ADR 0022). Acceso con Google configurado localmente y presentación revisada según ADR 0031; prueba real exitosa y pantalla negra del selector pendientes de verificar. Ver TASKS.md para evidencia y pendientes. Las evidencias históricas identifican su motor original.
 Autorización vigente: ADR 0007–0009 para etapas previas; ADR 0010–0013 para destino PostgreSQL, operación y gobernanza local.
 ADR 0022 sustituye la coexistencia de motores: PostgreSQL único, notificaciones
 en cabecera, soporte empresarial y preferencias de accesibilidad. Las menciones
@@ -348,10 +374,24 @@ Buscarla con la segunda.
 Recargar y comprobar persistencia.
 Verificar que ninguna accede a información privada de la otra.
 
-## Cierre local ? ADR 0029, 2026-12-04
+## Cierre local — ADR 0029, 2026-12-04
 
-Prioridad actual: historial paginado y ampliaci?n de exportaci?n propia, con
-pruebas de aislamiento y permisos. IA, RAG y workflows se retoman despu?s por
-instrucci?n del responsable. No se habilita producci?n ni eliminaci?n definitiva.
-Exportaci?n integral de originales e historial IA permanece pendiente; la
+Prioridad actual: historial paginado y ampliación de exportación propia, con
+pruebas de aislamiento y permisos. IA, RAG y workflows se retoman después por
+instrucción del responsable. No se habilita producción ni eliminación definitiva.
+Exportación integral de originales e historial IA permanece pendiente; la
 descarga comunica su alcance real. Ver TASKS.md para evidencia de esta entrega.
+
+## Acceso con Google — ADR 0030
+
+Autorizado como alternativa al acceso actual. Cliente web OAuth creado según
+confirmación del responsable y configuración local presente; acceso real exitoso
+pendiente de verificar. Vinculación explícita con contraseña, registro empresarial
+transaccional y sesiones/permisos propios. IA/RAG/workflows continúan después.
+
+## Controles y recuperación — ADR 0032
+
+Unificar variantes de botones y contraste/foco en claro/oscuro, conservando marca
+y módulos. Preparar recuperación con SMTP configurable y cola cifrada; proveedor,
+remitente y entrega real pendientes. No habilitar envíos por suposición ni cambiar
+Google/Groq. Ver TASKS.md para pruebas y revisión humana pendiente.

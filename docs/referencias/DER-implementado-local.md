@@ -1,4 +1,20 @@
-# DER implementado local — actualizado 2026-12-03
+# DER implementado local — actualizado 2026-12-04
+
+Ampliación ADR 0033: **49 tablas de dominio y una de infraestructura**.
+`limites_solicitudes` conserva claves HMAC, contador y vencimiento para límites
+compartidos entre procesos productivos, sin correos/IP en claro. Migración
+aditiva 20261204000300, sin purgas de negocio ni conexiones Supabase realizadas.
+
+Ampliación ADR 0032: **49 tablas de dominio**. correos_recuperacion conserva
+payload cifrado temporal, FK a tokens_accion, estado, intentos, lease y fechas.
+Sin destinatario o token en claro, sin endpoint público de listados. La clave
+de cifrado permanece fuera de SQL y Git. No altera tablas/datos anteriores.
+
+Ampliación ADR 0030: **48 tablas de dominio**, incluidas identidades_google
+(sujeto externo único y un vínculo por usuario) y desafios_google (hash de nonce,
+finalidad, titular opcional, vencimiento y consumo). FK a usuarios; nunca tokens
+Google en claro ni secretos de cliente. La migración es aditiva y conserva las
+46 tablas anteriores. Acceso social no modifica empresa ni funciones.
 
 El diagrama inicial siguiente conserva el subconjunto histórico del 2026-11-26.
 Las ampliaciones de acuerdos, entregas, documentos/RAG, agentes y soporte se

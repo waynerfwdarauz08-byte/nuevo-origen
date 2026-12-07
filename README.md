@@ -5,7 +5,41 @@ JavaScript/JSX, backend Express y persistencia **exclusivamente PostgreSQL con
 Sequelize**. Construcción técnica desde cero con el prototipo de AI Studio como
 referencia visual; sin reutilización de su código.
 
-## Estado vigente — 2026-12-03
+## Estado productivo — 2026-12-07
+
+Supabase: 50 tablas del sistema, roles/permisos y catálogos iniciales aplicados;
+usuario backend separado y conexión Sequelize/TLS verificada. Storage privado
+configurado con clave del servidor. Se trasladó una copia verificable de los
+datos locales: 50 tablas, 380 filas (6 usuarios y 3 empresas) y un archivo
+privado. El respaldo cifrado se restauró previamente en otra base local;
+las 50 tablas y 38 secuencias del destino se verificaron. Sesiones y enlaces
+temporales de la copia se invalidaron. El origen y la página local siguen sin
+cambiar; no hay sincronización continua ni frontend/backend publicados.
+
+Para configurar Storage desde backend: `npm run storage:configure`. Ingreso
+oculto, nunca pegar claves aquí ni en VITE_*. Ver [guía de Storage](docs/gobernanza/configurar-storage-supabase.md).
+Carga/descarga del archivo trasladado e integridad por hash verificadas;
+descarga anónima denegada. Siguen pendientes la comprobación HTTPS con permisos
+empresariales, recuperación productiva de base y bucket, políticas definitivas,
+configuración restante, Render/Vercel y capacidad RAG.
+
+## Antecedente de preparación — 2026-12-04
+
+ADR 0033 prepara TLS PostgreSQL verificado, rol separado, archivos privados en
+Supabase, proxy Vercel, límites persistentes y Gmail API de solo envío. No hay
+proyectos creados ni despliegue realizado. El SMTP local existente se conserva.
+Ver [guía de producción](docs/gobernanza/despliegue-produccion.md) para crear
+recursos y [TASKS.md](TASKS.md) para evidencia. El RAG midió un pico local de
+504 MiB sin API completa: capacidad en Render Free pendiente de resolver.
+
+Desde backend: `npm run gmail:configure` autoriza el remitente (sin envío);
+`npm run mail:check` verifica autorización; `npm run production:check` informa
+faltantes sin conexiones; `npm run production:check -- --connect` añade lectura
+remota explícita. `npm run production:migrate` requiere `.env.production`
+privado completo y destino exclusivo; no usarlo contra la base de desarrollo.
+Nunca compartir secretos por chat ni guardarlos en variables VITE_.
+
+## Antecedente de traslado local — 2026-12-03
 
 La base de desarrollo fue trasladada a PostgreSQL local en 127.0.0.1:5433.
 Se compararon 43 tablas, 325 registros y un archivo antes de activar la copia.
@@ -269,13 +303,74 @@ El README anterior está archivado en
 docs/gobernanza/README-historico-antes-postgresql.md; sus comandos MySQL ya no
 son instrucciones vigentes.
 
-### Historial y exportaci?n propia (ADR 0029)
+### Historial y exportación propia (ADR 0029)
 
 En el detalle de una solicitud, el historial muestra 50 eventos y permite
-**Cargar m?s**, sin el antiguo l?mite de 200. Cada consulta verifica permisos.
-En **Mi cuenta ? Exportar mis datos**, confirmar la contrase?a actual: el JSON
+**Cargar más**, sin el antiguo límite de 200. Cada consulta verifica permisos.
+En **Mi cuenta → Exportar mis datos**, confirmar la contraseña actual: el JSON
 incluye mensajes propios con acceso vigente y metadatos de documentos propios,
-adem?s de perfil, aceptaciones, consentimientos y solicitudes de derechos.
+además de perfil, aceptaciones, consentimientos y solicitudes de derechos.
 No incluye mensajes ajenos, originales de archivos ni historial de IA. Los
-originales se descargan desde Documentos seg?n permisos; exportaci?n integral pendiente.
-No hay nuevas variables, dependencias o migraciones para esta ampliaci?n.
+originales se descargan desde Documentos según permisos; exportación integral pendiente.
+No hay nuevas variables, dependencias o migraciones para esta ampliación.
+
+### Acceso con Google (ADR 0030)
+
+Integración preparada; cliente OAuth creado según confirmación del responsable
+y configuración local presente. Acceso real exitoso todavía pendiente de verificar.
+Se conserva el acceso con contraseña. GOOGLE_CLIENT_ID vacío mantiene Google
+desactivado; no se necesitan secretos de cliente ni contraseñas de Gmail.
+
+Desde backend, después de crear un cliente OAuth web propio:
+
+```powershell
+npm run google:configure
+npm run dev
+```
+
+El comando pide el ID público y lo guarda solo en backend/.env. La guía completa
+de consola, orígenes y comprobaciones está en
+[configurar acceso con Google](docs/gobernanza/configurar-acceso-google.md).
+Las cuentas existentes vinculan Google desde el perfil con contraseña actual;
+no se asocian automáticamente por correo. Las nuevas completan empresa,
+contraseña propia y aceptaciones. Las invitaciones mantienen su flujo actual.
+
+Migración aditiva PostgreSQL: `20261204000100-acceso-google.js`, tablas
+identidades_google y desafios_google. Aplicar con `npm run db:migrate:postgres`
+en la instancia local preparada; no ejecutar reinicios ni sync(force).
+Pruebas opcionales de UI: `npm run test:google:browser` desde frontend, con Vite
+en 5174 y Playwright disponible según las otras suites. Usa SDK/API ficticios;
+no acredita acceso real con Google. No se ha desplegado esta integración.
+
+ADR 0031 simplifica la presentación a un botón oficial visible al entrar, sin
+preparación manual ni segundo botón. Reiniciar frontend para aplicar el ajuste
+de COOP local. La pantalla negra reportada en el selector real sigue pendiente
+de comprobar; las pruebas del SDK ficticio no acreditan su resolución.
+
+### Recuperar contraseña y controles compartidos (ADR 0032)
+
+La recuperación está en `/recuperacion` y la nueva contraseña en el enlace
+privado `/restablecer#token=...`. Sin servicio configurado se muestran alternativas
+disponibles, sin simular correos. Google y el envío de correo son configuraciones
+independientes; no se eligió un proveedor SMTP.
+
+Cuando tengas servidor, puerto TLS, credenciales y remitente autorizado, desde backend:
+
+```powershell
+npm run mail:configure
+npm run mail:check
+npm run dev
+```
+
+Detener antes el backend que ya esté corriendo. Configuración con credencial
+oculta y clave de cifrado local en .env, sin valores en Git. mail:check no envía
+mensajes. Worker integrado al backend solo con correo habilitado; prueba real de
+bandeja de entrada pendiente. Guía:
+[configurar recuperación por correo](docs/gobernanza/configurar-correo-recuperacion.md).
+Migración aditiva `20261204000200-correo-recuperacion.js`, sin reinicios de bases.
+
+Los controles comparten variantes principal, secundaria/outline y peligro, foco
+y espaciado táctil. Acceso/restablecimiento permiten mostrar u ocultar contraseña.
+Prueba de UI desde frontend: `npm run test:recovery:browser` (Vite 5174 y Playwright
+preparados como en las otras suites). Usa API ficticia, no acredita envío real
+ni revisión manual de todas las pantallas.

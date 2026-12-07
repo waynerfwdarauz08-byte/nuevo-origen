@@ -1,0 +1,67 @@
+.google-access {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+  max-width: 100%;
+}
+.google-access__button {
+  max-width: 100%;
+  min-height: 44px;
+  color-scheme: light;
+  display: grid;
+  justify-items: center;
+}
+.auth-page {
+  width: min(480px, calc(100% - 32px));
+  margin: 40px auto;
+  padding: clamp(22px, 5vw, 38px);
+  background: #fff;
+  border: 1px solid var(--line, #e0dbd0);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgb(53 70 56 / 6%);
+}
+.auth-page > h1 {
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  line-height: 1.15;
+  text-align: center;
+}
+.auth-page > p {
+  text-align: center;
+}
+.auth-page .identity-form {
+  margin-top: 20px;
+}
+.auth-page .auth-submit {
+  width: 100%;
+  min-height: 46px;
+}
+.auth-page .google-access {
+  margin-top: 28px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted, #646c64);
+  font-size: 0.875rem;
+  margin-top: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line, #e0dbd0);
+}
+@media (max-width: 480px) {
+  .auth-page {
+    margin-block: 24px;
+  }
+}
+.google-access__button[hidden] {
+  display: none;
+}
+.google-access > .button {
+  width: fit-content;
+  max-width: 100%;
+}

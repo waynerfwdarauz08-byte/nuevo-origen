@@ -7,6 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "deploy:configure": "node scripts/configure-vercel.mjs",
+    "test:recovery:browser": "node tests/browser/recovery-controls.cjs",
+    "test:google:browser": "node tests/browser/google.cjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
@@ -17,6 +20,7 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/dm-sans": "^5.2.0",
+    "@vercel/functions": "^3.12.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0"

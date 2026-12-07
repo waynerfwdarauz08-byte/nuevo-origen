@@ -4,8 +4,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSession } from "../components/SessionProvider";
 import { api } from "../services/identity";
 import { safeReturn } from "../services/returnTo";
-export default function Registro() {
-  const { register } = useSession();
+import GoogleAccessButton from "../components/GoogleAccessButton";
+export default function Registro({
+  google: initialGoogle = null,
+  onCancel,
+} = {}) {
+  const { register, registerGoogle, refresh } = useSession();
+  const [google, setGoogle] = useState(initialGoogle);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [policies, setPolicies] = useState(null);
@@ -33,7 +38,8 @@ export default function Registro() {
     setError("");
     const f = new FormData(event.currentTarget);
     try {
-      await register({
+      await (google ? registerGoogle : register)({
+        ...(google ? { credential: google.credential } : {}),
         empresa: {
           nombre: f.get("empresa"),
           sector: f.get("sector"),
@@ -80,6 +86,48 @@ export default function Registro() {
             "los t\xE9rminos y la privacidad son borradores, no versiones definitivas.",
           )}
       </p>
+      {!google && (
+        <GoogleAccessButton
+          disabled={busy}
+          onCredential={async (credential) => {
+            const result = await api("/auth/google/login", {
+              method: "POST",
+              body: { credential },
+            });
+            if (result.registro_requerido)
+              setGoogle({ credential, perfil: result.perfil });
+            else {
+              await refresh();
+              navigate(back, { replace: true });
+            }
+          }}
+        />
+      )}
+      {google && (
+        <div className="draft-notice">
+          <p>
+            {uiText(
+              "Google confirmó tu correo. Completá los datos de empresa y creá una contraseña propia para confirmar operaciones sensibles.",
+            )}
+          </p>
+          <p>
+            {uiText(
+              "Si ya tenés cuenta, ingresá con tu contraseña y vinculá Google desde tu perfil.",
+            )}
+          </p>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={busy}
+            onClick={() => {
+              setGoogle(null);
+              onCancel?.();
+            }}
+          >
+            {uiText("Volver al registro con contraseña")}
+          </button>
+        </div>
+      )}
       {!policies ? (
         <div role="status">
           {error ? (
@@ -131,12 +179,13 @@ export default function Registro() {
               />
             </label>
           </fieldset>
-          <fieldset>
+          <fieldset key={google?.perfil.correo || "password"}>
             <legend>{uiText("Tu cuenta de administrador")}</legend>
             <label>
               {uiText("Nombre")}
               <input
                 name="nombre"
+                defaultValue={google?.perfil.nombre || ""}
                 autoComplete="name"
                 required
                 maxLength={120}
@@ -146,6 +195,8 @@ export default function Registro() {
               {uiText("Correo de acceso")}
               <input
                 name="correo"
+                defaultValue={google?.perfil.correo || ""}
+                readOnly={!!google}
                 type="email"
                 autoComplete="username"
                 required

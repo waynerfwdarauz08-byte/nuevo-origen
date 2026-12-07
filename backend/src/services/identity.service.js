@@ -75,10 +75,10 @@ function createIdentityService(m, config) {
     await session.update({ refresh_hash: hash(token) }, { transaction });
     return { token, expires };
   }
-  async function register(data) {
+  async function register(data, options = {}) {
     const password_hash = await bcrypt.hash(data.usuario.password, 12);
     try {
-      return await m.sequelize.transaction(async (transaction) => {
+      const work = async (transaction) => {
         const ps = await currentPolicies(transaction);
         if (
           new Set(data.aceptaciones.map((p) => p.tipo)).size !== 2 ||
@@ -144,8 +144,12 @@ function createIdentityService(m, config) {
           },
           { transaction },
         );
+        if (options.beforeIssue) await options.beforeIssue(user, transaction);
         return issue(user, transaction);
-      });
+      };
+      return await (options.transaction
+        ? work(options.transaction)
+        : m.sequelize.transaction(work));
     } catch (error) {
       if (error.name === "SequelizeUniqueConstraintError")
         fail(
@@ -301,6 +305,7 @@ function createIdentityService(m, config) {
       },
     );
   return {
+    editProfile,
     policyRows: currentPolicies,
     issue,
     register,

@@ -1,10 +1,13 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
+const { createReadStream } = require("node:fs");
 const { createHash } = require("node:crypto");
 const { IdentityError } = require("../identity.service");
 const MODEL = "Xenova/multilingual-e5-small";
 const REVISION = "761b726dd34fb83930e26aab4e9ac3899aa1fa78";
-const DIRECTORY = path.resolve(__dirname, "../../../../.local/models");
+const DIRECTORY = process.env.EMBEDDINGS_MODEL_DIR
+  ? path.resolve(process.env.EMBEDDINGS_MODEL_DIR)
+  : path.resolve(__dirname, "../../../../.local/models");
 let loading;
 
 // Runtime is strictly offline. Only the explicit setup command downloads weights.
@@ -26,9 +29,10 @@ async function load() {
         "special_tokens_map.json",
         "onnx/model_quantized.onnx",
       ]) {
-        const content = await fs.readFile(path.join(DIRECTORY, MODEL, file));
+        const hash = createHash("sha256");
+        for await (const chunk of createReadStream(path.join(DIRECTORY, MODEL, file), { highWaterMark: 1024 * 1024 })) hash.update(chunk);
         if (
-          createHash("sha256").update(content).digest("hex") !==
+          hash.digest("hex") !==
           manifest.archivos[file]?.sha256
         )
           throw new Error("MODEL_INTEGRITY");
@@ -39,10 +43,13 @@ async function load() {
       env.localModelPath = DIRECTORY + path.sep;
       env.useFSCache = false;
       env.logLevel = 50;
+      const profile = process.env.EMBEDDINGS_MEMORY_PROFILE || "standard";
+      if (!["standard", "compact"].includes(profile)) throw Error("MODEL_MEMORY_PROFILE");
       return pipeline("feature-extraction", MODEL, {
         dtype: "q8",
         device: "cpu",
         local_files_only: true,
+        ...(profile === "compact" ? { session_options: { intraOpNumThreads: 1, interOpNumThreads: 1, executionMode: "sequential", enableCpuMemArena: false, enableMemPattern: false } } : {}),
       });
     })().catch(() => {
       loading = null;

@@ -4,37 +4,103 @@ import { Link } from "react-router-dom";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
 import { useOperation, OperationStatus } from "../components/OperationForms";
+import PasswordField from "../components/PasswordField";
 export function Recuperacion() {
   const op = useOperation(),
-    [aviso, setAviso] = useState("");
+    [aviso, setAviso] = useState(""),
+    [config, setConfig] = useState(null),
+    [configError, setConfigError] = useState(false),
+    [attempt, retry] = useState(0);
+  useEffect(() => {
+    const c = new AbortController();
+    setConfigError(false);
+    api("/auth/recuperacion/config", { signal: c.signal })
+      .then((v) => {
+        if (!c.signal.aborted) setConfig(v);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) setConfigError(true);
+      });
+    return () => c.abort();
+  }, [attempt]);
   return (
-    <section className="section identity-shell">
+    <section className="section identity-page auth-page recovery-page">
       <h1>{uiText("Recuperar acceso")}</h1>
-      <p>
-        {uiText(
-          "Para recuperar el acceso, la administraci\xF3n debe verificar tu identidad. Por ahora no enviamos enlaces de recuperaci\xF3n por correo.",
-        )}
-      </p>
-      <form
-        className="identity-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          op.run("/auth/recuperacion", {
-            correo: new FormData(e.currentTarget).get("correo"),
-          }).then((r) => {
-            if (r) setAviso(r.aviso);
-          });
-        }}
-      >
-        <label>
-          {uiText("Correo de la cuenta")}
-          <input name="correo" type="email" required autoComplete="email" />
-        </label>
-        <button disabled={op.busy}>
-          {uiText("Consultar recuperaci\xF3n")}
-        </button>
-      </form>
-      <OperationStatus operation={op} />
+      <p>{uiText("Te ayudamos a volver a tu cuenta.")}</p>
+      {!config && (
+        <div role={configError ? "alert" : "status"}>
+          {configError ? (
+            <>
+              <p>
+                {uiText("No pudimos consultar las opciones de recuperación.")}
+              </p>
+              <button
+                className="button secondary"
+                onClick={() => retry((v) => v + 1)}
+              >
+                {uiText("Reintentar")}
+              </button>
+            </>
+          ) : (
+            uiText("Cargando…")
+          )}
+        </div>
+      )}
+      {config?.correo_disponible && (
+        <form
+          className="identity-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            op.run("/auth/recuperacion", {
+              correo: new FormData(e.currentTarget).get("correo"),
+            }).then((r) => {
+              if (r) setAviso(r.aviso);
+            });
+          }}
+        >
+          <label>
+            {uiText("Correo de la cuenta")}
+            <input
+              name="correo"
+              type="email"
+              required
+              maxLength={254}
+              autoComplete="email"
+            />
+          </label>
+          <button
+            className="button auth-submit"
+            disabled={op.busy}
+            aria-busy={op.busy}
+          >
+            {uiText(
+              op.busy
+                ? "Enviando solicitud…"
+                : "Solicitar enlace de recuperación",
+            )}
+          </button>
+        </form>
+      )}
+      {config && !config.correo_disponible && (
+        <div className="recovery-note">
+          <h2>{uiText("Otras formas de volver")}</h2>
+          <p>
+            {uiText(
+              "La recuperación por correo todavía no está disponible. Podés usar Google si ya lo vinculaste o solicitar ayuda a la administración.",
+            )}
+          </p>
+        </div>
+      )}
+      {config?.google_disponible && (
+        <Link className="button secondary" to="/acceso">
+          {uiText("Entrar con mi cuenta de Google")}
+        </Link>
+      )}
+      {op.error && (
+        <p role="alert" className="form-error">
+          {uiText(op.error)}
+        </p>
+      )}
       {aviso && <p role="status">{aviso}</p>}
       <Link to="/acceso">{uiText("Volver al acceso")}</Link>
     </section>
@@ -55,7 +121,7 @@ export function Restablecer() {
     );
   }, []);
   return (
-    <section className="section identity-shell">
+    <section className="section identity-page auth-page recovery-page">
       <h1>{uiText("Restablecer contrase\xF1a")}</h1>
       {done ? (
         <p role="status">
@@ -64,7 +130,7 @@ export function Restablecer() {
           ) + " "}
           <Link to="/acceso">{uiText("Iniciar sesi\xF3n")}</Link>
         </p>
-      ) : !token ? (
+      ) : !/^[a-f0-9]{64}$/.test(token) ? (
         <p>
           {uiText(
             "No hay un enlace de recuperaci\xF3n disponible. Solicit\xE1 uno nuevo a la administraci\xF3n.",
@@ -93,40 +159,50 @@ export function Restablecer() {
               setDone(true);
           }}
         >
-          <label>
-            {uiText("Nueva contrase\xF1a")}
-            <input
-              required
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={72}
-            />
-          </label>
-          <label>
-            {uiText("Repetir contrase\xF1a")}
-            <input
-              required
-              name="repetir"
-              type="password"
-              autoComplete="new-password"
-              minLength={12}
-              maxLength={72}
-              onChange={(e) => e.target.setCustomValidity("")}
-            />
-          </label>
+          <PasswordField
+            label="Nueva contraseña"
+            required
+            name="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={72}
+            onChange={(e) =>
+              e.target.form.elements.repetir.setCustomValidity("")
+            }
+            aria-describedby="reset-help"
+          />
+          <PasswordField
+            label="Repetir contraseña"
+            required
+            name="repetir"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={72}
+            onChange={(e) => e.target.setCustomValidity("")}
+          />
+          <p id="reset-help" className="presentation-note">
+            {uiText(
+              "Al menos 12 caracteres y hasta 72 bytes; algunos caracteres ocupan más de un byte.",
+            )}
+          </p>
           <p>
             {uiText(
               "Al confirmar se cerrar\xE1n todas las sesiones y se revocar\xE1n enlaces pendientes emitidos por esta cuenta.",
             )}
           </p>
-          <button disabled={op.busy}>
+          <button
+            className="button auth-submit"
+            disabled={op.busy}
+            aria-busy={op.busy}
+          >
             {uiText("Guardar nueva contrase\xF1a")}
           </button>
         </form>
       )}
       <OperationStatus operation={op} />
+      {!done && (
+        <Link to="/recuperacion">{uiText("Solicitar otro enlace")}</Link>
+      )}
     </section>
   );
 }

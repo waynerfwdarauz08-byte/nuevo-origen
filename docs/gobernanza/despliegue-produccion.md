@@ -1,0 +1,128 @@
+# Preparación productiva
+
+Base 2026-12-04, ADR 0033. Actualización 2026-12-07: Supabase creado; 11
+migraciones y seeders de roles/catálogos aplicados. 50 tablas del sistema y
+2 técnicas con RLS activo, sin acceso DML de anon/authenticated. Conexión de
+migraciones verificada; usuario runtime nuevo_origen_app creado y verificado
+con TLS y modelos Sequelize. DML/secuencias en 50 tablas, RLS con políticas
+exclusivas del servicio backend y metadatos de migración inaccesibles al runtime.
+Las políticas del servicio no sustituyen las comprobaciones de empresa/permisos
+en cada petición API. DB_USER/DB_PASSWORD productivos guardados, sin cambiar .env.
+El 2026-12-07 se restauró un respaldo cifrado en una base local separada y se
+trasladó una copia a Supabase: 50 tablas/380 filas, 6 usuarios, 3 empresas y un
+archivo privado con hash y tamaño comprobados. El acceso público directo al
+archivo fue denegado y se cotejaron 38 secuencias. Las sesiones, tokens y
+desafíos Google de la copia quedaron invalidados. Origen local intacto; no hay
+sincronización continua. Antes del corte, repetir cotejo si hubo escrituras
+locales. No hay despliegue de frontend/backend verificado. Ver TASKS.md.
+Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
+
+## Orden para crear y configurar recursos
+
+1. Crear **nuevo-origen** en Supabase Free, exclusivo de esta aplicación. Elegir
+   región y guardar contraseña en un gestor privado. Compartir solo nombre y
+   URL pública para continuar la guía. No reemplazar bases ocupadas.
+2. Obtener conexión directa o pooler **de sesión 5432** y certificado CA. Exigir
+   TLS también del pooler a PostgreSQL. No usar 6543 ni desactivar certificados.
+3. Copiar `backend/deployment/.env.example` a `backend/.env.production`, ignorado
+   por Git. Completar valores privados y secretos nuevos sin cambiar backend/.env.
+   `MIGRATION_DB_*` es exclusivo del operador, nunca del servicio Render.
+4. Respaldar antes de trasladar datos. Desde backend,
+   ejecutar `npm run production:migrate`, que carga `.env.production` explícito
+   con NODE_ENV=production. El CLI toma el rol de
+   migración separado. No ejecutar seeders indiscriminadamente: revisar datos
+   ficticios, políticas borrador y bootstrap antes. Políticas requieren aprobación.
+5. Desde backend ejecutar `npm run production:security-sql`. Revisar y aplicar
+   como operador el SQL generado en `.local/production-security.sql` al esquema
+   exclusivo ya migrado. Generar **no ejecuta** SQL. Dar LOGIN y contraseña privada
+   a `nuevo_origen_app`, sin propiedad de tablas ni privilegios administrativos.
+   Verificar también SequelizeMeta, SequelizeData y futuras tablas.
+   El usuario migrador ya creado no tiene CREATEROLE ni grant option del esquema:
+   crear el usuario runtime y otorgar USAGE desde el operador del panel. Aplicar
+   permisos de tablas/políticas como su propietario migrador, sin ampliar sus
+   privilegios administrativos. El SQL del migrador no se repite si ya existe.
+6. Crear bucket **privado** `nuevo-origen-privado`. Solo backend recibe la clave
+   secreta de servidor; jamás VITE_. Transferencia de archivos locales y respaldo
+   y restauración productiva del bucket siguen pendientes. El archivo local
+   existente sí fue copiado y leído con integridad; no borrar originales.
+   Para conectar una Secret key actual, usar `npm run storage:configure` desde
+   backend; pide la clave oculta y verifica el bucket antes de guardar.
+   Ver [guía de Storage](configurar-storage-supabase.md). Nunca enviar sb_secret_
+   como Authorization Bearer; el adaptador utiliza apikey para estas claves.
+7. Completar Gmail API como indica la sección siguiente. Ejecutar desde backend
+   `npm run production:check`. Agregar `-- --connect` solo cuando existan recursos:
+   consulta TLS/roles/tablas/RLS/bucket sin escrituras. No acredita despliegue.
+8. Crear Web Service **nuevo-origen-api** Render Free, Node, raíz backend,
+   build `npm ci && npm run rag:setup`, inicio `npm start`, health `/api/health`.
+   Configurar variables productivas privadas sin MIGRATION_DB_*. El directorio
+   EMBEDDINGS_MODEL_DIR debe ser el mismo en build y runtime. `rag:setup` descarga
+   públicamente la revisión autorizada; runtime offline. Elegir región antes.
+9. Con URL real del backend, desde frontend:
+
+   ```powershell
+   $env:API_BACKEND_ORIGIN = 'https://URL-REAL.onrender.com'
+   npm run deploy:configure
+   ```
+
+   Revisar y versionar vercel.json generado, sin secretos. Importar frontend en
+   Vercel: raíz frontend, Vite, build npm run build, salida dist. Variables de
+   **servidor** API_BACKEND_ORIGIN y PROXY_SHARED_SECRET, sin VITE_. El secreto
+   coincide con Render. Configurar APP_ORIGINS al origen Vercel exacto y autorizar
+   ese origen en Google login. No permitir previews arbitrarias.
+10. Comprobar recorrido HTTPS: registro con políticas aprobadas, acceso Google
+    real, cookies Secure/HttpOnly/SameSite, CSRF, expiración/revocación, aislamiento,
+    límites tras reinicio, archivos hasta 5 MiB, permisos de descarga, conservación
+    tras redeploy, correo y restauración. Pendiente, no evidencia anticipada.
+
+## Gmail API: autorización del remitente
+
+1. Habilitar **Gmail API** en Google Cloud. Crear cliente OAuth web separado para
+   envío; no reemplazar el cliente de acceso Google de empresas.
+2. Registrar redirect exacto `http://127.0.0.1:8765/oauth/gmail`. Es callback local
+   para autorizar al operador, no URL del frontend productivo.
+3. Consentimiento con único scope `https://www.googleapis.com/auth/gmail.send`.
+   No lectura/gestión. Cumplir proceso productivo/verificación de Google. En
+   aplicaciones externas Testing estos refresh tokens vencen a los siete días;
+   una variable local no cambia ese estado. No sortear avisos de seguridad.
+4. Desde backend ejecutar `npm run gmail:configure`. Ingresar ID, secreto oculto
+   y Gmail remitente: **no la contraseña Gmail ni contraseña de aplicación SMTP**.
+   Abrir el enlace privado en navegador y autorizar únicamente el remitente.
+   Guarda backend/.env sin mostrar claves; no envía mensajes.
+5. Reiniciar backend, ejecutar `npm run mail:check`. Para producción copiar por
+   canal privado GMAIL_*, SMTP_FROM, MAIL_TRANSPORT=gmail_api y MAIL_OUTBOX_KEY
+   al entorno correcto. No cambiar la clave de la cola con trabajos pendientes
+   sin plan de recuperación. El comando comprueba autorización, no entrega.
+6. Solicitar recuperación propia, revisar recepción/spam, restablecimiento,
+   token de uso único y cierre de sesiones. Repetir en dominio desplegado.
+   Prever reautorización/revocación y monitoreo sin cuerpos ni secretos.
+
+## Límites y pendientes
+
+- Render Free duerme tras 15 minutos sin tráfico; el worker se detiene mientras
+  duerme y el siguiente acceso arranca en frío. Disco efímero; SMTP 25/465/587
+  bloqueado. No prometer disponibilidad continua.
+- `npm run rag:benchmark`: inferencia offline ficticia de 384 dimensiones midió
+  5980 ms, RSS 503 MiB y pico 504 MiB en Windows. No es medición de Linux/Render ni
+  prueba de concurrencia; con API/parsers completos no acredita caber en 512 MB.
+  El perfil de memoria compacto medido después dio 4298 ms y 508 MiB RSS/pico;
+  tampoco acredita caber. No habilitar RAG productivo por esa comparación.
+  Resolver alojamiento/capacidad del RAG antes de habilitarlo. No cambiar proveedor
+  o modelo sin decisión. Corpus aprobado, calidad y workflows siguen pendientes.
+- Supabase Free tiene cuotas/pausas: revisar capacidad y respaldo independiente.
+  El respaldo local histórico no acredita recuperación productiva de DB/bucket.
+- Vercel Hobby es personal no comercial: confirmar encaje académico; no presentar
+  operación comercial gratuita como cubierta automáticamente.
+- La cola envía recuperación; no acredita correo de invitaciones/notificaciones.
+- Políticas definitivas, conservación, monitoreo y restauración son pendientes
+  reales, no tareas completadas por documentarlas. No hay purgas autorizadas.
+
+Fuentes oficiales:
+[Render Free](https://render.com/docs/free),
+[SMTP Render](https://render.com/articles/can-i-send-email-over-smtp-from-render),
+[Vercel middleware](https://vercel.com/docs/routing-middleware),
+[Vercel Hobby](https://vercel.com/docs/plans/hobby),
+[TLS Supabase](https://supabase.com/docs/guides/platform/ssl-enforcement),
+[conexión PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres),
+[Storage privado](https://supabase.com/docs/guides/storage/buckets/fundamentals),
+[Gmail send](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send),
+[OAuth y vigencia](https://developers.google.com/identity/protocols/oauth2/).

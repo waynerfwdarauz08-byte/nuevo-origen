@@ -1,6 +1,22 @@
 function readSecurity(env = process.env) {
+  if (
+    env.GOOGLE_CLIENT_ID &&
+    !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID)
+  )
+    throw new Error(
+      "GOOGLE_CLIENT_ID debe ser el identificador de la aplicación web autorizada.",
+    );
   const production = env.NODE_ENV === "production";
   const jwtSecret = env.JWT_SECRET || "";
+  if (
+    production &&
+    (!env.APP_ORIGINS ||
+      !/^[a-f0-9]{64,128}$/i.test(env.PROXY_SHARED_SECRET || "") ||
+      jwtSecret.length < 64)
+  )
+    throw new Error(
+      "Producción requiere origen público HTTPS y secretos nuevos de sesión y proxy.",
+    );
   if (jwtSecret.length < 48 || /CAMBIAR|ficticio/i.test(jwtSecret))
     throw new Error("Configurar JWT_SECRET seguro con al menos 48 caracteres.");
   const origins = (
@@ -12,7 +28,12 @@ function readSecurity(env = process.env) {
     origins.some((x) => {
       try {
         return (
-          new URL(x).origin !== x || (production && !x.startsWith("https://"))
+          new URL(x).origin !== x ||
+          (production &&
+            (!x.startsWith("https://") ||
+              !new URL(x).hostname.includes(".") ||
+              require("node:net").isIP(new URL(x).hostname) ||
+              /(?:^|\.)localhost$/.test(new URL(x).hostname)))
         );
       } catch {
         return true;
@@ -24,6 +45,10 @@ function readSecurity(env = process.env) {
   if (!Number.isInteger(ttl) || ttl < 60 || ttl > 86400)
     throw new Error("Vencimiento de sesión inválido.");
   return {
+    production,
+    proxySecret: production ? env.PROXY_SHARED_SECRET : "",
+    mail: require("./mail").readMailConfig(env, origins[0]),
+    googleClientId: env.GOOGLE_CLIENT_ID || "",
     jwtSecret:
       env.NODE_ENV === "test"
         ? require("node:crypto")

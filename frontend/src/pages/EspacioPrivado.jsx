@@ -5,6 +5,7 @@ import { useSession } from "../components/SessionProvider";
 import { api } from "../services/identity";
 import { Link } from "react-router-dom";
 import { roleLabel } from "../services/presentation";
+import GoogleAccount from "../components/GoogleAccount";
 export default function EspacioPrivado() {
   const { session, refresh } = useSession();
   const [account, setAccount] = useState(null);
@@ -119,6 +120,7 @@ export default function EspacioPrivado() {
         {uiText("Tus funciones:") + " "}
         {session.roles.map(roleLabel).join(", ")}.
       </p>
+      <GoogleAccount key={session.usuario.id} />
       <details className="presentation-note">
         <summary>{uiText("Detalles de acceso")}</summary>
         <p>

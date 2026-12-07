@@ -1,6 +1,5 @@
 const { Op, Transaction } = require("sequelize");
 const { randomUUID, createHash } = require("node:crypto");
-const fs = require("node:fs/promises");
 const path = require("node:path");
 const { IdentityError } = require("./identity.service");
 const embeddings = require("./agents/embeddings");
@@ -16,13 +15,8 @@ const roles = [
   "administrador_plataforma",
   "moderador",
 ];
-const root = () =>
-  path.resolve(
-    __dirname,
-    "../../../.local",
-    process.env.NODE_ENV === "test" ? "test-documents" : "documents",
-  );
 function createDocumentsService(m, { embed = embeddings.embed } = {}) {
+  const storage = require("./object-storage.service").createObjectStorage();
   const manager = (auth) =>
     auth.company
       ? auth.permissions.includes("documentos.gestionar_acceso")
@@ -185,8 +179,7 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
         );
       const pages = await parser.extract(file.buffer, extension);
       const key = randomUUID() + "." + extension;
-      await fs.mkdir(root(), { recursive: true });
-      await fs.writeFile(path.join(root(), key), file.buffer, { flag: "wx" });
+      await storage.put("documents", key, file.buffer, file.mimetype);
       try {
         return await m.sequelize.transaction(
           { isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED },
@@ -240,7 +233,7 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
           },
         );
       } catch (error) {
-        await fs.unlink(path.join(root(), key)).catch(() => {});
+        await storage.remove("documents", key).catch(() => {});
         throw error;
       }
     },
@@ -368,8 +361,8 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
       const row = await get(auth, id);
       if (!/^[a-f0-9-]{36}\.(pdf|docx|txt)$/.test(row.clave_objeto))
         fail(404, "NOT_FOUND", "Archivo no disponible.");
-      const file = await fs
-        .readFile(path.join(root(), row.clave_objeto))
+      const file = await storage
+        .read("documents", row.clave_objeto)
         .catch(() => null);
       if (!file || createHash("sha256").update(file).digest("hex") !== row.hash)
         fail(404, "NOT_FOUND", "Archivo no disponible.");

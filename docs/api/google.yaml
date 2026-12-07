@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Nuevo Origen — acceso con Google
+  version: 0.1.0
+  description: ADR 0030. Sesión HttpOnly propia; mutaciones JSON con Origin autorizado y X-CSRF-Token. Client ID vacío desactiva la integración. No Gmail/Drive.
+paths:
+  /api/auth/google/config:
+    get:
+      summary: Disponibilidad local (habilitado boolean); sin credenciales, no-store.
+      responses:
+        "200":
+          { description: Estado de configuración; no acredita conexión real. }
+  /api/auth/google/desafio:
+    post:
+      summary: Iniciar acceso o registro; JSON vacío, CSRF y límite de intentos.
+      responses:
+        "200":
+          {
+            description: nonce y client_id; cookie HttpOnly temporal,
+            hash SQL con diez minutos de vigencia.,
+          }
+        "403": { description: CSRF rechazado. }
+        "429": { description: Límite de intentos. }
+        "503": { description: Google no configurado. }
+  /api/auth/google/login:
+    post:
+      summary: Verificar credential y nonce; iniciar sesión vinculada o indicar registro_requerido con perfil verificado.
+      description: Cuerpo estricto credential string (20–10000 caracteres). Valida Google en backend. Nunca vincula por correo ni toma roles/empresa del navegador.
+      responses:
+        "200":
+          {
+            description: Sesión propia en cookie o perfil de registro sin sesión.,
+          }
+        "400": { description: Campos inválidos. }
+        "401": { description: Credencial, nonce o cuenta no válidos. }
+        "429": { description: Límite de intentos. }
+  /api/auth/google/registro:
+    post:
+      summary: Registro existente más credential; empresa, usuario, identidad, políticas y sesión en una transacción.
+      description: Requiere contraseña propia, correo igual al verificado, aceptaciones vigentes y CSRF. No se admite roles/empresa_id.
+      responses:
+        "201": { description: Sesión con administración empresarial. }
+        "400": { description: Campos inválidos o correo diferente. }
+        "401": { description: Credencial o nonce no válidos. }
+        "409":
+          {
+            description: Registro no disponible o políticas cambiaron; no crea filas parciales.,
+          }
+  /api/mi-cuenta/google/desafio:
+    post:
+      summary: Desafío de vinculación ligado al titular de sesión; JSON vacío y CSRF.
+      responses:
+        "200": { description: nonce y client_id; cookie temporal. }
+        "401": { description: Sin sesión vigente. }
+  /api/mi-cuenta/google:
+    get:
+      summary: Consulta propia; vinculada boolean, sin identificador externo ni token.
+      responses:
+        "200": { description: Estado del vínculo del titular. }
+        "401": { description: Sin sesión vigente. }
+    post:
+      summary: Vinculación explícita propia; cuerpo credential y password, sesión y CSRF.
+      responses:
+        "200": { description: vinculada true; auditoría sin credenciales. }
+        "400":
+          {
+            description: Google,
+            desafío,
+            correo o confirmación no válidos; no cierra la sesión propia.,
+          }
+        "401": { description: Sin sesión vigente. }
+        "409": { description: Vínculo ya ocupado. }
+    delete:
+      summary: Desvincular con password actual y CSRF; revoca otras sesiones y conserva la actual.
+      responses:
+        "200": { description: vinculada false. }
+        "400": { description: Confirmación incorrecta. }
+        "401": { description: Sin sesión vigente. }

@@ -9,6 +9,20 @@ module.exports = ({ models, config, auth, protection, limiter }) => {
       config,
     ),
     change = [protection.protect, auth];
+  const mail =
+    require("../services/recovery-mail.service").createRecoveryMailService(
+      models,
+      config.mail,
+    );
+  r.get("/auth/recuperacion/config", (req, res) =>
+    res
+      .set("Cache-Control", "no-store")
+      .json({
+        correo_disponible: config.mail?.enabled === true,
+        google_disponible: !!config.googleClientId,
+        ayuda_administrativa: config.manualInvitations === true,
+      }),
+  );
   const reason = z.string().trim().min(10).max(4000),
     password = z
       .string()
@@ -97,13 +111,7 @@ module.exports = ({ models, config, auth, protection, limiter }) => {
         .strict(),
     ),
     async (req, res) =>
-      res
-        .status(202)
-        .json({
-          aviso:
-            "No se envió correo. El canal de recuperación por correo está pendiente; en desarrollo, contactá a la administración de plataforma para verificar tu identidad.",
-          correo_enviado: false,
-        }),
+      res.status(202).json(await mail.request(req.validated.correo)),
   );
   r.post(
     "/administracion/recuperacion",

@@ -6,9 +6,30 @@ function createApp({
   security,
   identity = true,
   aiProvider,
+  googleVerifier,
 } = {}) {
   const app = express();
+  const activeSecurity =
+    security ||
+    (identity
+      ? require("./config/security").readSecurity()
+      : { production: false });
   app.disable("x-powered-by");
+  app.use(
+    require("helmet")({
+      strictTransportSecurity: activeSecurity.production
+        ? { maxAge: 31536000, includeSubDomains: true }
+        : false,
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          frameAncestors: ["'none'"],
+          upgradeInsecureRequests: activeSecurity.production ? [] : null,
+        },
+      },
+    }),
+  );
   app.use(require("./middlewares/requestId"));
   app.use(express.json({ limit: "16kb" }));
   app.use(require("cookie-parser")());
@@ -21,11 +42,18 @@ function createApp({
   );
   if (identity)
     app.use(
+      require("./middlewares/production-security").productionSecurity(
+        activeSecurity,
+      ),
+    );
+  if (identity)
+    app.use(
       "/api",
       require("./routes/identity.routes")(
         models || require("./models"),
-        security || require("./config/security").readSecurity(),
+        activeSecurity,
         aiProvider,
+        googleVerifier,
       ),
     );
   app.use(require("./middlewares/notFound"));

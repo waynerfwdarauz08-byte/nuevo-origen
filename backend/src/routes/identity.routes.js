@@ -1,10 +1,10 @@
 const { Router } = require("express");
 const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
-const { createHash } = require("node:crypto");
+const { createHash, createHmac } = require("node:crypto");
 const { createIdentityService } = require("../services/identity.service");
 const { csrf } = require("../middlewares/csrf");
 const schemas = require("../schemas/identity");
-module.exports = (models, config, aiProvider) => {
+module.exports = (models, config, aiProvider, googleVerifier) => {
   const router = Router();
   const service = createIdentityService(models, config);
   const controller = require("../controllers/identity.controller")(
@@ -21,20 +21,59 @@ module.exports = (models, config, aiProvider) => {
       },
       requestId: req.requestId,
     });
-  const limiter = (limit, extra = {}) =>
-    rateLimit({
+  const limiter = (limit, extra = {}) => {
+    const baseKey =
+      extra.keyGenerator ||
+      ((req) =>
+        req.auth?.user
+          ? "user:" + req.auth.user.id
+          : ipKeyGenerator(req.verifiedClientIp || req.ip));
+    return rateLimit({
       windowMs: 15 * 60 * 1000,
       limit,
       standardHeaders: "draft-8",
       legacyHeaders: false,
       handler: denied,
       ...extra,
+      ...(config.production
+        ? {
+            store:
+              new (require("../services/postgres-rate-store").PostgresRateStore)(
+                models.sequelize,
+              ),
+            keyGenerator: (req) =>
+              createHmac("sha256", config.jwtSecret)
+                .update(
+                  req.method +
+                    ":" +
+                    req.route.path +
+                    ":" +
+                    limit +
+                    ":" +
+                    baseKey(req),
+                )
+                .digest("hex"),
+            passOnStoreError: false,
+          }
+        : {}),
     });
+  };
   const auth = async (req, res, next) => {
     req.auth = await service.authenticate(req.cookies[config.cookieName]);
     next();
   };
   const ipLimit = limiter(config.ipLimit);
+  router.use(
+    require("./google.routes")({
+      models,
+      config,
+      identity: service,
+      auth,
+      protection,
+      limiter,
+      verifier: googleVerifier,
+    }),
+  );
   router.use(
     require("./documents.routes")({ models, auth, protection, limiter }),
   );
@@ -65,7 +104,7 @@ module.exports = (models, config, aiProvider) => {
   );
   const loginLimit = limiter(config.loginLimit, {
     keyGenerator: (req) =>
-      ipKeyGenerator(req.ip) +
+      ipKeyGenerator(req.verifiedClientIp || req.ip) +
       ":" +
       createHash("sha256")
         .update(

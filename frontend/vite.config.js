@@ -5,11 +5,16 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
+      headers: { "Cross-Origin-Opener-Policy": "same-origin-allow-popups" },
       port: 5173,
       strictPort: true,
       proxy: { "/api": env.API_PROXY_TARGET || "http://127.0.0.1:3001" },
     },
-    preview: { port: 4173, strictPort: true },
+    preview: {
+      port: 4173,
+      strictPort: true,
+      headers: { "Cross-Origin-Opener-Policy": "same-origin-allow-popups" },
+    },
     build: {
       rollupOptions: {
         output: {

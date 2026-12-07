@@ -13,6 +13,18 @@ info:
 servers:
   - url: http://127.0.0.1:3001
 paths:
+  /api/auth/google/config:
+    { $ref: "./google.yaml#/paths/~1api~1auth~1google~1config" }
+  /api/auth/google/desafio:
+    { $ref: "./google.yaml#/paths/~1api~1auth~1google~1desafio" }
+  /api/auth/google/login:
+    { $ref: "./google.yaml#/paths/~1api~1auth~1google~1login" }
+  /api/auth/google/registro:
+    { $ref: "./google.yaml#/paths/~1api~1auth~1google~1registro" }
+  /api/mi-cuenta/google/desafio:
+    { $ref: "./google.yaml#/paths/~1api~1mi-cuenta~1google~1desafio" }
+  /api/mi-cuenta/google:
+    { $ref: "./google.yaml#/paths/~1api~1mi-cuenta~1google" }
   /api/administracion/avisos:
     { $ref: "./avisos.yaml#/paths/~1api~1administracion~1avisos" }
   /api/administracion/avisos/{id}:
@@ -131,6 +143,8 @@ paths:
     }
   /api/auth/recuperacion:
     { $ref: "./operaciones.json#/paths/~1api~1auth~1recuperacion" }
+  /api/auth/recuperacion/config:
+    { $ref: "./recuperacion.yaml#/paths/~1api~1auth~1recuperacion~1config" }
   /api/administracion/recuperacion:
     { $ref: "./operaciones.json#/paths/~1api~1administracion~1recuperacion" }
   /api/auth/restablecer:

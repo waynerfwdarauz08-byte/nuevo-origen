@@ -98,18 +98,8 @@ module.exports = (service) => {
           "Content-Disposition",
           'inline; filename="fotografia-material.webp"',
         )
-        .sendFile(photos.path(file), { dotfiles: "allow" }, (error) => {
-          if (error && !res.headersSent)
-            res
-              .status(404)
-              .json({
-                error: {
-                  code: "NOT_FOUND",
-                  message: "No encontramos esta fotografía.",
-                },
-                requestId: req.requestId,
-              });
-        });
+        .set("Cache-Control", "private, no-store")
+        .send(await photos.read(file));
     },
   };
 };

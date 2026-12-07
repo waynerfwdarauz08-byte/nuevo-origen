@@ -10,6 +10,7 @@
 **/build/
 **/.vite/
 **/.cache/
+**/.model-cache/
 **/.tmp/
 **/tmp/
 **/temp/

@@ -83,6 +83,7 @@ export default function SessionProvider({ children }) {
         logout,
         login: (body) => access("/auth/login", body),
         register: (body) => access("/auth/registro", body),
+        registerGoogle: (body) => access("/auth/google/registro", body),
         acceptInvitation: (body) => access("/invitaciones/aceptar", body),
       }}
     >

@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: Nuevo Origen — recuperación preparada
+  version: 0.1.0
+paths:
+  /api/auth/recuperacion/config:
+    get:
+      summary: Canales disponibles sin identificar ninguna cuenta.
+      responses:
+        "200":
+          description: Disponibilidad configurada (SMTP local o Gmail API); no verifica recepción, ni expone proveedor o credenciales. Producción usa proxy del mismo origen, cookies Secure y CSRF.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  [correo_disponible, google_disponible, ayuda_administrativa]
+                properties:
+                  correo_disponible: { type: boolean }
+                  google_disponible: { type: boolean }
+                  ayuda_administrativa: { type: boolean }
