@@ -15,6 +15,19 @@
   variables runtime únicamente: excluye `MIGRATION_DB_*` y desactiva el correo
   inicial hasta conocer Vercel. Está ignorado por Git; todavía no se importó
   en Render ni se inició el servicio.
+- [x] Verificación remota de lectura con ese archivo y origen Render simulado:
+  TLS y rol SQL limitado, esquema/RLS sin acceso directo público y bucket
+  privado verificados. Correo aparece pendiente por estar desactivado.
+  La URL simulada no acredita la URL asignada ni un despliegue real.
+- [x] Render Free creado por el responsable con código de `main` y variables
+  importadas. URL real `https://nuevo-origen-api.onrender.com` en estado Live
+  reportado por el responsable. Comprobación independiente HTTPS: `/api/health`
+  devolvió 200 y `/api/health/ready` devolvió 200 con `database: up`.
+  Esto acredita arranque y PostgreSQL desde Render; no comprueba RAG bajo carga,
+  correo, sesiones, aislamiento ni frontend. Configuración inicial con correo
+  desactivado y `APP_ORIGINS` vacío hasta crear Vercel.
+- [x] `frontend/vercel.json` generado desde la URL real del backend, sin
+  secretos. Pruebas frontend posteriores: **16/16**; sitio Vercel no creado aún.
 
 - [x] Respaldo cifrado del origen y restauración en una base local separada:
   50 tablas/380 filas y un archivo coincidentes; origen conservado. Evidencia
