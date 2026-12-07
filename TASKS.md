@@ -2,6 +2,16 @@
 
 ## Traslado verificado a Supabase — 2026-12-07
 
+- [x] ADR 0034: arranque inicial en Render con URL HTTPS asignada por la
+  plataforma, validada de forma estricta; `APP_ORIGINS` explícito prevalece.
+  No habilita aún el frontend ni confirma entrega de correo.
+- [x] Configuración privada local preparada con secretos productivos nuevos y
+  credenciales ya autorizadas, sin exponerlas ni enviarlas a Render.
+  `production:check` sin conexiones, con URL Render simulada únicamente en el
+  proceso de comprobación: cuatro controles configurados. Prueba focalizada
+  de seguridad: 6 aprobadas, 1 omitida por falta de base de prueba en esa
+  invocación; la regresión SQL anterior sí cubrió ese caso. URL real pendiente.
+
 - [x] Respaldo cifrado del origen y restauración en una base local separada:
   50 tablas/380 filas y un archivo coincidentes; origen conservado. Evidencia
   privada: `.local/pre-supabase-backup.log`, `.local/pre-supabase-restore.log`

@@ -55,6 +55,21 @@ test("producción: TLS verificado, rol separado y cookies seguras; configuracion
   ])
     assert.throws(() => readSecurity({ ...env, ...change }));
 });
+test("Render: arranque inicial usa solo su origen HTTPS asignado; Vercel explícito prevalece", () => {
+  const { APP_ORIGINS, ...base } = production();
+  const render = { ...base, RENDER: "true", RENDER_EXTERNAL_URL: "https://nuevo-origen-api.onrender.com" };
+  assert.deepEqual(readSecurity(render).origins, [render.RENDER_EXTERNAL_URL]);
+  assert.deepEqual(readSecurity({ ...render, APP_ORIGINS }).origins, [APP_ORIGINS]);
+  assert.throws(() => readSecurity(base));
+  assert.throws(() => readSecurity({ ...render, RENDER: "false" }));
+  for (const bad of [
+    "http://nuevo-origen-api.onrender.com",
+    "https://otro.ejemplo.com",
+    "https://nuevo-origen-api.onrender.com/ruta",
+    "https://usuario@nuevo-origen-api.onrender.com",
+    "https://nuevo-origen-api.onrender.com:443",
+  ]) assert.throws(() => readSecurity({ ...render, RENDER_EXTERNAL_URL: bad }));
+});
 test("gateway: rechaza acceso directo y cabeceras falsificadas; IP solo del proxy autenticado", async () => {
   const secret = randomBytes(32).toString("hex"),
     app = express();

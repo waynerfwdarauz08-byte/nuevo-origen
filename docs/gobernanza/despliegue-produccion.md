@@ -57,6 +57,9 @@ Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
    Configurar variables productivas privadas sin MIGRATION_DB_*. El directorio
    EMBEDDINGS_MODEL_DIR debe ser el mismo en build y runtime. `rag:setup` descarga
    públicamente la revisión autorizada; runtime offline. Elegir región antes.
+   Para el primer arranque, dejar `APP_ORIGINS` vacío: ADR 0034 admite solo
+   `RENDER_EXTERNAL_URL` exacta proporcionada por Render. Esto permite salud
+   inicial, no acceso empresarial ni correo. No trasladar `MIGRATION_DB_*`.
 9. Con URL real del backend, desde frontend:
 
    ```powershell

@@ -8,9 +8,20 @@ function readSecurity(env = process.env) {
     );
   const production = env.NODE_ENV === "production";
   const jwtSecret = env.JWT_SECRET || "";
+  const renderOrigin =
+    production && !env.APP_ORIGINS && env.RENDER === "true"
+      ? env.RENDER_EXTERNAL_URL || ""
+      : "";
+  if (
+    renderOrigin &&
+    !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.onrender\.com$/.test(
+      renderOrigin,
+    )
+  )
+    throw new Error("El origen proporcionado por Render no es válido.");
   if (
     production &&
-    (!env.APP_ORIGINS ||
+    (!(env.APP_ORIGINS || renderOrigin) ||
       !/^[a-f0-9]{64,128}$/i.test(env.PROXY_SHARED_SECRET || "") ||
       jwtSecret.length < 64)
   )
@@ -20,7 +31,7 @@ function readSecurity(env = process.env) {
   if (jwtSecret.length < 48 || /CAMBIAR|ficticio/i.test(jwtSecret))
     throw new Error("Configurar JWT_SECRET seguro con al menos 48 caracteres.");
   const origins = (
-    env.APP_ORIGINS || "http://127.0.0.1:5173,http://127.0.0.1:3001"
+    env.APP_ORIGINS || renderOrigin || "http://127.0.0.1:5173,http://127.0.0.1:3001"
   )
     .split(",")
     .map((x) => x.trim());
