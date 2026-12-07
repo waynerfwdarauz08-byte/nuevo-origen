@@ -60,6 +60,12 @@ Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
    Para el primer arranque, dejar `APP_ORIGINS` vacío: ADR 0034 admite solo
    `RENDER_EXTERNAL_URL` exacta proporcionada por Render. Esto permite salud
    inicial, no acceso empresarial ni correo. No trasladar `MIGRATION_DB_*`.
+   El archivo local `.local/render-import.env` contiene solo variables del
+   servicio runtime y está ignorado por Git. Importarlo por la opción privada
+   «Import from .env» de Render; no pegar su contenido en chats. En la primera
+   fase `MAIL_ENABLED=false` hasta disponer de Vercel y verificar los enlaces.
+   La prueba local del archivo mostró DB, cookies y Storage configurados; correo
+   pendiente de forma intencional. No equivale a prueba de Render.
 9. Con URL real del backend, desde frontend:
 
    ```powershell

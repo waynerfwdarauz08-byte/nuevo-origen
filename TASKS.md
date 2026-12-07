@@ -11,6 +11,10 @@
   proceso de comprobación: cuatro controles configurados. Prueba focalizada
   de seguridad: 6 aprobadas, 1 omitida por falta de base de prueba en esa
   invocación; la regresión SQL anterior sí cubrió ese caso. URL real pendiente.
+- [x] Archivo `.local/render-import.env` generado y validado localmente, con
+  variables runtime únicamente: excluye `MIGRATION_DB_*` y desactiva el correo
+  inicial hasta conocer Vercel. Está ignorado por Git; todavía no se importó
+  en Render ni se inició el servicio.
 
 - [x] Respaldo cifrado del origen y restauración en una base local separada:
   50 tablas/380 filas y un archivo coincidentes; origen conservado. Evidencia
