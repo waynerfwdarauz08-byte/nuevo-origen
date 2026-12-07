@@ -14,7 +14,14 @@ archivo privado con hash y tamaño comprobados. El acceso público directo al
 archivo fue denegado y se cotejaron 38 secuencias. Las sesiones, tokens y
 desafíos Google de la copia quedaron invalidados. Origen local intacto; no hay
 sincronización continua. Antes del corte, repetir cotejo si hubo escrituras
-locales. No hay despliegue de frontend/backend verificado. Ver TASKS.md.
+locales. Render y Vercel ya están desplegados en HTTPS. Página y proxy
+respondieron 200; `ready` informó PostgreSQL disponible. El primer intento de
+actualizar `APP_ORIGINS` falló por formato inválido. Tras corregirlo, Render
+volvió a Live: el origen Vercel pasó CSRF y uno ajeno fue rechazado. El
+responsable reportó acceso con cuenta existente y sesión vigente tras recarga;
+al cambiar a la segunda empresa vio solo los datos de esta.
+Correo productivo continúa desactivado; revisión exhaustiva de permisos, RAG y
+recuperación productiva de respaldos siguen pendientes. Ver TASKS.md.
 Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
 
 ## Orden para crear y configurar recursos

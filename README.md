@@ -14,14 +14,19 @@ datos locales: 50 tablas, 380 filas (6 usuarios y 3 empresas) y un archivo
 privado. El respaldo cifrado se restauró previamente en otra base local;
 las 50 tablas y 38 secuencias del destino se verificaron. Sesiones y enlaces
 temporales de la copia se invalidaron. El origen y la página local siguen sin
-cambiar; no hay sincronización continua ni frontend/backend publicados.
+cambiar; no hay sincronización continua. Backend Render y frontend Vercel
+están desplegados en HTTPS. La página, el proxy y la preparación PostgreSQL
+respondieron 200; una cuenta existente pudo entrar y conservar la sesión al
+recargar; al cambiar a la segunda empresa vio solo sus datos, según
+validaciones manuales del responsable.
 
 Para configurar Storage desde backend: `npm run storage:configure`. Ingreso
 oculto, nunca pegar claves aquí ni en VITE_*. Ver [guía de Storage](docs/gobernanza/configurar-storage-supabase.md).
 Carga/descarga del archivo trasladado e integridad por hash verificadas;
 descarga anónima denegada. Siguen pendientes la comprobación HTTPS con permisos
 empresariales, recuperación productiva de base y bucket, políticas definitivas,
-configuración restante, Render/Vercel y capacidad RAG.
+configuración restante, correo productivo y capacidad RAG. El correo de Render
+permanece desactivado; las políticas trasladadas son borradores.
 
 ## Antecedente de preparación — 2026-12-04
 

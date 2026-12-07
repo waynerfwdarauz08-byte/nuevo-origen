@@ -1,6 +1,14 @@
 # PLAN.md — Plan de implementación
 
 Fecha base: 2026-11-24
+Actualización 2026-12-07: Render y Vercel creados en plan gratuito.
+`https://nuevo-origen.vercel.app/` responde por HTTPS; proxy y PostgreSQL
+devuelven estado 200/ready. CSRF acepta el origen Vercel y rechaza uno ajeno.
+El responsable reportó acceso de cuenta existente y sesión tras recarga, y
+después cierre de sesión, acceso con la otra empresa y datos propios visibles.
+Correo productivo sigue desactivado; aislamiento empresarial en el sitio,
+Google OAuth productivo, capacidad RAG, políticas definitivas y recuperación
+productiva permanecen pendientes. Ver TASKS.md.
 Actualización 2026-12-07: proyecto Supabase creado y acceso exclusivo de migración
 verificado realmente con TLS y Sequelize (nuevo_origen_migrador). Posteriormente
 se aplicaron 11 migraciones: 50 tablas del sistema y 2 técnicas, RLS activo y

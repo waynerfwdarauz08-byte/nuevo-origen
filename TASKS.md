@@ -1,5 +1,33 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Despliegue HTTPS inicial — 2026-12-07
+
+- [x] Vercel Hobby creado por el responsable con raíz `frontend`, preset Vite y
+  variables del proxy limitadas a Production. Página
+  `https://nuevo-origen.vercel.app/`: HTTP 200 y TLS verificado.
+- [x] Render Free `https://nuevo-origen-api.onrender.com` en Live. Un primer
+  despliegue tras editar `APP_ORIGINS` falló por formato inválido; el responsable
+  corrigió el valor y reportó Live. Verificación posterior por el agente:
+  `/api/health/ready` vía Vercel HTTP 200, `database: up`; origen Vercel en
+  `/api/auth/csrf` HTTP 200 y origen ajeno HTTP 403. Cookie CSRF observada con
+  atributos `HttpOnly`, `Secure`, `SameSite`, `Path` y `Max-Age`, sin registrar
+  su valor. La ruta pública de configuración Google respondió HTTP 200.
+- [x] El responsable reportó manualmente que entró con una cuenta existente en
+  Vercel y la sesión permaneció tras recargar. No es prueba automatizada ni
+  verifica por sí sola aislamiento entre empresas.
+- [x] El responsable reportó manualmente cierre de sesión, acceso con la otra
+  empresa y visualización exclusiva de los datos de esa empresa. No es prueba
+  automatizada ni cubre todas las rutas y recursos privados.
+- [x] Perfil privado sin sesión desde Vercel: HTTP 401, comprobación del agente.
+- [ ] Completar revisión de permisos por recurso, navegación y operaciones en
+  navegador; el cambio manual de empresa no cubre todos los casos.
+- [ ] Correo Gmail API productivo: Render sigue con `MAIL_ENABLED=false`;
+  verificar enlaces y entrega real antes de activarlo. Google OAuth de acceso
+  requiere autorizar el dominio Vercel y comprobar consentimiento productivo.
+- [ ] RAG E5 en los recursos de Render Free, políticas definitivas, corpus
+  aprobado, respaldos y recuperación productiva, disponibilidad y monitoreo.
+  No declarar el sistema completo por el despliegue HTTPS inicial.
+
 ## Traslado verificado a Supabase — 2026-12-07
 
 - [x] ADR 0034: arranque inicial en Render con URL HTTPS asignada por la
