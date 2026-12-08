@@ -26,8 +26,21 @@
 - [x] Una evaluación RAG con proveedor Groq real en la base exclusiva de
   pruebas completó AG-05 con un documento ficticio citado. No acredita los
   ocho agentes ni calidad semántica general.
-- [ ] Prueba documental en Render con memoria, dos empresas y archivo ficticio.
-  El corpus productivo continúa vacío.
+- [x] Commit `d2d968e` subido a `main` sin forzar historial. GitHub informó
+  Vercel exitoso; el responsable reportó Render `Live` para ese commit.
+  Comprobación HTTP posterior por el agente: página inicial y acceso en
+  Vercel 200, `/api/health/ready` en Render 200 y base `up`.
+- [x] Prueba manual reportada por el responsable en Render/Vercel: cargó y
+  aprobó una guía ficticia de una empresa; Nori respondió citando ese documento.
+  Comprobación agregada posterior del agente en Supabase: 1 documento vigente
+  y 1 fragmento. `/api/health/ready` siguió en 200 con base `up`. Esto no mide
+  el pico de memoria de Render ni valida respuestas de corpus real.
+- [x] El responsable reportó manualmente que la otra empresa no veía la guía
+  ficticia y que, tras retirarla, Nori dejó de citarla en un chat nuevo.
+  Comprobación agregada posterior del agente: 1 documento retirado, 0 vigentes
+  y 0 fragmentos. No se leyó contenido ni se atribuyó a prueba automatizada.
+- [ ] Medición directa de memoria y carga concurrente en Render; corpus real
+  revisado y evaluación semántica de respuestas antes de declararlo completo.
 - [ ] Banco de calidad/abstención de cuarenta casos y revisión humana de
   documentos reales antes de cargarlos. Índices E5 anteriores requieren
   reindexación controlada; no mezclar vectores de modelos distintos.

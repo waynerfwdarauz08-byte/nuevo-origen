@@ -145,6 +145,13 @@ Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
   tampoco acredita caber. No habilitar RAG productivo por esa comparación.
   Resolver alojamiento/capacidad del RAG antes de habilitarlo. No cambiar proveedor
   o modelo sin decisión. Corpus aprobado, calidad y workflows siguen pendientes.
+- Actualización 2026-12-08, ADR 0035: las cifras anteriores corresponden al
+  modelo E5 histórico. El motor vigente usa embeddings estáticos de 512
+  dimensiones y `rag:setup` descarga la revisión y comprueba sus hashes. En
+  Windows, Express y tres consultas ficticias alcanzaron 407 MiB de pico de
+  proceso. El build de Render y una respuesta HTTP 200 del backend no prueban
+  inferencia RAG en la instancia; verificar allí carga e indexación ficticias,
+  memoria, aislamiento y retiro antes de cargar documentos reales.
 - Supabase Free tiene cuotas/pausas: revisar capacidad y respaldo independiente.
   El respaldo local histórico no acredita recuperación productiva de DB/bucket.
 - Vercel Hobby es personal no comercial: confirmar encaje académico; no presentar
