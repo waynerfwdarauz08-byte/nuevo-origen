@@ -42,9 +42,15 @@
 - [x] La ruta técnica `/api/health/ready` ahora informa RSS actual y máximo
   histórico del proceso Node en MiB. Pruebas de salud 4/4 pasaron. Es una
   medición del proceso, no de todos los procesos del contenedor Render.
-- [ ] Medición del proceso en Render tras una consulta documental y carga
-  concurrente; corpus real
-  revisado y evaluación semántica de respuestas antes de declararlo completo.
+- [x] Segunda carga ficticia reportada por el responsable. Lectura técnica
+  posterior en Render: `/api/health/ready` HTTP 200, PostgreSQL `up`, RSS
+  actual 275 MiB y pico del proceso Node 410 MiB, 102 MiB bajo el límite
+  nominal de 512 MiB. Lectura agregada de Supabase: 2 versiones ficticias,
+  1 vigente, 1 retirada y 1 fragmento. No se leyó contenido. La medición
+  del proceso no cubre todo el contenedor ni carga concurrente.
+- [ ] Retirar la segunda guía ficticia al concluir la medición; carga
+  concurrente, corpus real revisado y evaluación semántica de respuestas
+  siguen pendientes antes de declarar el RAG completo.
 - [ ] Banco de calidad/abstención de cuarenta casos y revisión humana de
   documentos reales antes de cargarlos. Índices E5 anteriores requieren
   reindexación controlada; no mezclar vectores de modelos distintos.
