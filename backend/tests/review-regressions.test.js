@@ -6,7 +6,7 @@ test("RAG reutiliza solo el vector de consulta y revalida documentos antes de re
   const {
     createDocumentsService,
   } = require("../src/services/documents.service");
-  const vector = Array.from({ length: 384 }, (_, i) => (i === 0 ? 1 : 0));
+  const vector = Array.from({ length: require("../src/services/agents/embeddings").DIMENSIONS }, (_, i) => (i === 0 ? 1 : 0));
   let calls = 0,
     active = true;
   const auth = {

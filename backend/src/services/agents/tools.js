@@ -103,7 +103,7 @@ function createTools(m) {
       extra = {
         recuperacion: {
           local: true,
-          modelo: "multilingual-e5-small",
+          modelo: require("./embeddings").MODEL,
           fragmentos: sources.filter((s) => s.id.startsWith("fragmento:"))
             .length,
           alcance:

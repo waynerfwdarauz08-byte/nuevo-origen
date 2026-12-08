@@ -68,10 +68,10 @@ Las políticas locales continúan como borradores.
 RAG con Groq: **Documentos de mi empresa** y **Documentación de Nuevo Origen**
 comparten infraestructura y conservan permisos separados. Cargar no aprueba;
 la administración del ámbito autoriza funciones e indexación. Al responder,
-Groq puede recibir los fragmentos necesarios. E5 genera embeddings en el backend;
-en producción se preparará en el servidor, no en la computadora del responsable.
-Ver ADR 0027 y `docs/agentes/rag-local.md`; corpus real/evaluación de calidad y
-configuración productiva siguen pendientes.
+Groq puede recibir los fragmentos necesarios. El modelo estático multilingüe
+de ADR 0035 genera embeddings en el backend; `rag:setup` prepara sus pesos en
+el servidor. La capacidad y el recorrido documental en Render siguen pendientes
+de verificación. Ver ADR 0027/0035 y `docs/agentes/rag-local.md`.
 
 Para revisar los ámbitos, entrar como administración empresarial y abrir
 **Documentos → Documentos de mi empresa**. Cargar un archivo de prueba marcado
@@ -302,7 +302,7 @@ No compartir claves por chat ni Git.
 Nori coordina siete especialistas (ocho agentes en total), recomienda y genera
 borradores sin publicar ni aceptar operaciones por cuenta propia.
 Documentos PDF con texto, DOCX y TXT privados; aprobación por funciones antes de
-consulta. E5-small local: `npm run rag:setup` prepara el modelo público autorizado,
+consulta. Modelo estático local: `npm run rag:setup` prepara el modelo público autorizado,
 después la inferencia es local. Ver docs/agentes/rag-local.md.
 Corpus real aprobado, calibración semántica de cuarenta casos y Drive pendientes.
 No presentar fixtures técnicos como documentación aprobada o calidad demostrada.

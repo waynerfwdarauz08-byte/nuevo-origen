@@ -13,8 +13,8 @@ Empresa procede de sesión y el listado rechaza IDs empresariales enviados como
 filtro. La aprobación y la carga siguen restringidas a la administración de su
 ámbito; el gestor de materiales puede cargar fichas según sus permisos.
 
-Groq genera la respuesta y puede recibir los fragmentos necesarios, aunque E5
-calcule vectores sin red. En producción E5 debe ejecutarse en el servidor backend,
+Groq genera la respuesta y puede recibir los fragmentos necesarios, aunque el
+modelo estático calcule vectores sin red. En producción debe ejecutarse en el servidor backend,
 con pesos y almacenamiento preparados; no requiere la computadora del responsable.
 Esto describe el destino autorizado, no un despliegue ya verificado. Las políticas
 documentales se revisan y cargan expresamente: no se indexa automáticamente el
@@ -49,8 +49,8 @@ repositorio ni se convierten borradores en documentos legales definitivos.
 
 ## Límites y recursos
 
-E5-small ONNX q8 en CPU, revisión fijada en ADR 0020. Vectores de 384 dimensiones,
-prefijos query/passage y normalización. Fragmentos iniciales de hasta mil caracteres,
+Bekko static ONNX INT8 en CPU, revisión fijada en ADR 0035. Vectores de 512
+dimensiones, sin prefijos query/passage y con normalización. Fragmentos iniciales de hasta mil caracteres,
 solapamiento de ciento cincuenta; el tokenizador comprueba 512 tokens incluyendo
 prefijo y tokens especiales. Si se excede, se subdivide sin truncar silenciosamente.
 No se sostiene que mil caracteres equivalgan siempre a una cantidad fija de tokens.
@@ -66,8 +66,13 @@ El índice exacto local todavía no acredita rendimiento productivo.
 Los metadatos y texto extraído viven en `documentos`; vectores/texto en
 `fragmentos_documento`. Se utiliza metadata propia del documento para permitir
 ámbito global sin alterar retroactivamente `archivos.empresa_id` obligatorio.
-Originales privados en `.local/documents`; pruebas en `.local/test-documents`.
-Sin rutas estáticas públicas. No hay antivirus ni almacenamiento productivo elegidos.
+En desarrollo, los originales privados se guardan en `.local/documents`; las
+pruebas usan `.local/test-documents`. En el despliegue académico, el destino
+configurado es un bucket privado de Supabase Storage. Los metadatos y vectores
+quedan en PostgreSQL de Supabase. No hay rutas estáticas públicas. El bucket
+privado y su acceso sin sesión se comprobaron, pero aún no se verificó allí un
+ciclo real de carga, descarga, aprobación e indexación de documentos. No hay
+antivirus integrado.
 Los respaldos cifrados incluyen metadatos, texto, vectores y originales referenciados.
 
 ## Comprobación manual pendiente
@@ -96,5 +101,25 @@ Los respaldos cifrados incluyen metadatos, texto, vectores y originales referenc
 Corpus técnico real revisado por sus responsables, calidad/abstención y ataques
 de instrucciones ampliados, banco académico de cuarenta casos y umbral de calidad,
 rendimiento, OCR si se solicita, purga/plazos y exportación integral, n8n, correo,
-Drive y despliegue. El responsable mantiene pendiente la eliminación definitiva
+Drive y verificación del RAG en el despliegue. El responsable mantiene pendiente la eliminación definitiva
 hasta aprobar conservación y excepciones. No hay conexión automática a su Drive.
+
+## Capacidad del servidor gratuito — comprobación 2026-12-08
+
+`npm run rag:setup` descarga y prueba el modelo durante la construcción de Render; ese
+proceso dispone de recursos distintos a la instancia que atiende solicitudes.
+En Windows, Express más tres inferencias ficticias con E5 q8 alcanzaron 553 MiB
+en perfil normal y 549 MiB en perfil compacto. Render Free asigna 512 MiB a la
+instancia. Es una señal de riesgo, no una medición de Linux/Render. No se ha
+verificado una consulta documental completa en Render ni se han cargado allí
+documentos al corpus. No dar por configurado el RAG productivo por el éxito de
+la construcción o por una respuesta general de Nori.
+
+Una evaluación exploratoria de `bekko-embedding-v1-a8m` recuperó 4/4
+fragmentos ficticios, pero alcanzó 557 MiB de RSS con Express en Windows.
+La variante estática de 512 dimensiones recuperó 4/4 y midió 299 MiB RSS
+muestreado; el benchmark del proceso con Express registró 411 MiB de pico
+con una inferencia ficticia. Se adoptó para desarrollo con ADR 0035. No se mezclan
+vectores anteriores de E5 con los nuevos; las versiones indexadas con E5
+requieren reindexación controlada. Sigue pendiente comprobar memoria y calidad
+en Render con un documento ficticio y evaluar casos semánticos más amplios.

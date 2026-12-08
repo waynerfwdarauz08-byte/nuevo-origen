@@ -252,7 +252,7 @@ test(
           const fragment = await m.FragmentoDocumento.findOne({
             where: { documento_id: id },
           });
-          assert.equal(fragment.vector_json.length, 384);
+          assert.equal(fragment.vector_json.length, require("../src/services/agents/embeddings").DIMENSIONS);
           // Use a fresh server-resolved identity rather than trusting browser fields.
           const session = (await a.a.get("/api/auth/sesion")).body;
           assert.ok(session.usuario);

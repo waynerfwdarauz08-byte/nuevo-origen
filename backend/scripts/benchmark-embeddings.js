@@ -1,15 +1,20 @@
 async function run() {
   const start = performance.now();
-  const vector = await require("../src/services/agents/embeddings").embed(
+  require("../src/app").createApp();
+  const embeddings = require("../src/services/agents/embeddings");
+  const vectors = await Promise.all([
     "Consulta pública ficticia sobre materiales aprovechables",
-  );
+    "Pregunta ficticia sobre recepción de materiales",
+    "Texto ficticio sobre invitaciones empresariales",
+  ].map((value) => embeddings.embed(value)));
   const memory = process.memoryUsage();
   console.log(
     JSON.stringify(
       {
         alcance: "inferencia_local_sin_documentos_privados_ni_llamadas_remotas",
-        dimensiones: vector.length,
-        perfil_memoria: process.env.EMBEDDINGS_MEMORY_PROFILE || "standard",
+        dimensiones: vectors[0].length,
+        consultas_paralelas: vectors.length,
+        entorno: "backend_Express_mas_inferencia",
         duracion_ms: Math.round(performance.now() - start),
         rss_mib: Math.ceil(memory.rss / 1024 / 1024),
         pico_rss_mib: Math.ceil(process.resourceUsage().maxRSS / 1024),

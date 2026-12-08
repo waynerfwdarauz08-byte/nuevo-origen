@@ -373,6 +373,12 @@ Retiro/vencimiento excluyen texto y contador sin borrar historial. Gestión con
 bloqueo administrativo, revalidación de permisos y auditoría; no correo, visitantes
 ni programación futura de publicaciones. Datos de prueba solo en base de pruebas.
 
+ADR 0035 sustituye la elección de E5 en ADR 0020/0027 para el motor de embeddings
+del RAG, conservando los ADR anteriores como historial. El modelo estático
+multilingüe fijado se ejecuta sin red en el backend y produce 512 dimensiones.
+No mezclar fragmentos indexados con modelos distintos. Su capacidad en Render,
+calidad semántica y documentos reales continúan pendientes de verificación.
+
 Cada función se considera terminada cuando:
 - Tiene comportamiento real.
 - Persiste cuando corresponde.

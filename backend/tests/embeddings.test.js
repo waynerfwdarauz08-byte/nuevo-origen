@@ -1,7 +1,7 @@
 const { test } = require("node:test"),
   assert = require("node:assert/strict");
 test(
-  "E5 real: inferencia sin red, normalización y rechazo de truncamiento",
+  "Modelo estático real: inferencia sin red, normalización y rechazo de truncamiento",
   { skip: process.env.RUN_SQL_TESTS !== "1" },
   async () => {
     const embeddings = require("../src/services/agents/embeddings");
@@ -15,7 +15,7 @@ test(
       const vector = await embeddings.embed(
         "¿Cómo confirmar la recepción de materiales?",
       );
-      assert.equal(vector.length, 384);
+      assert.equal(vector.length, embeddings.DIMENSIONS);
       assert.ok(
         Math.abs(vector.reduce((sum, n) => sum + n * n, 0) - 1) < 0.001,
       );

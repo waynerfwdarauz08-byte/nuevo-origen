@@ -1,6 +1,13 @@
 # PLAN.md — Plan de implementación
 
 Fecha base: 2026-11-24
+Actualización 2026-12-08: ADR 0035 adopta en desarrollo un motor de embeddings
+estático multilingüe de 512 dimensiones para reducir memoria en Render Free.
+La evaluación local con Express midió 299 MiB RSS muestreado y 4/4
+recuperaciones ficticias; el benchmark de proceso midió 411 MiB de pico;
+pruebas focalizadas de documentos pasaron 15/15. El modelo anterior E5 queda
+en los ADR y registros históricos. No hay corpus productivo; faltan medición
+Linux/Render, recorrido remoto con documento ficticio y evaluación de calidad.
 Actualización 2026-12-07: Render y Vercel creados en plan gratuito.
 `https://nuevo-origen.vercel.app/` responde por HTTPS; proxy y PostgreSQL
 devuelven estado 200/ready. CSRF acepta el origen Vercel y rechaza uno ajeno.

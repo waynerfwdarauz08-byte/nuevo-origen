@@ -1,5 +1,65 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Motor documental ligero — ADR 0035, 2026-12-08
+
+- [x] Modelo estático multilingüe fijado por revisión y hashes; pesos INT8 de
+  512 dimensiones, tokenizador propio, inferencia sin red en backend. `rag:setup`
+  verificó descarga local, integridad y recuperación de un fragmento ficticio.
+- [x] Medición exploratoria Windows con Express: 299 MiB de RSS con 4/4
+  recuperaciones ficticias, frente a 549–553 MiB de E5. No extrapolar la cifra
+  a Render Free ni tomar cuatro casos como evaluación general de calidad.
+- [x] `npm run rag:benchmark` con Express y una inferencia ficticia: 316 MiB
+  de RSS final y 411 MiB de pico de proceso en Windows. Conserva margen
+  nominal frente a 512 MiB, sin demostrar aún capacidad en Linux/Render.
+- [x] Evaluación exploratoria de recuperación con 8 fragmentos y 40 consultas
+  ficticias: 34/40 correctas en primer lugar y 40/40 dentro de los cinco
+  fragmentos recuperados. Seis errores de ordenamiento permanecen. No es el
+  banco académico de 40 respuestas ni prueba la calidad de Groq o documentos
+  reales.
+- [x] Pruebas focalizadas con PostgreSQL exclusivo de pruebas: 15/15 pasaron,
+  incluidos borrador, aprobación e índice nuevo, permisos, aislamiento,
+  citas, retiro e historial. No se usó producción.
+- [x] Suite completa `npm run test:postgres`: 227/227 pasaron, cero fallos u
+  omisiones. Descarga limpia en directorio temporal mediante `rag:setup` pasó
+  integridad SHA-256 y consulta ficticia. `rag:retrieval-check` pasó su umbral
+  técnico; no convierte 40 consultas de recuperación en 40 respuestas evaluadas.
+- [x] Una evaluación RAG con proveedor Groq real en la base exclusiva de
+  pruebas completó AG-05 con un documento ficticio citado. No acredita los
+  ocho agentes ni calidad semántica general.
+- [ ] Prueba documental en Render con memoria, dos empresas y archivo ficticio.
+  El corpus productivo continúa vacío.
+- [ ] Banco de calidad/abstención de cuarenta casos y revisión humana de
+  documentos reales antes de cargarlos. Índices E5 anteriores requieren
+  reindexación controlada; no mezclar vectores de modelos distintos.
+
+## Configuración RAG previa a los archivos — 2026-12-08
+
+- [x] Evaluación exploratoria autorizada de un modelo multilingüe más pequeño,
+  `hotchpotch/bekko-embedding-v1-a8m` revisión
+  `c721113d59a1d91b447450324f51c4b3332c924a`, sin cambiar el modelo activo.
+  Encontró 4/4 fragmentos ficticios, incluido un caso inglés/español, pero con
+  Express alcanzó 557 MiB de RSS muestreado y 528 MiB al final en Windows.
+  No resuelve el límite de 512 MiB de Render Free ni acredita calidad general.
+  Se inspeccionó también una variante estática con pesos de 26 MB; su
+  tokenizador no es compatible directamente con la API usada, por lo que no
+  se adoptó ni se presentó como evaluada funcionalmente.
+- [x] Pruebas focalizadas contra PostgreSQL exclusivo de pruebas: 10/10
+  comprobaciones pasaron en `documents.test.js` y `documents-parser.test.js`.
+  Incluyeron borrador sin indexación, aprobación con E5 real, aislamiento entre
+  dos empresas, funciones excluidas, citas, retiro e historial. Son datos
+  ficticios; no se cargaron documentos al despliegue.
+- [x] Se confirmó en código la separación del corpus global y el privado por
+  empresa, y Storage privado configurado para el despliegue. Esto no acredita
+  una carga documental productiva.
+- [ ] Verificar el motor elegido junto al backend en la instancia Render Free. La medición
+  local en Windows alcanzó 553 MiB (perfil normal) y 549 MiB (compacto) con
+  Express y tres inferencias ficticias; Render Free dispone de 512 MiB en
+  ejecución. El éxito de `rag:setup` durante build no demuestra capacidad al
+  atender solicitudes. No se habilitó un corpus productivo ni se subieron
+  archivos reales.
+- [x] Selección local de alternativa bajo ADR 0035 tras autorización del
+  responsable. La capacidad remota sigue pendiente antes de cargar documentos.
+
 ## Despliegue HTTPS inicial — 2026-12-07
 
 - [x] Acceso con Google en Vercel completado y funcionando según nueva

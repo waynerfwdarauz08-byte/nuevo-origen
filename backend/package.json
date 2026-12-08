@@ -9,7 +9,8 @@
     "production:transfer": "node scripts/transfer-production.js",
     "storage:configure": "node scripts/configure-storage.js",
     "production:migrate": "node --env-file=.env.production node_modules/sequelize-cli/lib/sequelize db:migrate --env production",
-    "rag:benchmark": "node scripts/benchmark-embeddings.js",
+    "rag:benchmark": "node --env-file-if-exists=.env scripts/benchmark-embeddings.js",
+    "rag:retrieval-check": "node scripts/evaluate-retrieval.js",
     "production:check": "node --env-file-if-exists=.env.production scripts/check-production.js",
     "production:security-sql": "node scripts/generate-production-sql.js",
     "gmail:configure": "node scripts/configure-gmail-api.js",
@@ -41,7 +42,7 @@
     "db:configure": "node scripts/configure-database.js"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.3.2",
+    "@huggingface/tokenizers": "0.2.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.0",
@@ -53,6 +54,7 @@
     "mammoth": "^1.13.0",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.3",
+    "onnxruntime-node": "1.30.0",
     "pdf-parse": "^2.4.5",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
