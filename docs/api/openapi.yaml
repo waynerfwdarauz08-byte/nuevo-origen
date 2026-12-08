@@ -208,16 +208,16 @@ paths:
     { $ref: "./materiales.yaml#/paths/~1api~1necesidades~1{id}~1estado" }
   /api/health:
     get:
-      summary: Salud del proceso, independiente de MySQL
+      summary: Salud del proceso, independiente de PostgreSQL
       responses:
         "200":
           description: Proceso disponible; JSON con status ok y requestId.
   /api/health/ready:
     get:
-      summary: Comprueba conexión real con MySQL, sin exponer credenciales ni catálogo
+      summary: Comprueba conexión real con PostgreSQL y memoria del proceso, sin exponer credenciales
       responses:
         "200":
-          description: JSON con status ready, database up y requestId.
+          description: JSON con status ready, database up, requestId y process_memory_mib (rss y peak_rss del proceso Node; no mide todo el contenedor).
         "503":
           description: JSON con status unavailable, database down y requestId.
   /api/auth/csrf:

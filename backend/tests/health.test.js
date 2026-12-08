@@ -26,6 +26,8 @@ test("PostgreSQL disponible devuelve 200 y referencia independiente por petició
   const a = await request(app).get("/api/health/ready").expect(200);
   const b = await request(app).get("/api/health").expect(200);
   assert.equal(a.body.database, "up");
+  assert.ok(Number.isInteger(a.body.process_memory_mib.rss));
+  assert.ok(a.body.process_memory_mib.peak_rss >= a.body.process_memory_mib.rss);
   assert.notEqual(a.body.requestId, b.body.requestId);
   assert.equal(a.headers["cache-control"], "no-store");
 });

@@ -152,6 +152,9 @@ Nunca compartir credenciales, .env o enlaces OAuth en chat/Git.
   proceso. El build de Render y una respuesta HTTP 200 del backend no prueban
   inferencia RAG en la instancia; verificar allí carga e indexación ficticias,
   memoria, aislamiento y retiro antes de cargar documentos reales.
+  La ruta técnica `/api/health/ready` puede informar `process_memory_mib` con
+  RSS actual y pico del proceso Node, sin contenido privado. Este dato ayuda a
+  comprobar margen en Render; no equivale a la métrica total del contenedor.
 - Supabase Free tiene cuotas/pausas: revisar capacidad y respaldo independiente.
   El respaldo local histórico no acredita recuperación productiva de DB/bucket.
 - Vercel Hobby es personal no comercial: confirmar encaje académico; no presentar

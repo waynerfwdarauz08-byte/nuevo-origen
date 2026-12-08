@@ -39,7 +39,11 @@
   ficticia y que, tras retirarla, Nori dejó de citarla en un chat nuevo.
   Comprobación agregada posterior del agente: 1 documento retirado, 0 vigentes
   y 0 fragmentos. No se leyó contenido ni se atribuyó a prueba automatizada.
-- [ ] Medición directa de memoria y carga concurrente en Render; corpus real
+- [x] La ruta técnica `/api/health/ready` ahora informa RSS actual y máximo
+  histórico del proceso Node en MiB. Pruebas de salud 4/4 pasaron. Es una
+  medición del proceso, no de todos los procesos del contenedor Render.
+- [ ] Medición del proceso en Render tras una consulta documental y carga
+  concurrente; corpus real
   revisado y evaluación semántica de respuestas antes de declararlo completo.
 - [ ] Banco de calidad/abstención de cuarenta casos y revisión humana de
   documentos reales antes de cargarlos. Índices E5 anteriores requieren
