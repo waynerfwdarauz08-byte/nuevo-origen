@@ -5,6 +5,8 @@ import { useSession } from "../components/SessionProvider";
 import { api } from "../services/identity";
 import { safeReturn } from "../services/returnTo";
 import GoogleAccessButton from "../components/GoogleAccessButton";
+import CompanyLocationPicker from "../components/CompanyLocationPicker";
+const provinces = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"];
 export default function Registro({
   google: initialGoogle = null,
   onCancel,
@@ -16,6 +18,7 @@ export default function Registro({
   const [policies, setPolicies] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [point, setPoint] = useState(null);
   const [attempt, retry] = useState(0);
   const back = safeReturn(params.get("volver"));
   useEffect(() => {
@@ -34,6 +37,10 @@ export default function Registro({
   async function submit(event) {
     event.preventDefault();
     if (!policies) return;
+    if (!point || !Number.isFinite(point.latitud) || !Number.isFinite(point.longitud) || point.latitud < 8 || point.latitud > 11.5 || point.longitud < -86 || point.longitud > -82) {
+      setError("Seleccioná una ubicación válida de Costa Rica en el mapa o escribí las coordenadas.");
+      return;
+    }
     setBusy(true);
     setError("");
     const f = new FormData(event.currentTarget);
@@ -45,6 +52,9 @@ export default function Registro({
           sector: f.get("sector"),
           correo_contacto: f.get("correo_contacto"),
           ubicacion_publica: f.get("ubicacion_publica"),
+          direccion_privada: f.get("direccion_privada"),
+          latitud_privada: point.latitud,
+          longitud_privada: point.longitud,
         },
         usuario: {
           nombre: f.get("nombre"),
@@ -169,15 +179,19 @@ export default function Registro({
             </label>
             <label>
               {uiText("Ubicaci\xF3n p\xFAblica aproximada")}
-              <input
+              <select
                 name="ubicacion_publica"
                 required
-                maxLength={160}
-                placeholder={uiText(
-                  "Cant\xF3n y provincia; no ingres\xE9s la direcci\xF3n exacta",
-                )}
-              />
+                defaultValue=""
+              >
+                <option value="" disabled>{uiText("Elegí la provincia")}</option>
+                {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+              </select>
             </label>
+            <label>{uiText("Dirección privada de la empresa")}
+              <textarea name="direccion_privada" maxLength={4000} required placeholder={uiText("Escribí una referencia útil para ubicar la empresa. No se mostrará en el catálogo.")} />
+            </label>
+            <CompanyLocationPicker point={point} onChange={setPoint} />
           </fieldset>
           <fieldset key={google?.perfil.correo || "password"}>
             <legend>{uiText("Tu cuenta de administrador")}</legend>

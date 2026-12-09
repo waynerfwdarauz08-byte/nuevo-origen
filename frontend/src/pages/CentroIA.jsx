@@ -7,6 +7,7 @@ import { useSession } from "../components/SessionProvider";
 import NoriMascot from "../components/NoriMascot";
 import NoriAnswer from "../components/NoriAnswer";
 import { mergeNoriTurns, noriLabels } from "../services/nori";
+import { userError } from "../services/userMessages";
 import "../styles/agents.css";
 export default function CentroIA() {
   const { session } = useSession(),
@@ -21,6 +22,7 @@ export default function CentroIA() {
       agente: "AG-01",
     }),
     [resource, setResource] = useState(""),
+    [materialContextType, setMaterialContextType] = useState("ofertas"),
     [options, setOptions] = useState(null),
     [page, setPage] = useState(1);
   const [draft, setDraft] = useState(""),
@@ -42,13 +44,13 @@ export default function CentroIA() {
     agent = context.agente,
     selected = catalog?.agentes.find((a) => a.codigo === agent);
   const route =
-    agent === "AG-03"
+    agent === "AG-10" || (agent === "AG-02" && materialContextType === "necesidades")
       ? "necesidades"
       : agent === "AG-06"
         ? "solicitudes"
         : agent === "AG-08" && !business
           ? "administracion/incidencias"
-          : ["AG-02", "AG-04", "AG-08"].includes(agent)
+          : ["AG-02", "AG-08"].includes(agent)
             ? "ofertas"
             : null;
   useEffect(() => {
@@ -174,6 +176,7 @@ export default function CentroIA() {
       agente: value,
     });
     setResource("");
+    setMaterialContextType("ofertas");
     setPage(1);
     pending.current = null;
     creation.current = null;
@@ -212,11 +215,6 @@ export default function CentroIA() {
     if (!chatId && route && !resource) {
       setContextOpen(true);
       setError("Elegí el registro sobre el que vamos a conversar.");
-      return;
-    }
-    if (!chatId && agent === "AG-07" && (!context.desde || !context.hasta)) {
-      setContextOpen(true);
-      setError("Elegí las fechas del periodo.");
       return;
     }
     setBusy(true);
@@ -524,9 +522,9 @@ export default function CentroIA() {
                           agent: "AG-02",
                         },
                         {
-                          label: "Entender mi impacto",
-                          text: "Ayudame a entender los resultados de este periodo.",
-                          agent: "AG-07",
+                          label: "Comparar opciones",
+                          text: "¿Qué ventajas y limitaciones tienen las opciones para mi necesidad?",
+                          agent: "AG-10",
                         },
                       ]
                         .filter((s) =>
@@ -641,7 +639,7 @@ export default function CentroIA() {
                                     "Este contenido ya no est\xE1 disponible con tus permisos o las fuentes actuales.",
                                   )
                                 : uiText(
-                                    "No pude completar esta respuesta. No se aplic\xF3 ning\xFAn cambio.",
+                                    userError(t.error_codigo, "No pude completar esta respuesta. No se aplic\xF3 ning\xFAn cambio."),
                                   )}
                             </p>
                             {t.reintentar_en && (
@@ -728,6 +726,22 @@ export default function CentroIA() {
                       {!selected?.disponible && (
                         <p role="status">{selected?.motivo}</p>
                       )}
+                      {agent === "AG-02" && (
+                        <label>
+                          {uiText("Quiero revisar")}
+                          <select
+                            value={materialContextType}
+                            disabled={busy}
+                            onChange={(e) => {
+                              setResource("");
+                              setMaterialContextType(e.target.value);
+                            }}
+                          >
+                            <option value="ofertas">{uiText("Una oferta propia")}</option>
+                            <option value="necesidades">{uiText("Una necesidad propia")}</option>
+                          </select>
+                        </label>
+                      )}
                       {route && (
                         <div>
                           <label>
@@ -806,38 +820,6 @@ export default function CentroIA() {
                               </button>
                             </div>
                           )}
-                        </div>
-                      )}
-                      {agent === "AG-07" && (
-                        <div className="nori-period">
-                          <label>
-                            {uiText("Desde")}
-                            <input
-                              type="date"
-                              value={context.desde || ""}
-                              disabled={busy}
-                              onChange={(e) =>
-                                setContext((c) => ({
-                                  ...c,
-                                  desde: e.target.value,
-                                }))
-                              }
-                            />
-                          </label>
-                          <label>
-                            {uiText("Hasta")}
-                            <input
-                              type="date"
-                              value={context.hasta || ""}
-                              disabled={busy}
-                              onChange={(e) =>
-                                setContext((c) => ({
-                                  ...c,
-                                  hasta: e.target.value,
-                                }))
-                              }
-                            />
-                          </label>
                         </div>
                       )}
                     </>

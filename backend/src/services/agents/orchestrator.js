@@ -9,15 +9,20 @@ const clean = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 const rules = [
-  ["AG-07", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
+  ["AG-01", /que (hablamos|dijiste|te dije) antes|recuerdas.*(hablamos|dije)|acuerdas.*(hablamos|dije)|resum.*(conversacion|chat)/],
+  ["AG-01", /en que podes ayudarme|que podes hacer/],
+  ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
+  ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)/],
+  ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
+  ["AG-11", /soporte|problema.*(pagina|sitio|cuenta|publicar)|como.*(pedir|solicitar|obtener).*ayuda|ayuda.*(error|fallo)/],
   [
     "AG-05",
     /documento|\bpdf\b|\bdocx\b|manual|consultar.*guia|fuente.*archivo/,
   ],
   ["AG-06", /solicitud|acuerdo|entrega|seguimiento|negociaci|recordatorio/],
   [
-    "AG-03",
-    /compatib|coincid|empresa.*necesit|quien.*necesit|busc.*(oferta|material)|encontr.*(oferta|material)/,
+    "AG-02",
+    /compatib|coincid|empresa.*necesit|quien.*necesit|oferta.*necesidad|necesidad.*oferta|busc.*(oferta|material)|encontr.*(oferta|material)/,
   ],
   ["AG-08", /revis.*(publicaci|oferta|borrador)|publicar|revisor/],
   [
@@ -25,7 +30,7 @@ const rules = [
     /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material/,
   ],
   [
-    "AG-04",
+    "AG-02",
     /ideas.*(uso|aprovech)|alternativa.*uso|para que.*(sirve|us)|que.*hacer.*(material|madera|carton|tela)|usos.*material|aprovechar.*material/,
   ],
 ];
@@ -55,14 +60,15 @@ function createOrchestrator(m) {
       origen: "orquestador",
     },
   });
-  async function options(auth, agent) {
+  async function options(auth, agent, question = "") {
     const materials = require("../materials.service").createMaterialsService(m);
-    if (["AG-02", "AG-03", "AG-04", "AG-08"].includes(agent) && auth.company) {
-      const kind = agent === "AG-03" ? "necesidad" : "oferta",
+    if (["AG-02", "AG-10", "AG-08"].includes(agent) && auth.company) {
+      const need = agent === "AG-10" || (agent === "AG-02" && /compatib|coincid|necesit|busc|encontr/i.test(question));
+      const kind = need ? "necesidad" : "oferta",
         list = await materials.list(auth, kind, { pagina: 1 });
       return list.registros
         .filter((r) => agent !== "AG-08" || r.estado === "borrador")
-        .filter((r) => agent !== "AG-03" || r.estado === "activa")
+        .filter((r) => !need || r.estado === "activa")
         .map((r) => ({
           clave: `${kind}:${r.id}`,
           etiqueta: r.titulo,
@@ -129,27 +135,21 @@ function createOrchestrator(m) {
           "Tu función no permite consultar a ese especialista.",
         );
       await require("../ai-administration.service").enabled(m, agent);
-      if (agent === "AG-05")
+      const normalized = clean(data.pregunta).trim().replace(/^[¿¡\s]+|[?!.\s]+$/g, "");
+      if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
+        return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
+      if (agent === "AG-11" && /como.*(pedir|solicitar|obtener).*ayuda|como.*(pedir|solicitar|contactar).*soporte|problema.*como.*ayuda/.test(normalized))
+        return clarification("AG-11", "Abrí Soporte en tu espacio privado y creá un caso con el problema y los pasos para reproducirlo. Podrás seguir allí las respuestas de la administración. No incluyas contraseñas ni claves.");
+      if (agent === "AG-02" && /mis ofertas?.*necesidad|ofertas? de mi empresa.*necesidad/.test(normalized))
+        return clarification("AG-02", "Las necesidades de otras empresas son privadas. No puedo afirmar que tu oferta coincida con una necesidad ajena sin una solicitud o autorización concreta. Sí puedo revisar una necesidad de tu empresa frente a ofertas públicas si elegís esa necesidad.");
+      if (agent === "AG-05" || agent === "AG-09" || agent === "AG-11")
         return { contexto: { agente: agent }, agente: agent };
       if (agent === "AG-01")
         return { contexto: { agente: agent }, agente: agent };
-      if (agent === "AG-07") {
-        const dates = data.pregunta.match(/\d{4}-\d{2}-\d{2}/g);
-        if (dates?.length === 2)
-          ctx = { agente: agent, desde: dates[0], hasta: dates[1] };
-        else if (previous?.ruta_json?.contexto?.agente === agent)
-          ctx = previous.ruta_json.contexto;
-        if (!ctx)
-          return clarification(
-            agent,
-            "Te conecto con el especialista en impacto. ¿Qué periodo querés revisar? Escribí las dos fechas, por ejemplo: 2026-11-01 a 2026-11-30.",
-            [],
-            { campo: "periodo" },
-          );
-      } else {
+      {
         const explicit = data.pregunta.match(/#([1-9]\d{0,17})\b/);
         const kind =
-          agent === "AG-03"
+          agent === "AG-10" || (agent === "AG-02" && /compatib|coincid|necesit|busc|encontr/i.test(data.pregunta))
             ? "necesidad"
             : agent === "AG-06"
               ? "solicitud"
@@ -162,7 +162,7 @@ function createOrchestrator(m) {
         else if (previous?.ruta_json?.contexto?.agente === agent)
           ctx = previous.ruta_json.contexto;
         else {
-          const choices = await options(auth, agent),
+          const choices = await options(auth, agent, data.pregunta),
             text = clean(data.pregunta);
           const matches = choices.filter(
             (o) => text.includes("#" + o.id) || clean(o.etiqueta) === text,
@@ -174,7 +174,11 @@ function createOrchestrator(m) {
               agent,
               choices.length
                 ? "Te conecto con el especialista. Elegí el registro que querés revisar; solo aparecen opciones permitidas para tu cuenta."
-                : "No encontré registros elegibles en la primera página de tus datos. Creá o activá el registro necesario y volvé a consultar. Podés indicar su número como #123.",
+                : agent === "AG-10"
+                  ? "Para comparar opciones necesitás una necesidad activa de tu empresa. Creala o activala en Necesidades y volvé a preguntar; el porcentaje se calculará solo con candidatos reales y datos suficientes."
+                  : agent === "AG-06"
+                    ? "No encontré solicitudes tuyas para revisar. Abrí Solicitudes y elegí una existente antes de consultar su estado."
+                    : "No encontré registros elegibles en la primera página de tus datos. Creá o activá el registro necesario y volvé a consultar. Podés indicar su número como #123.",
               choices,
               { campo: "recurso", busqueda_acotada: true },
             );

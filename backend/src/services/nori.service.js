@@ -71,7 +71,11 @@ function createNoriService(m, { provider } = {}) {
           await require("./documents.service")
             .createDocumentsService(m)
             .sourceAccess(auth, id);
-        else if (!["capacidades", "catalogos", "indicadores"].includes(kind))
+        else if (kind === "soporte" && id !== "lista")
+          await require("./support.service").createSupportService(m).detail(auth, id);
+        else if (kind === "plataforma" && (auth.company || !auth.permissions.includes("ag09.global")))
+          return false;
+        else if (!["capacidades", "catalogos", "indicadores", "comparacion", "plataforma", "soporte"].includes(kind))
           return false;
       }
       return true;
@@ -375,29 +379,31 @@ function createNoriService(m, { provider } = {}) {
             return { turno: turnDto(turn.row, null), reutilizado: false };
           }
         }
-        const previous = require("./agents/orchestrator").isGreeting(
-          data.pregunta,
-        )
-          ? []
-          : await m.TurnoIA.findAll({
+        const previous = await m.TurnoIA.findAll({
               where: {
                 conversacion_id: c.id,
                 id: { [Op.lt]: turn.row.id },
                 estado: "completada",
               },
               order: [["id", "DESC"]],
-              limit: 2,
+              limit: 8,
             });
         const conversation = [];
         for (const t of previous.reverse()) {
           const e = await reconcile(c, t);
-          if (e?.estado === "completada" && (await visible(auth, c, t, e)))
+          if (!(await visible(auth, c, t, e))) continue;
+          if (e?.estado === "completada")
             conversation.push({
               usuario: t.pregunta.slice(0, 1000),
               nori: e.respuesta_json.respuesta.slice(0, 3000),
             });
+          else if (t.ruta_json?.respuesta && t.estado === "completada")
+            conversation.push({
+              usuario: t.pregunta.slice(0, 1000),
+              nori: t.ruta_json.respuesta.respuesta.slice(0, 1200),
+            });
         }
-        while (Buffer.byteLength(JSON.stringify(conversation)) > 12000)
+        while (Buffer.byteLength(JSON.stringify(conversation)) > 18000)
           conversation.shift();
         const fresh = await refresh();
         await access(fresh, id);

@@ -16,11 +16,11 @@ export function mergeNoriTurns(current, incoming) {
 }
 export const noriLabels = {
   "AG-01": "Orientarme",
-  "AG-02": "Conocer mi material",
-  "AG-03": "Encontrar compatibilidades",
-  "AG-04": "Ideas de aprovechamiento",
+  "AG-02": "Materiales y aprovechamiento",
   "AG-05": "Consultar documentos",
   "AG-06": "Dar seguimiento",
-  "AG-07": "Entender mi impacto",
   "AG-08": "Revisar una publicación",
+  "AG-09": "Administración de plataforma",
+  "AG-10": "Comparar materiales",
+  "AG-11": "Ayuda y soporte",
 };

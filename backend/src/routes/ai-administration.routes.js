@@ -14,12 +14,12 @@ module.exports = ({ models, auth, protection }) => {
           z.enum([
             "AG-01",
             "AG-02",
-            "AG-03",
-            "AG-04",
             "AG-05",
             "AG-06",
-            "AG-07",
             "AG-08",
+            "AG-09",
+            "AG-10",
+            "AG-11",
           ]),
         )
         .max(8)

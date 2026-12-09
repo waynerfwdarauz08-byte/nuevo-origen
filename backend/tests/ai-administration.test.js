@@ -121,12 +121,12 @@ test(
       agentes_activos: [
         "AG-01",
         "AG-02",
-        "AG-03",
-        "AG-04",
         "AG-05",
         "AG-06",
-        "AG-07",
         "AG-08",
+        "AG-09",
+        "AG-10",
+        "AG-11",
       ],
       motivo: "Cambio ficticio para prueba de configuración.",
       ...extra,
@@ -198,15 +198,15 @@ test(
           const saved = await mutate(
             admin.client,
             "/administracion/ia/configuracion",
-            body({ agentes_activos: ["AG-07"] }),
+            body({ agentes_activos: ["AG-11"] }),
             "patch",
           );
           assert.equal(saved.status, 200);
-          assert.deepEqual(saved.body.agentes_activos, ["AG-07"]);
+          assert.deepEqual(saved.body.agentes_activos, ["AG-11"]);
           const reread = await admin.client
             .get("/api/administracion/ia/configuracion")
             .expect(200);
-          assert.deepEqual(reread.body.agentes_activos, ["AG-07"]);
+          assert.deepEqual(reread.body.agentes_activos, ["AG-11"]);
           const disabled = await mutate(
             a.client,
             "/ia/conversaciones/" + chat + "/mensajes",

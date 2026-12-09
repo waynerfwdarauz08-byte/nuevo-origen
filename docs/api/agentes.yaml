@@ -27,10 +27,14 @@ paths:
       description: >-
         Cuota persistida 20/usuario y 100/empresa por día UTC; 100 intentos/IP/15min.
         UUID por usuario: reintento exacto no vuelve a llamar al proveedor.
-        AG-02 requiere oferta propia; AG-03 necesidad propia activa; AG-06 solicitud
-        participante; AG-07 periodo; AG-08 borrador propio o publicación pública de
-        caso asignado. No acepta empresa, roles, instrucciones de sistema ni URLs.
-        AG-04/05 recuperan documentos vigentes autorizados de plataforma/empresa;
+        AG-02 combina oferta propia, necesidad propia y guías autorizadas.
+        AG-05 consulta documentos vigentes; AG-06 exige solicitud participante;
+        AG-08 caso asignado; AG-09 exige administración de plataforma y consulta
+        agregados/documentos globales; AG-10 compara necesidad propia con ofertas
+        publicadas; AG-11 consulta soporte propio/autorizado. AG-03/04/07 son
+        históricos y no aceptan consultas nuevas. No acepta empresa, roles,
+        SQL, URLs ni instrucciones de sistema del navegador. AG-02/05/09
+        recuperan documentos autorizados;
         sin corpus devuelven AI_CORPUS_EMPTY. Máximo una llamada, timeout 30s;
         cliente debe permitir 40s. Revalidación al finalizar. No se envían mensajes.
       requestBody:
@@ -46,7 +50,7 @@ paths:
                   {
                     type: string,
                     enum:
-                      [AG-01, AG-02, AG-03, AG-04, AG-05, AG-06, AG-07, AG-08],
+                      [AG-01, AG-02, AG-05, AG-06, AG-08, AG-09, AG-10, AG-11],
                   }
                 pregunta: { type: string, minLength: 5, maxLength: 2000 }
                 clave_cliente: { type: string, format: uuid }

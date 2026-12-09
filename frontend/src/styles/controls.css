@@ -11,6 +11,57 @@
   --action-danger: #ffcab9;
   --action-danger-bg: #462a24;
 }
+:root[data-theme="dark"] main :is(h1, h2, h3, label, legend) {
+  color: #f0f5ea;
+}
+:root[data-theme="dark"] main :is(a:not(.button), .text-button) {
+  color: #d5eacb;
+  text-decoration-color: #a8ca9c;
+}
+:root[data-theme="dark"] main :is(a:not(.button), .text-button):hover {
+  color: #fff;
+  text-decoration-thickness: 2px;
+}
+:root[data-theme="dark"] main :is(.button.secondary, .button--outline) {
+  background: #25382b;
+  color: #e8f3e4;
+  border-color: #a8c19f;
+}
+:root[data-theme="dark"] main :is(.button.secondary, .button--outline):hover:not(:disabled) {
+  background: #344b39;
+  border-color: #e0eadf;
+}
+:root[data-theme="dark"] main :is(.form-error, [role="alert"]) {
+  color: #ffe3d8;
+}
+:root[data-theme="dark"] :is(.button:not(.secondary):not(.button--outline):not(.danger), main button:not([class]), .nori-send) {
+  background: #bddaa9;
+  color: #122219;
+  border-color: #bddaa9;
+}
+:root[data-theme="dark"] :is(.button:not(.secondary):not(.button--outline):not(.danger), main button:not([class]), .nori-send):hover:not(:disabled) {
+  background: #d4e8c5;
+  color: #102017;
+  border-color: #d4e8c5;
+}
+:root[data-theme="dark"] .button:is(.secondary, .button--outline) {
+  background: #2b4232;
+  color: #f4f5e9;
+  border-color: #a9c4a0;
+}
+:root[data-theme="dark"] .button:is(.secondary, .button--outline):hover:not(:disabled) {
+  background: #3a5942;
+  color: #fff;
+  border-color: #d4e8c5;
+}
+:root[data-theme="dark"] .button.danger:hover:not(:disabled) {
+  background: #ffcab9;
+  color: #301610;
+}
+:root[data-theme="dark"] :is(.button, .text-button, .workspace-nav a, .nori-send):focus-visible {
+  outline: 3px solid #edc69f;
+  outline-offset: 3px;
+}
 .button,
 :where(main) button:where(:not([class])) {
   font-family: inherit;
@@ -132,6 +183,83 @@
 }
 .recovery-note p {
   line-height: 1.7;
+}
+.exchange-notice {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sage);
+  color: var(--moss);
+}
+.exchange-notice > .button { justify-self: start; }
+.exchange-notice small { line-height: 1.5; }
+:root[data-theme="dark"] .exchange-notice { background: #293b2d; color: #f0f5ea; }
+.public-map-page { display: grid; gap: 1rem; }
+.map-analysis { display: grid; gap: 1.25rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 18px; background: var(--sage); color: var(--moss); }
+.map-analysis-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; }
+.map-analysis-heading p { max-width: 32rem; margin: 0; }
+.map-eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.map-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.map-stat { display: grid; align-content: start; gap: .35rem; padding: 1rem; background: var(--warm); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.map-stat span { font-size: .85rem; }
+.map-stat strong { font-size: clamp(1.35rem, 2.3vw, 2rem); overflow-wrap: anywhere; }
+.map-chart { display: grid; gap: .6rem; padding: 1.25rem; background: var(--warm); border: 1px solid var(--line); border-radius: 12px; }
+.map-chart h3 { margin: 0 0 .4rem; }
+.map-chart-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 2rem; align-items: center; gap: .75rem; }
+.map-chart-row strong { text-align: right; }
+.map-chart-track { height: .75rem; border-radius: 1rem; background: var(--sage); overflow: hidden; }
+.map-chart-track i { display: block; height: 100%; border-radius: inherit; background: #b36743; }
+.map-content-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 1.25rem; }
+.map-content-grid > * { min-width: 0; }
+.map-company-panel { max-height: 600px; overflow: auto; padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--warm); }
+.map-company-panel h2 { margin-top: 0; }
+.map-company-panel .public-map-list { list-style: none; padding: 0; }
+.map-company-panel li { display: grid; gap: .15rem; padding: .7rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.map-company-panel li span { font-size: .85rem; }
+.company-location-picker { display: grid; gap: .8rem; min-width: 0; }
+.company-location-picker p { margin: 0; }
+.company-location-map { width: 100%; height: 330px; border: 1px solid var(--line); border-radius: 12px; z-index: 0; }
+.company-location-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+:root[data-theme="dark"] :is(.map-analysis, .map-chart-track) { background: #24362a; color: #f2f4ea; }
+:root[data-theme="dark"] :is(.map-stat, .map-chart, .map-company-panel) { background: #1d2c22; color: #f2f4ea; }
+@media (max-width: 900px) { .map-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .map-content-grid { grid-template-columns: 1fr; } .map-company-panel { max-height: none; } }
+@media (max-width: 520px) { .map-analysis-heading { display: block; } .map-stat-grid, .company-location-coordinates { grid-template-columns: 1fr; } .map-chart-row { grid-template-columns: 5.7rem minmax(0, 1fr) 1.5rem; font-size: .85rem; gap: .4rem; } }
+.public-map-canvas {
+  width: 100%;
+  height: min(65vh, 560px);
+  min-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  z-index: 0;
+}
+.public-map-list { display: grid; gap: 0.6rem; padding-left: 1.25rem; }
+.public-map-marker {
+  display: grid;
+  place-items: center;
+  background: #354638;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #1b251a99;
+}
+.public-map-marker span {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e9a87f;
+}
+:root[data-theme="dark"] .public-map-canvas .leaflet-control-zoom a,
+:root[data-theme="dark"] .public-map-canvas .leaflet-control-attribution,
+:root[data-theme="dark"] .public-map-canvas .leaflet-control-attribution a {
+  color: #1d2b20;
+  background: #f5f3e9;
+}
+:root[data-theme="dark"] .public-map-canvas .leaflet-control-zoom a:hover {
+  color: #102315;
+  background: #dcebcf;
 }
 @media (prefers-reduced-motion: reduce) {
   .button,

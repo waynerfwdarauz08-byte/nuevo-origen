@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info: { title: Consultas públicas externas, version: 0.1.0 }
+paths:
+  /api/tipo-cambio/usd:
+    get:
+      summary: Cotización de referencia USD/CRC del BCCR
+      description: >-
+        El backend consulta los indicadores oficiales 317 (compra) y 318
+        (venta) con token privado. Responde con fecha de cada dato y hora de
+        consulta. No procesa pagos ni fija por sí mismo condiciones del acuerdo.
+        Sin token o con fallo remoto devuelve 503; nunca una cifra inventada.
+      responses:
+        "200": { description: Compra y venta oficiales con fecha, fuente y aviso }
+        "429": { description: Límite de consultas }
+        "503": { description: Token ausente, servicio caído o dato inválido }
+  /api/catalogo/mapa:
+    get:
+      summary: Provincias aproximadas de empresas con ofertas publicadas
+      description: >-
+        Devuelve nombre y enlace público solo de empresas activas con oferta
+        publicada y provincia reconocible en su ubicación pública. Las
+        coordenadas son cabeceras provinciales, nunca direcciones privadas.
+      responses:
+        "200": { description: Empresas visibles y cantidad omitida sin provincia }
+  /api/administracion/mapa:
+    get:
+      summary: Provincias aproximadas de empresas activas para administración de plataforma
+      description: >-
+        Requiere sesión de administrador de plataforma y permiso
+        categorias.gestionar. Incluye todas las empresas activas, incluso sin
+        oferta o provincia reconocible; estas últimas figuran en el listado y
+        conteo pero no reciben un punto inventado. Nunca devuelve dirección privada;
+        un perfil público solo se enlaza cuando existe oferta publicada.
+      responses:
+        "200": { description: Empresas activas visibles para plataforma }
+        "401": { description: Sesión requerida }
+        "403": { description: Permiso global requerido }

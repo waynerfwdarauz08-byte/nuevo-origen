@@ -1,0 +1,20 @@
+paths:
+  /api/estadisticas/resumen:
+    get:
+      summary: Resumen de estadísticas según la sesión actual
+      description: >-
+        Empresa: requiere indicadores.operativos o reportes.exportar; solo ve sus
+        publicaciones y operaciones en las que participa. Plataforma: requiere
+        administrador_plataforma y plataforma.configurar; recibe agregados sin
+        nombres ni direcciones de empresas. No acepta empresa_id del navegador.
+        Las ofertas de venta con entrega son ofertas distintas en acuerdos de
+        venta con entrega registrada, no pagos verificados.
+      responses:
+        "200":
+          description: >-
+            alcance, criterio, empresas_activas (solo plataforma),
+            integrantes_activos, ofertas y necesidades con total/estados,
+            operaciones con acuerdos/entregas/aprovechamientos/ofertas_venta_con_entrega,
+            tendencia mensual de los seis meses actuales.
+        "401": { description: Sin sesión. }
+        "403": { description: Función sin permiso. }

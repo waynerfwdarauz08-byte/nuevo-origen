@@ -66,6 +66,7 @@ test(
         sector: "Pruebas",
         correo_contacto: `contacto-${label}-${tag}@example.test`,
         ubicacion_publica: "Cantón ficticio",
+        ...(label === "a" ? { direccion_privada: "Referencia ficticia reservada", latitud_privada: 9.975, longitud_privada: -84.839 } : {}),
       },
       usuario: {
         nombre: `Persona ficticia ${label}`,
@@ -171,6 +172,12 @@ test(
             (await a.get("/api/mi-empresa").expect(200)).body.id,
             first.empresa.id,
           );
+          const own = (await a.get("/api/mi-empresa").expect(200)).body;
+          assert.equal(own.latitud_privada, 9.975);
+          assert.equal(own.longitud_privada, -84.839);
+          assert.equal(own.direccion_privada, "Referencia ficticia reservada");
+          assert.equal((await m.Empresa.findByPk(first.empresa.id)).latitud_privada, "9.975000");
+          assert.ok(!(await b.get("/api/mi-empresa").expect(200)).text.includes("Referencia ficticia reservada"));
         },
       );
       await t.test(

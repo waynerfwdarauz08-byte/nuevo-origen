@@ -169,7 +169,8 @@ test(
         "catálogo real declara especialistas y requisitos de corpus, sin clave expuesta",
         async () => {
           const r = await a.a.get("/api/ia").expect(200);
-          assert.equal(r.body.agentes.length, 8);
+          assert.equal(r.body.agentes.length, 7);
+          assert.ok(!r.body.agentes.some((agent) => agent.codigo === "AG-09"));
           assert.equal(
             r.body.agentes.find((a) => a.codigo === "AG-05").disponible,
             true,
@@ -222,11 +223,14 @@ test(
         },
       );
       await t.test(
-        "sin corpus los agentes 4/5 no inventan respuestas ni consumen IA",
+        "sin corpus el documental y el modo aprovechamiento no inventan respuestas",
         async () => {
           const before = calls;
-          for (const agent of ["AG-04", "AG-05"]) {
-            const r = await mutate(a.a, "/ia/ejecuciones", body(agent));
+          for (const input of [
+            body("AG-02", { oferta_id: String(own.id), pregunta: "Ideas de uso para este material" }),
+            body("AG-05"),
+          ]) {
+            const r = await mutate(a.a, "/ia/ejecuciones", input);
             assert.equal(r.status, 503);
             assert.equal(r.body.error.code, "AI_CORPUS_EMPTY");
           }
@@ -239,7 +243,7 @@ test(
           const r = await mutate(
             a.a,
             "/ia/ejecuciones",
-            body("AG-03", { necesidad_id: String(need.id) }),
+            body("AG-02", { necesidad_id: String(need.id) }),
           );
           assert.equal(r.status, 201, JSON.stringify(r.body));
           assert.ok(
@@ -252,6 +256,50 @@ test(
               (s) => s.id === "oferta:" + other.id,
             ),
           );
+        },
+      );
+      await t.test(
+        "comparación usa candidatos reales, porcentaje trazable y no lee otra empresa",
+        async () => {
+          const result = await mutate(
+            a.a,
+            "/ia/ejecuciones",
+            body("AG-10", { necesidad_id: String(need.id) }),
+          );
+          assert.equal(result.status, 201, JSON.stringify(result.body));
+          assert.ok(result.body.datos_verificados.comparacion.some(
+            (row) => row.id === "oferta:" + publicOffer.id,
+          ));
+          assert.ok(!result.body.datos_verificados.comparacion.some(
+            (row) => row.id === "oferta:" + other.id,
+          ));
+          assert.ok(result.body.datos_verificados.criterio.includes("60 puntos"));
+          const foreign = await mutate(
+            b.a,
+            "/ia/ejecuciones",
+            body("AG-10", { necesidad_id: String(need.id) }),
+          );
+          assert.equal(foreign.status, 404);
+        },
+      );
+      await t.test(
+        "soporte consulta únicamente los casos del ámbito autorizado",
+        async () => {
+          const ownCase = await mutate(a.a, "/soporte", {
+            asunto: "Ayuda ficticia de prueba",
+            categoria: "otro",
+            descripcion: "Consulta ficticia sobre la plataforma.",
+          });
+          assert.equal(ownCase.status, 201);
+          const result = await mutate(a.a, "/ia/ejecuciones", body("AG-11", {
+            caso_id: String(ownCase.body.id),
+          }));
+          assert.equal(result.status, 201, JSON.stringify(result.body));
+          assert.equal(result.body.fuentes[0].id, "soporte:" + ownCase.body.id);
+          const foreign = await mutate(b.a, "/ia/ejecuciones", body("AG-11", {
+            caso_id: String(ownCase.body.id),
+          }));
+          assert.equal(foreign.status, 404);
         },
       );
       await t.test(
@@ -309,12 +357,12 @@ test(
           const r = await mutate(
             platform.client,
             "/ia/ejecuciones",
-            body("AG-07", { desde: "2090-01-01", hasta: "2090-01-31" }),
+            body("AG-09"),
           );
           assert.equal(r.status, 201, JSON.stringify(r.body));
           assert.equal(
-            r.body.datos_verificados.indicadores.alcance,
-            "agregados_globales_sin_empresas",
+            r.body.datos_verificados.alcance,
+            "plataforma_agregada",
           );
           assert.ok(
             !JSON.stringify(r.body.datos_verificados).includes("empresa_id"),
@@ -402,7 +450,7 @@ test(
         },
       );
       await t.test(
-        "fuentes inventadas y cifras ajenas a SQL no llegan al usuario",
+        "fuentes inventadas no llegan al usuario y AG-07 está retirado",
         async () => {
           mode = "injection";
           let r = await mutate(
@@ -412,14 +460,12 @@ test(
           );
           assert.equal(r.status, 503);
           assert.equal(r.body.error.code, "AI_RESPONSE_INVALID");
-          mode = "numbers";
           r = await mutate(
             a.a,
             "/ia/ejecuciones",
             body("AG-07", { desde: "2026-01-01", hasta: "2026-12-31" }),
           );
-          assert.equal(r.status, 503);
-          assert.equal(r.body.error.code, "AI_RESPONSE_INVALID");
+          assert.equal(r.status, 400);
           mode = "normal";
         },
       );

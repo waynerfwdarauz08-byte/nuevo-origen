@@ -63,6 +63,10 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
     next();
   };
   const ipLimit = limiter(config.ipLimit);
+  const automation = require("../services/automation.service").createAutomationService(models, config.mail || { enabled: false });
+  router.post("/workflows/entregar", limiter(30), async (req, res) =>
+    res.set("Cache-Control", "no-store").json(await automation.deliver(req.body)),
+  );
   router.use(
     require("./google.routes")({
       models,
@@ -116,6 +120,10 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
   });
   router.get("/auth/csrf", protection.issue);
   router.get("/politicas", controller.policies);
+  const bccr = require("../services/bccr.service").createBccrService();
+  router.get("/tipo-cambio/usd", limiter(30), async (req, res) =>
+    res.json(await bccr.usd()),
+  );
   router.post(
     "/auth/registro",
     protection.protect,

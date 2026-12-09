@@ -386,12 +386,12 @@ test(
             "Ahora quiero ver mis indicadores de impacto",
           );
           assert.equal(period.status, 201);
-          assert.equal(period.body.turno.especialista, "AG-07");
-          assert.equal(calls, before + 1);
+          assert.equal(period.body.turno.especialista, "AG-01");
+          assert.equal(calls, before + 2);
           const impact = await send(a.a, id, "2026-11-01 a 2026-11-30");
           assert.equal(impact.status, 201, JSON.stringify(impact.body));
-          assert.equal(impact.body.turno.especialista, "AG-07");
-          assert.equal(calls, before + 2);
+          assert.equal(impact.body.turno.especialista, "AG-01");
+          assert.equal(calls, before + 3);
           const blocked = await send(
             a.a,
             id,
@@ -399,7 +399,7 @@ test(
           );
           assert.equal(blocked.status, 503);
           assert.equal(blocked.body.error.code, "AI_CORPUS_EMPTY");
-          assert.equal(calls, before + 2);
+          assert.equal(calls, before + 3);
           const invalid = await post(a.a, `/ia/conversaciones/${id}/mensajes`, {
             clave_cliente: randomUUID(),
             pregunta: "Elegir un recurso ajeno",
@@ -409,11 +409,37 @@ test(
             },
           });
           assert.equal(invalid.status, 409);
-          assert.equal(calls, before + 2);
+          assert.equal(calls, before + 3);
         },
       );
+      await t.test("preguntas reportadas: orientación, privacidad y soporte sin inventar datos", async () => {
+        const id = (await create(a.a)).body.id;
+        const help = await send(a.a, id, "¿En qué podés ayudarme con los materiales de mi empresa?");
+        assert.equal(help.status, 201, JSON.stringify(help.body));
+        assert.match(help.body.turno.respuesta.respuesta, /Soy Nori/);
+        assert.equal(help.body.turno.respuesta.origen, "orquestador");
+        const privacy = await send(a.a, id, "Mis ofertas de cartón sirven para necesidades de otras empresas");
+        assert.equal(privacy.status, 201, JSON.stringify(privacy.body));
+        assert.match(privacy.body.turno.respuesta.respuesta, /necesidades de otras empresas son privadas/);
+        assert.equal(privacy.body.turno.respuesta.origen, "orquestador");
+        const support = await send(a.a, id, "Tengo un problema al publicar una oferta. ¿Cómo puedo pedir ayuda?");
+        assert.equal(support.status, 201, JSON.stringify(support.body));
+        assert.match(support.body.turno.respuesta.respuesta, /Abrí Soporte/);
+        assert.equal(support.body.turno.respuesta.origen, "orquestador");
+        const recall = await send(a.a, id, "¿Qué hablamos antes?");
+        assert.equal(recall.status, 201, JSON.stringify(recall.body));
+        assert.equal(recall.body.turno.especialista, "AG-01");
+        assert.deepEqual(
+          captured.at(-1).context.conversacion_previa.map((entry) => entry.usuario),
+          [
+            "¿En qué podés ayudarme con los materiales de mi empresa?",
+            "Mis ofertas de cartón sirven para necesidades de otras empresas",
+            "Tengo un problema al publicar una oferta. ¿Cómo puedo pedir ayuda?",
+          ],
+        );
+      });
       await t.test(
-        "saludo tras impacto vuelve al orquestador y omite memoria innecesaria",
+        "saludo tras impacto vuelve al orquestador con memoria autorizada",
         async () => {
           const id = (await create(a.a)).body.id;
           await send(a.a, id, "Quiero consultar mis indicadores de impacto");
@@ -424,7 +450,7 @@ test(
           const r = await send(a.a, id, "Hola");
           assert.equal(r.status, 201, JSON.stringify(r.body));
           assert.equal(r.body.turno.especialista, "AG-01");
-          assert.deepEqual(captured.at(-1).context.conversacion_previa, []);
+          assert.ok(captured.at(-1).context.conversacion_previa.length > 0);
           assert.equal(captured.at(-1).orientation, true);
         },
       );

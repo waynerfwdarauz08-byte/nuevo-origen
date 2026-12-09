@@ -160,6 +160,9 @@ module.exports = ({ models, auth, protection, limiter }) => {
     c.upload,
   );
   router.get("/indicadores", auth, period, c.indicators);
+  router.get("/estadisticas/resumen", auth, async (req, res) =>
+    res.json(await require("../services/statistics.service").createStatisticsService(models).summary(req.auth)),
+  );
   router.get("/indicadores/exportacion", auth, period, c.export);
   router.get("/seguimiento/embudo", auth, c.funnel);
   router.get(

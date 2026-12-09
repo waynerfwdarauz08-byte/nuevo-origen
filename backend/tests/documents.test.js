@@ -270,7 +270,7 @@ test(
         },
       );
       await t.test(
-        "función excluida no recupera fragmentos y AG04 exige oferta propia y guía",
+        "función excluida no recupera fragmentos y AG-02 exige oferta propia y guía",
         async () => {
           const role = await m.Rol.findOne({
               where: { codigo: "analista_impacto" },
@@ -339,7 +339,7 @@ test(
             declaracion_aprovechable: true,
           });
           const input = {
-            agente: "AG-04",
+            agente: "AG-02",
             oferta_id: String(offer.id),
             pregunta: "¿Qué verificaciones requiere aprovechar este material?",
             clave_cliente: randomUUID(),

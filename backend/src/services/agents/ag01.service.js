@@ -6,11 +6,11 @@ module.exports = (input) =>
     : input.solicitud_id
       ? "AG-06"
       : input.necesidad_id
-        ? "AG-03"
+        ? /compar|ventajas|desventajas|conviene|mejor/i.test(input.pregunta)
+          ? "AG-10"
+          : "AG-02"
         : input.oferta_id
           ? /revis|public/i.test(input.pregunta)
             ? "AG-08"
             : "AG-02"
-          : input.desde || input.hasta
-            ? "AG-07"
-            : "AG-01";
+          : "AG-01";

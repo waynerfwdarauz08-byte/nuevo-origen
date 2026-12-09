@@ -24,6 +24,8 @@ module.exports = function defineIdentity(sequelize, { Rol, Permiso }) {
       telefono: D.STRING(30),
       ubicacion_publica: required(D.STRING(160)),
       direccion_privada: D.TEXT,
+      latitud_privada: D.DECIMAL(9, 6),
+      longitud_privada: D.DECIMAL(9, 6),
       estado: required(D.STRING(30)),
     },
     timestamps("empresas"),

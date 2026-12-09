@@ -28,8 +28,11 @@ const companyDto = (e) => ({
   telefono: e.telefono || "",
   ubicacion_publica: e.ubicacion_publica,
   direccion_privada: e.direccion_privada || "",
+  latitud_privada: e.latitud_privada === null || e.latitud_privada === undefined ? null : Number(e.latitud_privada),
+  longitud_privada: e.longitud_privada === null || e.longitud_privada === undefined ? null : Number(e.longitud_privada),
 });
 function createIdentityService(m, config) {
+  const automation = require("./automation.service").createAutomationService(m, config.mail || { enabled: false });
   const now = () => new Date();
   const dummyHash = bcrypt.hash("clave-ficticia-solo-comparacion", 12);
   async function policies(transaction) {
@@ -52,7 +55,7 @@ function createIdentityService(m, config) {
       );
     return selected;
   }
-  async function issue(user, transaction) {
+  async function issue(user, transaction, eventType = "inicio_sesion", eventReference = null) {
     const expires = new Date(Date.now() + config.ttl * 1000);
     // No se almacena el token en claro. Se completa su hash dentro de la misma transacción.
     const session = await m.Sesion.create(
@@ -73,6 +76,12 @@ function createIdentityService(m, config) {
       jwtid: randomBytes(16).toString("hex"),
     });
     await session.update({ refresh_hash: hash(token) }, { transaction });
+    if (m.EventoAutomatizacion && config.mail?.enabled) await automation.enqueue({
+      tipo: eventType,
+      referencia: eventReference || `sesion:${session.id}`,
+      usuarioId: user.id,
+      transaction,
+    });
     return { token, expires };
   }
   async function register(data, options = {}) {
@@ -145,7 +154,7 @@ function createIdentityService(m, config) {
           { transaction },
         );
         if (options.beforeIssue) await options.beforeIssue(user, transaction);
-        return issue(user, transaction);
+        return issue(user, transaction, "bienvenida", `registro:${user.id}`);
       };
       return await (options.transaction
         ? work(options.transaction)

@@ -528,3 +528,28 @@
   font-size: 0.9rem;
   line-height: 1.6;
 }
+.nori-comparison {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sage);
+  color: var(--moss);
+}
+.nori-comparison > ul {
+  display: grid;
+  gap: 0.85rem;
+  padding-left: 1.25rem;
+}
+.nori-comparison > ul > li {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--warm);
+}
+.nori-comparison h4 { margin: 0 0 0.4rem; }
+.nori-comparison-note { margin-block: 0.6rem 1rem; font-size: 0.9rem; }
+:root[data-theme="dark"] .nori-comparison > ul > li {
+  background: #202b24;
+  color: #e0eadf;
+}

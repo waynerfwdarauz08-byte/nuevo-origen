@@ -337,6 +337,92 @@
   :is(a, button, input, select, textarea, summary):focus-visible {
   outline-color: #ffe09b;
 }
+
+/* Distinct surface levels keep the dark interface legible across modules. */
+:root[data-theme="dark"] {
+  --surface-page: #111a15;
+  --surface-header: #1a2920;
+  --surface-card: #203126;
+  --surface-raised: #2b4232;
+  --ink-strong: #f4f5e9;
+  --ink-muted: #c0d0bd;
+  --accent-warm: #edc69f;
+  --moss: var(--ink-strong);
+  --warm: var(--surface-page);
+  --sage: var(--surface-raised);
+  --line: #809982;
+  --muted: var(--ink-muted);
+  background: var(--surface-page);
+  color: var(--ink-strong);
+}
+:root[data-theme="dark"] body { background: var(--surface-page); }
+:root[data-theme="dark"] :is(.site-header, .site-footer, .mobile-nav) {
+  background: var(--surface-header);
+  color: var(--ink-strong);
+}
+:root[data-theme="dark"] :is(.workspace-content, .identity-card, .team-card, .material-card, .support-case, .document-card, .agent-result, .chat-main, .nori-chat) {
+  background: var(--surface-card);
+  color: var(--ink-strong);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(.workspace-sidebar, .workspace-navigation) {
+  background: transparent;
+}
+:root[data-theme="dark"] :is(.workspace-nav a, .desktop-nav a, .mobile-nav a) {
+  color: var(--ink-strong);
+}
+:root[data-theme="dark"] .workspace-nav a:hover:not(.active) {
+  background: var(--surface-raised);
+  color: var(--ink-strong);
+}
+:root[data-theme="dark"] .workspace-nav a.active {
+  background: #bddaa9;
+  color: #122219;
+  border-color: #bddaa9;
+}
+@media (max-width: 1023px) {
+  :root[data-theme="dark"] .workspace-nav.is-open {
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+  }
+}
+:root[data-theme="dark"] :is(.workspace .identity-form fieldset, .workspace .draft-notice, .document-upload, .document-approval, .nori-context-fields, .chat-message--mine) {
+  background: var(--surface-raised);
+  color: var(--ink-strong);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(.workspace .team-card, .workspace .identity-card, .workspace .material-card) {
+  background: var(--surface-card);
+}
+:root[data-theme="dark"] :is(.workspace .workspace-sections-toggle, .workspace button:not(.button):not(.text-button), .nori-suggestion, .nori-history-item) {
+  background: #314a38;
+  color: var(--ink-strong);
+  border-color: #8da88d;
+}
+:root[data-theme="dark"] :is(.workspace .workspace-sections-toggle, .workspace button:not(.button):not(.text-button), .nori-suggestion, .nori-history-item):hover:not(:disabled) {
+  background: #3b5b44;
+  color: #fff;
+}
+:root[data-theme="dark"] :is(.workspace input, .workspace textarea, .workspace select, .identity-form input, .identity-form textarea, .identity-form select) {
+  background: #17251d;
+  color: var(--ink-strong);
+  border-color: #8da88d;
+}
+:root[data-theme="dark"] :is(.workspace input, .workspace textarea, .workspace select, .identity-form input, .identity-form textarea, .identity-form select):focus-visible {
+  border-color: var(--accent-warm);
+}
+:root[data-theme="dark"] :is(.workspace-identity div > span, .material-card__meta, .document-meta, .nori-meta, .presentation-note) {
+  color: var(--ink-muted);
+}
+:root[data-theme="dark"][data-contrast="true"] {
+  --surface-page: #080d09;
+  --surface-header: #0c130e;
+  --surface-card: #101c13;
+  --surface-raised: #1b3020;
+  --line: #c2d3bf;
+}
 @media (max-width: 480px) {
   .reader-toolbar {
     gap: 8px;

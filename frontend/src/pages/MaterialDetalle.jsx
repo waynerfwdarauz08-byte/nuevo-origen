@@ -5,6 +5,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
 import { labels } from "../components/MaterialCard";
+import ExchangeRateNotice from "../components/ExchangeRateNotice";
 export default function MaterialDetalle() {
   const { id } = useParams(),
     { session } = useSession(),
@@ -109,6 +110,7 @@ export default function MaterialDetalle() {
                   );
                 })}
               </dl>
+              {offer.modalidad === "venta" && offer.moneda === "USD" && <ExchangeRateNotice />}
               <p>
                 {uiText("Publicado por")}{" "}
                 <Link to={"/empresas/" + offer.empresa.id}>

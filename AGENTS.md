@@ -379,6 +379,21 @@ multilingüe fijado se ejecuta sin red en el backend y produce 512 dimensiones.
 No mezclar fragmentos indexados con modelos distintos. Su capacidad en Render,
 calidad semántica y documentos reales continúan pendientes de verificación.
 
+ADR 0037 amplía la memoria inmediata de Nori a ocho turnos completados y
+18 000 bytes, incluidas aclaraciones del orquestador. Revalidar permisos y
+fuentes antes de recuperar cada turno. El historial conversacional orienta la
+continuidad, pero no acredita hechos; los datos materiales y documentales
+requieren fuentes actuales. La calidad de Groq se revisa manualmente.
+
+ADR 0036 reorganiza los ocho agentes: AG-02 reúne materiales, compatibilidad
+y aprovechamiento; AG-03/04/07 quedan históricos; AG-09 atiende solo a
+administración de plataforma, AG-10 compara materiales con criterios visibles
+y AG-11 orienta sobre soporte autorizado. Nori conserva la coordinación.
+El mapa público expone únicamente ubicaciones provinciales aproximadas de
+empresas publicadas. BCCR requiere token REST válido antes de mostrar cifras.
+Los tres workflows n8n se prueban en instancia local aislada y quedan
+pendientes de alojamiento y entrega real antes de declararlos productivos.
+
 Cada función se considera terminada cuando:
 - Tiene comportamiento real.
 - Persiste cuando corresponde.

@@ -36,6 +36,7 @@ module.exports = function defineModels(sequelize) {
     ...require("./announcements")(sequelize),
     ...require("./google")(sequelize),
     ...require("./mail")(sequelize),
+    ...require("./automation")(sequelize),
   };
   complete.Notificacion.belongsTo(complete.AvisoPlataforma, {
     as: "aviso_plataforma",

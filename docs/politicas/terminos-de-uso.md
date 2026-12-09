@@ -1,8 +1,11 @@
 # Términos de uso — Nuevo Origen
 
-Versión: 0.1
+Versión editorial: borrador 0.2 (sin vigencia ni aceptación en el sitio)
 Estado: BORRADOR NO PUBLICABLE
 Fecha: 2026-11-24
+
+Revisión 2026-12-08: texto editorial para revisión humana. La versión
+almacenada en la aplicación no cambia hasta su aprobación y publicación.
 
 ## 1. Identificación
 
@@ -61,6 +64,15 @@ resistencia, aptitud técnica ni cumplimiento normativo.
 
 Las decisiones requieren revisión humana.
 Aplican los límites descritos en la política de uso de IA.
+Nori coordina especialistas autorizados; las comparaciones y porcentajes son
+orientativos y dependen de datos declarados, criterios visibles y fuentes
+vigentes. Ningún porcentaje certifica aptitud ni representa una probabilidad.
+
+Si una oferta o acuerdo usa dólares, el BCCR puede proporcionar tasas de
+compra y venta fechadas como referencia. Nuevo Origen no procesa pagos ni
+convierte automáticamente el precio pactado: las partes deben confirmar la
+tasa, fecha y condiciones aplicables. El mapa público muestra provincias
+aproximadas y no identifica direcciones de instalaciones.
 
 ## 7. Moderación
 
@@ -88,6 +100,9 @@ La baja empresarial requiere facultad suficiente y evaluación
 de acuerdos abiertos y datos compartidos.
 
 Aplican los procedimientos de privacidad y conservación.
+Una solicitud de eliminación inicia revisión de identidad y alcance. No
+implica borrado inmediato de acuerdos, entregas o evidencia compartida; los
+plazos y excepciones requieren una política de conservación aprobada.
 
 ## 10. Disponibilidad y responsabilidad
 

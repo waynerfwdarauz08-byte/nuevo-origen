@@ -2,25 +2,25 @@ const { IdentityError } = require("../identity.service");
 const fail = (status, code, message) => {
   throw new IdentityError(status, code, message);
 };
-const names = [
-  "Orquestador",
-  "Caracterización de materiales",
-  "Compatibilidad",
-  "Aprovechamiento",
-  "Asistente documental RAG",
-  "Seguimiento de acuerdos",
-  "Analista de impacto",
-  "Revisor de publicaciones",
-];
+const names = {
+  "AG-01": "Nori · Orquestador",
+  "AG-02": "Materiales: ficha, compatibilidad y aprovechamiento",
+  "AG-05": "Asistente documental RAG",
+  "AG-06": "Seguimiento de acuerdos",
+  "AG-08": "Revisor de publicaciones",
+  "AG-09": "Administración de plataforma",
+  "AG-10": "Comparación de materiales",
+  "AG-11": "Soporte de la plataforma",
+};
 const permissions = {
   "AG-01": ["ag01.usar"],
   "AG-02": ["ag02.usar"],
-  "AG-03": ["ag03.usar"],
-  "AG-04": ["ag04.usar"],
   "AG-05": ["ag05.usar"],
   "AG-06": ["ag06.usar"],
-  "AG-07": ["ag07.empresa", "ag07.global"],
   "AG-08": ["ag08.borrador", "ag08.caso"],
+  "AG-09": ["ag09.global"],
+  "AG-10": ["ag10.usar"],
+  "AG-11": ["ag11.usar"],
 };
 const has = (auth, code) =>
   permissions[code]?.some((p) => auth.permissions.includes(p));
@@ -29,9 +29,9 @@ const catalog = (auth) =>
     .filter((code) => has(auth, code))
     .map((codigo) => ({
       codigo,
-      nombre: names[Number(codigo.slice(-1)) - 1],
+      nombre: names[codigo],
       disponible: true,
-      motivo: ["AG-04", "AG-05"].includes(codigo)
+      motivo: ["AG-02", "AG-05", "AG-09"].includes(codigo)
         ? "Requiere modelo local preparado y documentos vigentes autorizados."
         : null,
     }));
@@ -55,13 +55,13 @@ function createTools(m) {
     await require("../ai-administration.service").enabled(m, selected);
     const permittedFields = {
       "AG-01": [],
-      "AG-02": ["oferta_id"],
-      "AG-03": ["necesidad_id"],
-      "AG-04": ["oferta_id"],
+      "AG-02": ["oferta_id", "necesidad_id"],
       "AG-05": [],
       "AG-06": ["solicitud_id"],
-      "AG-07": ["desde", "hasta"],
       "AG-08": ["oferta_id", "caso_id"],
+      "AG-09": [],
+      "AG-10": ["necesidad_id"],
+      "AG-11": ["caso_id"],
     }[selected];
     for (const field of [
       "oferta_id",
@@ -77,19 +77,23 @@ function createTools(m) {
           "AI_CONTEXT_INVALID",
           "Combinación de campos no permitida para este agente.",
         );
+    if (selected === "AG-02" && Boolean(input.oferta_id) === Boolean(input.necesidad_id))
+      fail(400, "AI_CONTEXT_REQUIRED", "Elegí una oferta o una necesidad propia, solo una.");
     let sources = [],
       extra = {};
-    if (["AG-04", "AG-05"].includes(selected)) {
+    const question = input.pregunta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const useGuides = selected === "AG-02" && Boolean(input.oferta_id) && /ideas.*(uso|aprovech)|alternativa.*uso|para que.*(sirve|us)|que.*hacer.*(material|madera|carton|tela)|usos.*material|aprovechar.*material|verificaciones.*aprovechar/.test(question);
+    if (["AG-05"].includes(selected) || useGuides) {
       const documents = require("../documents.service").createDocumentsService(
         m,
       );
       sources = await documents.retrieve(
         auth,
         input.pregunta,
-        selected === "AG-04" ? "guia" : undefined,
+        useGuides ? "guia" : undefined,
         embeddingCache,
       );
-      if (selected === "AG-04") {
+      if (useGuides) {
         if (!input.oferta_id)
           fail(400, "AI_CONTEXT_REQUIRED", "Seleccioná una oferta propia.");
         const own = await require("./ag02.service")(
@@ -120,16 +124,16 @@ function createTools(m) {
           catalog(auth),
         ),
       ];
-    if (selected === "AG-02") {
-      ({ sources, extra } = await require("./ag02.service")(
+    if (selected === "AG-02" && input.necesidad_id) {
+      ({ sources, extra } = await require("./ag03.service")(
         m,
         { materials, operations, source },
         auth,
         input,
       ));
     }
-    if (selected === "AG-03") {
-      ({ sources, extra } = await require("./ag03.service")(
+    if (selected === "AG-02" && input.oferta_id && !useGuides) {
+      ({ sources, extra } = await require("./ag02.service")(
         m,
         { materials, operations, source },
         auth,
@@ -144,14 +148,6 @@ function createTools(m) {
         input,
       ));
     }
-    if (selected === "AG-07") {
-      ({ sources, extra } = await require("./ag07.service")(
-        m,
-        { materials, operations, source },
-        auth,
-        input,
-      ));
-    }
     if (selected === "AG-08") {
       ({ sources, extra } = await require("./ag08.service")(
         m,
@@ -160,6 +156,18 @@ function createTools(m) {
         input,
       ));
     }
+    if (selected === "AG-09")
+      ({ sources, extra } = await require("./ag09.service")(
+        m, { source }, auth, input, embeddingCache,
+      ));
+    if (selected === "AG-10")
+      ({ sources, extra } = await require("./ag10.service")(
+        m, { materials, operations, source }, auth, input,
+      ));
+    if (selected === "AG-11")
+      ({ sources, extra } = await require("./ag11.service")(
+        m, { source }, auth, input,
+      ));
     return { selected, sources, extra };
   }
   return { prepare };

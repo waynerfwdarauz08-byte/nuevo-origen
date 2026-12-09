@@ -9,6 +9,7 @@ export default function PrivateNav() {
     company = Boolean(session.empresa);
   const links = [
     ["/mi-espacio", company ? "Mi perfil y empresa" : "Mi cuenta", true],
+    ["/mi-espacio/mapa", "Mapa de empresas"],
     ...(company && has("materiales.leer")
       ? [
           ["/mi-espacio/ofertas", "Ofertas"],
@@ -22,8 +23,10 @@ export default function PrivateNav() {
         ]
       : []),
     ...(has("indicadores.operativos") || has("reportes.exportar")
-      ? [["/mi-espacio/indicadores", "Indicadores"]]
+      ? [["/mi-espacio/estadisticas", "Estadísticas"], ["/mi-espacio/indicadores", "Indicadores"]]
       : []),
+    ...(!company && session.roles.includes("administrador_plataforma") && has("plataforma.configurar")
+      ? [["/mi-espacio/estadisticas", "Estadísticas"]] : []),
     ...(has("equipo.gestionar") ? [["/mi-espacio/equipo", "Equipo"]] : []),
     ...(has("categorias.gestionar")
       ? [["/mi-espacio/catalogos", "Catálogos"]]

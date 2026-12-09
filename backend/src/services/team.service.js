@@ -668,7 +668,7 @@ function createTeamService(m, identity, config) {
               },
               transaction,
             );
-            return identity.issue(user, transaction);
+            return identity.issue(user, transaction, "invitacion_aceptada", `invitacion:${invite.id}`);
           },
         );
       } catch (error) {

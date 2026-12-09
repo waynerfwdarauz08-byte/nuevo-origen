@@ -13,6 +13,7 @@ const PoliticaLocal = lazy(() => import("../pages/PoliticaLocal.jsx"));
 const Equipo = lazy(() => import("../pages/Equipo.jsx"));
 const AceptarInvitacion = lazy(() => import("../pages/AceptarInvitacion.jsx"));
 const Catalogo = lazy(() => import("../pages/Catalogo.jsx"));
+const MapaEmpresas = lazy(() => import("../pages/MapaEmpresas.jsx"));
 const MaterialDetalle = lazy(() => import("../pages/MaterialDetalle.jsx"));
 const EmpresaPublica = lazy(() => import("../pages/EmpresaPublica.jsx"));
 const MisMateriales = lazy(() => import("../pages/MisMateriales.jsx"));
@@ -35,6 +36,7 @@ const SolicitudDetalle = lazy(() =>
 );
 const AcuerdoDetalle = lazy(() => import("../pages/AcuerdoDetalle.jsx"));
 const Indicadores = lazy(() => import("../pages/Indicadores.jsx"));
+const Estadisticas = lazy(() => import("../pages/Estadisticas.jsx"));
 const Incidencias = lazy(() => import("../pages/Incidencias.jsx"));
 const Derechos = lazy(() => import("../pages/Derechos.jsx"));
 const Recuperacion = lazy(() =>
@@ -61,6 +63,7 @@ export default function AppRouter() {
             <Route index element={<Inicio />} />
             <Route path="estado" element={<Estado />} />
             <Route path="catalogo" element={<Catalogo />} />
+            <Route path="mapa" element={<MapaEmpresas />} />
             <Route path="materiales/:id" element={<MaterialDetalle />} />
             <Route path="empresas/:id" element={<EmpresaPublica />} />
             <Route path="acceso" element={<Acceso />} />
@@ -95,6 +98,8 @@ export default function AppRouter() {
                 element={<AcuerdoDetalle />}
               />
               <Route path="mi-espacio/indicadores" element={<Indicadores />} />
+              <Route path="mi-espacio/estadisticas" element={<Estadisticas />} />
+              <Route path="mi-espacio/mapa" element={<MapaEmpresas />} />
               <Route
                 path="mi-espacio/avisos"
                 element={<Navigate to="/mi-espacio?notificaciones=1" replace />}

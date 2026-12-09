@@ -74,9 +74,12 @@ export default function Catalogo() {
             )}
           </p>
         </div>
-        <Link className="button" to="/mi-espacio/ofertas/nueva">
-          {uiText("Publicar material")}
-        </Link>
+        <div className="operation-actions">
+          <Link className="button secondary" to="/mapa">Ver mapa de empresas</Link>
+          <Link className="button" to="/mi-espacio/ofertas/nueva">
+            {uiText("Publicar material")}
+          </Link>
+        </div>
       </div>
       {meta && (
         <form

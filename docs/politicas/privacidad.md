@@ -1,7 +1,13 @@
 # Política de privacidad — Nuevo Origen
 
-Versión: 0.1
+Versión editorial: borrador 0.2 (sin vigencia ni aceptación en el sitio)
 Estado: BORRADOR NO PUBLICABLE
+
+Revisión 2026-12-08: se contrastó el borrador con ADR 0015, 0018, 0020,
+0027, 0030, 0032–0036 y el despliegue académico. Los textos de política
+almacenados en la base conservan su versión anterior hasta aprobación y
+publicación controlada. Este documento no sustituye revisión jurídica frente
+a la [Ley 8968](https://pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/L/2010-2019/2010-2014/2011/1153F/DCEF7.HTML).
 
 Actualización técnica ADR 0032, aún sin proveedor de correo: recuperación opcional
 preparada mediante SMTP. Si se habilita, se encola dirección cifrada y se genera
@@ -78,16 +84,38 @@ acceso limitado por empresa, participación y función.
 
 La ubicación exacta no será pública por defecto.
 
+En el registro local se solicita provincia pública, dirección escrita privada y
+un punto elegido en el mapa. La dirección y las coordenadas se guardan en la
+empresa y solo se devuelven al perfil empresarial autorizado; los mapas de
+catálogo y administración muestran puntos provinciales aproximados. Las
+empresas existentes pueden no tener coordenadas. El rango validado para el
+punto no acredita que esté dentro de un límite cantonal o provincial exacto.
+
 ## 6. IA y servicios externos
 
 El contexto enviado a IA debe limitarse a información necesaria
 y autorizada.
 
-Proveedores, países o regiones y condiciones de tratamiento:
-PENDIENTES DE DEFINICIÓN.
+En la demostración académica, la interfaz se aloja en Vercel, el backend en
+Render y PostgreSQL y los archivos privados en Supabase. El acceso opcional
+con Google envía al proveedor los datos necesarios para autenticar; la
+recuperación por correo preparada usa Gmail API únicamente para enviar el
+enlace, cuando el transporte se habilite. El asistente Groq recibe la pregunta
+y el contexto autorizado que el usuario solicita; su clave vive en backend y
+la confirmación de retención cero corresponde a la configuración de la cuenta,
+no a este texto. Los embeddings se calculan en backend sin enviar el documento
+a un segundo proveedor de IA. El mapa opcional de OpenStreetMap recibirá
+solicitudes de teselas desde el navegador, con la referencia de la página y
+datos técnicos propios de una conexión web; los puntos visibles representan
+provincias públicas aproximadas. BCCR recibirá consultas de indicadores
+económicos desde backend cuando se configure su token, sin datos de cuentas.
 
-No afirmar que los proveedores no conservan datos ni los utilizan
-para entrenamiento sin verificar las condiciones contratadas.
+Las ubicaciones de tratamiento, condiciones contractuales y plazos de cada
+proveedor requieren revisión y registro antes de aprobar esta política. n8n y
+otros workflows no se describen como activados hasta verificar su despliegue.
+
+No afirmar que los proveedores no conservan datos ni los utilizan para
+entrenamiento sin verificar las condiciones aplicables a la cuenta real.
 
 ## 7. Conservación
 
@@ -117,8 +145,16 @@ Canal y procedimiento definitivo: PENDIENTES.
 El diseño contempla control de acceso, protección de credenciales,
 validación, registros depurados y recuperación.
 
-Antes de publicar, sustituir esta descripción por controles
-implementados y verificados.
+La implementación observada guarda contraseñas mediante hash bcrypt, sesiones
+con identificadores derivados y cookies HttpOnly/Secure/SameSite bajo HTTPS;
+protege peticiones de cambio con CSRF y verifica permisos por empresa en el
+backend. Supabase [declara cifrado en reposo y tránsito](https://supabase.com/security);
+la configuración de conexión de esta aplicación exige TLS.
+Los campos individuales de perfiles, mensajes y documentos no tienen cifrado
+general por campo: un rol SQL autorizado puede leerlos. La revisión de
+necesidad y gestión de claves para cifrado adicional sigue pendiente antes de
+uso con datos privados reales. Las cuentas y operaciones actuales son de
+demostración con datos ficticios según el responsable.
 
 No prometer seguridad absoluta.
 

@@ -8,14 +8,14 @@ import { agentName, userError } from "../services/userMessages";
 import { statusLabel } from "../services/presentation";
 import "../styles/documents.css";
 const agents = [
-  "Nori · Ayuda general",
-  "Caracterización",
-  "Compatibilidad",
-  "Aprovechamiento",
-  "Documentos",
-  "Acuerdos",
-  "Impacto",
-  "Publicaciones",
+  ["AG-01", "Nori · Coordinación"],
+  ["AG-02", "Materiales, compatibilidad y aprovechamiento"],
+  ["AG-05", "Documentos"],
+  ["AG-06", "Acuerdos y seguimiento"],
+  ["AG-08", "Publicaciones y moderación"],
+  ["AG-09", "Administración de plataforma"],
+  ["AG-10", "Comparación de materiales"],
+  ["AG-11", "Soporte"],
 ];
 export default function SupervisionIA() {
   const { session } = useSession(),
@@ -134,8 +134,7 @@ export default function SupervisionIA() {
             </label>
             <fieldset disabled={busy}>
               <legend>{uiText("Asistentes disponibles")}</legend>
-              {agents.map((name, i) => {
-                const code = "AG-0" + (i + 1);
+              {agents.map(([code, name]) => {
                 return (
                   <label className="documents-role" key={code}>
                     <input
@@ -150,7 +149,7 @@ export default function SupervisionIA() {
                         })
                       }
                     />
-                    {name}
+                    {uiText(name)}
                   </label>
                 );
               })}

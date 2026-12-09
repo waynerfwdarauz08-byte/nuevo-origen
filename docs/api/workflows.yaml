@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info: { title: Automatizaciones de correo, version: 0.1.0 }
+paths:
+  /api/workflows/entregar:
+    post:
+      summary: Entrega interna de evento confirmado por n8n
+      description: >-
+        Requiere ID, tipo, intento y firma HMAC de un evento en estado
+        procesando. La firma es de un solo intento; un evento enviado no se
+        vuelve a entregar. La cola SQL y el transporte de correo quedan en
+        backend. No llamar desde el navegador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, tipo, intento, firma]
+              properties:
+                id: { type: string, pattern: '^[1-9]\d{0,17}$' }
+                tipo: { type: string, enum: [bienvenida, inicio_sesion, invitacion_aceptada] }
+                intento: { type: integer, minimum: 1, maximum: 3 }
+                firma: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        "200": { description: Correo aceptado o evento descartado por cuenta inactiva }
+        "403": { description: Firma o estado rechazado }
+        "429": { description: Límite de solicitudes }
+        "503": { description: Transporte no disponible o entrega fallida }

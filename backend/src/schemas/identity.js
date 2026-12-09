@@ -6,7 +6,7 @@ const password = z
   .min(12)
   .max(72)
   .refine((value) => Buffer.byteLength(value, "utf8") <= 72);
-const empresa = z
+const empresaBase = z
   .object({
     nombre: text(150),
     sector: text(80),
@@ -15,8 +15,14 @@ const empresa = z
     telefono: text(30, 0).optional(),
     ubicacion_publica: text(160),
     direccion_privada: text(4000, 0).optional(),
+    latitud_privada: z.number().min(8).max(11.5).optional(),
+    longitud_privada: z.number().min(-86).max(-82).optional(),
   })
   .strict();
+const withCompletePoint = (schema) => schema.refine((value) =>
+  (value.latitud_privada === undefined) === (value.longitud_privada === undefined),
+  { message: "Seleccioná un punto completo en el mapa." });
+const empresa = withCompletePoint(empresaBase);
 const policy = z
   .object({
     tipo: z.enum(["terminos", "privacidad"]),
@@ -43,8 +49,7 @@ const login = z
   })
   .strict();
 const perfil = z.object({ nombre: text(120) }).strict();
-const perfilEmpresa = empresa
-  .partial()
+const perfilEmpresa = withCompletePoint(empresaBase.partial())
   .refine((v) => Object.keys(v).length > 0);
 function validate(schema) {
   return (req, res, next) => {

@@ -1,0 +1,64 @@
+{
+  "name": "Bienvenida tras registro confirmado",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nuevo-origen-bienvenida",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "bienvenida-webhook",
+      "webhookId": "7f61f4c1-bc0a-4de9-9db4-e7896a150001",
+      "name": "Evento confirmado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/api/workflows/entregar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "bienvenida-deliver",
+      "name": "Entregar correo desde backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Evento confirmado": {
+      "main": [
+        [
+          {
+            "node": "Entregar correo desde backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

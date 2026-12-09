@@ -1,5 +1,14 @@
 # PLAN.md — Plan de implementación
 
+Actualización 2026-12-09, ADR 0036: se prepara localmente el catálogo de
+ocho agentes reorganizados, mapa provincial ficticio, consulta BCCR
+condicionada a token REST y tres workflows n8n con cola SQL. El siguiente
+cierre requiere pruebas finales de regresión, revisión visual y documentos
+coherentes. No desplegar esta rama mientras el correo de recuperación de
+Render siga sin confirmación y los workflows no tengan alojamiento y entrega
+real verificados. Política de conservación, texto legal final y corpus
+académico siguen pendientes. Ver TASKS.md para evidencia diferenciada.
+
 Fecha base: 2026-11-24
 Actualización 2026-12-08: ADR 0035 adopta en desarrollo un motor de embeddings
 estático multilingüe de 512 dimensiones para reducir memoria en Render Free.

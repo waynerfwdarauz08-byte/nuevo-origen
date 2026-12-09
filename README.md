@@ -5,6 +5,49 @@ JavaScript/JSX, backend Express y persistencia **exclusivamente PostgreSQL con
 Sequelize**. Construcción técnica desde cero con el prototipo de AI Studio como
 referencia visual; sin reutilización de su código.
 
+## Estadísticas y mapa privado — cambios locales
+
+La ruta `/mi-espacio/mapa` conserva el panel lateral; `/mapa` sigue siendo la
+vista pública. El panel se contrae o expande con un botón y recuerda esta
+preferencia visual en el navegador. `/mi-espacio/estadisticas` consulta datos
+persistidos de la empresa de la sesión o agregados de plataforma autorizados:
+publicaciones por estado, actividad mensual, acuerdos y entregas. «Ofertas de
+venta con entrega» no implica pago comprobado. Las cifras nunca suman cantidades
+de unidades de material incompatibles. No requiere migración adicional.
+
+## Cambios locales en preparación — 2026-12-08
+
+ADR 0036 reorganiza los ocho agentes activos: Nori coordina el especialista
+unificado de materiales y los de documentos, seguimiento, moderación,
+administración de plataforma, comparación de materiales y soporte. Los
+identificadores históricos AG-03, AG-04 y AG-07 no aceptan consultas nuevas.
+La comparación usa ofertas publicadas y una fórmula orientativa visible;
+no certifica aptitud de materiales.
+
+El mapa público usa OpenStreetMap con ubicaciones provinciales aproximadas de empresas
+activas con ofertas publicadas. En administración, «Mapa de empresas» muestra
+todas las empresas activas, incluso sin oferta o provincia reconocible, y resume
+cantidades por provincia. Nunca muestra la dirección privada ni enlaza un perfil
+público inexistente. Durante el registro se elige la provincia pública y se marca
+un punto en el mapa, con alternativa de coordenadas por teclado; la dirección
+escrita y el punto exacto se guardan como datos privados de la empresa. Para la
+base local existente, aplicar `npm run db:migrate:postgres` desde `backend/`
+antes de usar el nuevo registro. Las empresas anteriores conservan coordenadas
+nulas hasta que se actualicen. El modo oscuro tiene superficies y variantes de
+botones revisadas localmente; la aceptación visual integral sigue pendiente.
+La referencia BCCR para USD se consulta desde
+el backend con los indicadores 317/318, pero aún requiere un token REST real;
+sin él no se muestra una cifra ficticia. Ver
+[configuración BCCR](docs/gobernanza/configurar-bccr.md).
+
+Los tres [workflows n8n](workflows/README.md) se prepararon para una instancia
+local aislada. El backend registra sus eventos en PostgreSQL; el trabajador
+se ejecuta por separado y no está desplegado. Las políticas y términos
+actualizados en `docs/politicas/` son borradores editoriales, pendientes de
+revisión y publicación versionada. El correo de recuperación en Render sigue
+deshabilitado según la última comprobación del endpoint público; el acceso
+con Google no lo sustituye. Nada de esta entrega está publicado aún.
+
 ## Estado productivo — 2026-12-07
 
 Supabase: 50 tablas del sistema, roles/permisos y catálogos iniciales aplicados;
@@ -61,8 +104,9 @@ MySQL dejó de ser un motor de la aplicación: controlador y comandos retirados,
 instancia aislada detenida. Sus datos anteriores se conservaron inactivos para
 recuperación; no se modificó MySQL80 ni se borraron bases ajenas.
 
-No hay despliegue público. Supabase, Render, Vercel, correo, Drive y workflows
-n8n siguen pendientes de configuración y verificación.
+En esa fecha no había despliegue público. La situación posterior de
+Supabase, Render y Vercel está arriba; Drive y workflows n8n productivos
+siguen pendientes de configuración y verificación.
 Las políticas locales continúan como borradores.
 
 RAG con Groq: **Documentos de mi empresa** y **Documentación de Nuevo Origen**

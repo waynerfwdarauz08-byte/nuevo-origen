@@ -77,6 +77,12 @@ module.exports = ({ models, identity, auth, protection, limiter }) => {
     c.mappings,
   );
   router.get("/catalogo/ofertas", parseQuery, c.publicList);
+  router.get("/catalogo/mapa", async (req, res) =>
+    res.json(await require("../services/public-map.service").createPublicMapService(models).list()),
+  );
+  router.get("/administracion/mapa", auth, platform, async (req, res) =>
+    res.json(await require("../services/public-map.service").createPublicMapService(models).list({ includeAllActive: true })),
+  );
   router.get("/catalogo/ofertas/:id", ids, c.publicGet);
   router.get("/catalogo/ofertas/:id/fotos/:fileId", ids, c.photo(true));
   router.get("/catalogo/empresas/:id", ids, c.publicCompany);

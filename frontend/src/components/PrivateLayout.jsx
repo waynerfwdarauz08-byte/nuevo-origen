@@ -1,5 +1,5 @@
 import { uiText } from "../services/i18n.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useSession } from "./SessionProvider";
 import PrivateNav from "./PrivateNav";
@@ -9,6 +9,17 @@ export default function PrivateLayout({ children }) {
     { pathname } = useLocation(),
     content = useRef(null),
     previous = useRef(pathname);
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem("nuevo-origen-menu-compacto") === "true"; }
+    catch { return false; }
+  });
+  function toggleSidebar() {
+    setCompact((value) => {
+      const next = !value;
+      try { localStorage.setItem("nuevo-origen-menu-compacto", String(next)); } catch { /* Preferencia opcional. */ }
+      return next;
+    });
+  }
   useEffect(() => {
     if (previous.current !== pathname) {
       previous.current = pathname;
@@ -21,8 +32,10 @@ export default function PrivateLayout({ children }) {
     }
   }, [pathname]);
   return (
-    <div className="workspace">
+    <div className={"workspace" + (compact ? " workspace--compact" : "")}>
       <aside className="workspace-sidebar">
+        <button type="button" className="workspace-collapse" onClick={toggleSidebar} aria-expanded={!compact} aria-controls="workspace-sidebar-sections" aria-label={uiText(compact ? "Expandir menú lateral" : "Contraer menú lateral")}>{compact ? "»" : "«"}<span>{uiText(compact ? "Expandir menú" : "Contraer menú")}</span></button>
+        <div id="workspace-sidebar-sections" className={compact ? "workspace-sidebar-sections is-compact" : "workspace-sidebar-sections"}>
         <div className="workspace-identity">
           <span className="workspace-avatar" aria-hidden="true">
             {session.usuario.nombre.slice(0, 1).toUpperCase()}
@@ -35,6 +48,7 @@ export default function PrivateLayout({ children }) {
           </div>
         </div>
         <PrivateNav />
+        </div>
       </aside>
       <div
         className="workspace-content"

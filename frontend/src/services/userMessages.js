@@ -30,6 +30,14 @@ const errors = {
     "Nori no pudo dar una respuesta confiable. Probá aclarando la pregunta o revisando los documentos disponibles.",
   AI_RESPONSE_INCOMPLETE:
     "La respuesta de Nori quedó incompleta. Podés intentar nuevamente.",
+  AI_CONTEXT_REQUIRED:
+    "Falta seleccionar una oferta, necesidad o solicitud propia para esta consulta.",
+  AI_NEED_INACTIVE:
+    "La necesidad elegida debe estar activa para buscar opciones.",
+  AI_BUSY:
+    "Nori todavía está preparando otra respuesta. Esperá un momento.",
+  AI_QUOTA:
+    "Alcanzaste el límite diario de consultas de Nori.",
   CSRF_REJECTED:
     "La verificación de seguridad venció. Actualizá la página y volvé a intentar.",
 };
@@ -42,12 +50,12 @@ export function userError(
 const agents = {
   "AG-01": "Nori",
   "AG-02": "Caracterización de materiales",
-  "AG-03": "Compatibilidad",
-  "AG-04": "Aprovechamiento",
   "AG-05": "Consulta de documentos",
   "AG-06": "Seguimiento de acuerdos",
-  "AG-07": "Análisis de impacto",
   "AG-08": "Revisión de publicaciones",
+  "AG-09": "Administración de plataforma",
+  "AG-10": "Comparación de materiales",
+  "AG-11": "Soporte",
 };
 export const agentName = (code) => uiText(agents[code] || "Asistencia de Nori");
 export function readableFinding(text) {

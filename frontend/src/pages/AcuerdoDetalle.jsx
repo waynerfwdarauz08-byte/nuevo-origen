@@ -1,6 +1,7 @@
 import { dateLocale } from "../services/i18n.js";
 import { uiText } from "../services/i18n.js";
 import StatusBadge from "../components/StatusBadge";
+import ExchangeRateNotice from "../components/ExchangeRateNotice";
 import { ReportarIncidencia } from "./Incidencias";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -399,6 +400,7 @@ export default function AcuerdoDetalle() {
               lineas: data.lineas,
             }}
           />
+          {data.modalidad === "venta" && data.lineas.some((line) => line.moneda === "USD") && <ExchangeRateNotice />}
           {["confirmado", "entrega_pendiente"].includes(data.estado) &&
             data.lineas.some(
               (l) => l.cantidad_pendiente_registro !== "0.000",

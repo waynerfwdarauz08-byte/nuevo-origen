@@ -1,5 +1,149 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Estadísticas y mapa dentro del espacio privado — 2026-12-09
+
+- [x] `/mi-espacio/mapa` mantiene el panel lateral; `/mapa` público permanece. El menú privado se contrae y expande, guarda una preferencia visual y el mapa ajusta su tamaño al cambio de ancho.
+- [x] `/mi-espacio/estadisticas` calcula desde PostgreSQL publicaciones y necesidades por estado, actividad mensual, acuerdos no cancelados, entregas realizadas, aprovechamientos y ofertas de venta distintas con entrega. Empresa solo consulta su ámbito; plataforma recibe agregados autorizados. No se afirma cobro ni suma de unidades incompatibles.
+- [x] Pruebas de servicio: 2/2; operaciones SQL reales en `nuevo_origen_test`: 21/21, incluido aislamiento entre tres empresas y entrega de venta. Frontend: 16/16 y compilación Vite correcta.
+- [x] Capturas Edge con datos ficticios a 360/768/1440 px de estadísticas empresariales y globales; sin errores de página ni desplazamiento horizontal. El menú se contrajo y expandió en las seis vistas. El mapa privado conservó el panel lateral en los tres anchos. Esto verifica maquetación con fixtures, no la presentación con cuentas reales.
+- [ ] Comprobación manual del responsable con empresa y administración reales: cifras, navegación, tema oscuro, foco, teclado y gráficos a 360/768/1440 px. Los pagos no se verifican en la aplicación.
+
+## Mapa de empresas y ubicación en registro — 2026-12-09
+
+- [x] Vista administrativa con total de empresas activas, provincia con mayor cantidad, distribución por las siete provincias y recuento sin provincia reconocida; datos derivados del endpoint administrativo y barras con cifras en texto. El listado incluye las empresas sin provincia, pero el mapa omite sus puntos.
+- [x] Registro con provincia pública seleccionada, dirección privada y punto privado elegido en OpenStreetMap o mediante coordenadas por teclado. Modelo y migración PostgreSQL aditiva con coordenadas opcionales para empresas existentes; validación de par y límites en backend. El endpoint público sigue mostrando únicamente puntos provinciales.
+- [x] Migración `20261209000100-ubicacion-privada-empresas` aplicada en PostgreSQL local de desarrollo. Compilación Vite correcta; frontend 16/16, backend sin SQL 105 correctas y 17 omitidas, SQL exclusivo 250/250. Identidad repetida después de añadir comprobación de coordenadas: 16/16. Pruebas de mapa y esquema: 5/5.
+- [x] Capturas Edge locales con respuestas ficticias de registro y mapa administrativo a 360, 768 y 1440 px: sin error de página ni desbordamiento horizontal; teselas de OpenStreetMap visibles en estas capturas. Es evidencia de maquetación, no de sesión ni registro real.
+- [ ] Recorrido real de registro y persistencia contra PostgreSQL local, pruebas manuales a 360/768/1440 px, teclado y carga de teselas con red. La compilación y las pruebas unitarias no acreditan estas comprobaciones.
+- [ ] Revisar y aprobar el borrador de privacidad para el dato nuevo de ubicación antes de utilizar información real. La dirección y el punto son privados por control de acceso, sin afirmar cifrado de campo en la aplicación.
+
+## Mapa administrativo y tema oscuro — 2026-12-09
+
+### Actividad de Nori y Documentos — corrección localizada
+
+- [x] Sustituidos los fondos claros fijos de tarjetas, carga, permisos y
+  avisos por superficies y texto legibles en tema oscuro. Las listas de agentes
+  se presentan en dos columnas desde 700 px.
+- [x] El formulario de Actividad muestra los ocho códigos vigentes
+  AG-01/02/05/06/08/09/10/11; ya no ofrece los AG-03/04/07 retirados.
+- [x] Capturas Edge con sesión y datos ficticios de ambas pantallas a
+  360/768/1440 px, con paneles abiertos: sin desbordamiento horizontal ni
+  errores de consola observados. Frontend 16/16 y compilación Vite correctos.
+- [ ] Revisión visual manual del responsable con documentos y actividad reales,
+  incluidos foco, teclado y estados de error. Las capturas ficticias no
+  acreditan aceptación visual ni una modificación real de configuración.
+
+- [x] Enlace al mapa añadido al menú privado y al inicio de administración.
+  El mapa público conserva su alcance; la vista administrativa consulta solo
+  empresas activas con provincia pública, incluidas las que aún no publicaron
+  ofertas. Las direcciones privadas no se devuelven. Prueba de proyección de
+  ambos alcances: 2/2. Edge con sesión ficticia abrió `/mapa` desde el menú
+  administrativo a 360/768/1440 px y mostró una empresa sin oferta (3/3).
+  Falta recorrido manual con la cuenta real de plataforma.
+- [x] Tema oscuro: jerarquía de superficies, botones principales/secundarios,
+  estados hover, campos y foco ajustados. Capturas Edge con datos ficticios
+  inspeccionadas para acceso, recuperación, catálogo, mapa y perfil de
+  administración a 360/768/1440 px según la pantalla; sin desbordamiento
+  horizontal en esas muestras. Frontend 16/16 y compilación Vite correctos.
+- [ ] Aceptación visual del responsable en todas las pantallas privadas y
+  comprobación manual de teclado, contraste medido y lector de pantalla.
+  Las capturas con sesión ficticia no acreditan ese recorrido real. Las teselas
+  de OpenStreetMap no cargaron en una captura automatizada; verificar el mapa
+  con red en el navegador del responsable.
+
+## Memoria de Nori — ADR 0037, 2026-12-09
+
+- [x] El backend recupera hasta ocho turnos completados del mismo chat,
+  incluidas aclaraciones, con límite de 18 000 bytes. Revalida acceso y fuentes
+  antes de incorporar cada turno; la conversación no sustituye evidencia actual.
+- [x] «¿Qué hablamos antes?» vuelve a AG-01 aunque el turno previo pertenezca
+  a otro especialista. Prueba con tres aclaraciones consecutivas, consulta de
+  recuerdo y saludo tras indicadores: 65/65 pruebas focalizadas con PostgreSQL
+  exclusivo y clasificación determinista.
+- [ ] Revisar con Groq real, en el navegador local, continuidad y calidad durante
+  una conversación larga, referencias ambiguas y fuentes retiradas. No prometer
+  memoria ilimitada ni equivalencia con otro asistente.
+- [x] Regresión completa posterior: 246/246 pruebas PostgreSQL, 0 fallos,
+  el 2026-12-09. Son pruebas automatizadas, no revisión humana de calidad.
+- [x] El responsable confirmó manualmente el 2026-12-09 que la memoria de Nori
+  ya funciona en su chat local tras repetir el recorrido sugerido. Es una
+  validación manual reportada por el responsable; no cubre conversaciones largas,
+  otras cuentas ni evaluación semántica integral.
+
+## Reorganización y requisitos del parcial — ADR 0036, 2026-12-09
+
+### Incidencias reportadas en el chat local de Nori — 2026-12-09
+
+- [x] Corregida la clasificación de preguntas sobre ofertas frente a necesidades
+  y de ayuda para publicar; cinco frases reportadas por el responsable pasan
+  la clasificación determinista. La ayuda general de Nori y la indicación
+  de crear un caso de soporte ya no requieren una respuesta generativa.
+- [x] Si falta una necesidad activa para comparar, Nori explica el requisito
+  en vez de mostrar un fallo genérico. Las limitaciones vacías no se dibujan
+  como viñetas; los fallos persistidos muestran su causa pública conocida.
+  Pruebas focalizadas: 51/51 de clasificación, 32/32 de agentes y chat con
+  PostgreSQL exclusivo, 16/16 de frontend; compilación Vite correcta.
+- [ ] Repetir manualmente en el chat local las preguntas originales con registros
+  autorizados concretos; revisar la calidad de la respuesta de Groq y confirmar
+  que no afirme compatibilidad sin candidatos citados. La prueba reportada por
+  el responsable falló y no se da por resuelta mediante pruebas unitarias.
+- [ ] Diagnosticar con el código de error de un nuevo intento cualquier fallo de
+  consulta documental o de seguimiento. No se atribuye causa a Groq o al RAG
+  sin evidencia del intento nuevo.
+- [x] Segunda incidencia reportada por el responsable: una pregunta general
+  heredaba el especialista anterior y la puntuación inicial impedía reconocerla.
+  El clasificador ahora la asigna a AG-01 y normaliza signos para la ayuda.
+  Las tres frases exactas reportadas se probaron en un mismo chat con
+  PostgreSQL exclusivo: orientación, privacidad de necesidades ajenas y soporte.
+  Resultado focalizado final: 65/65 pruebas de Nori y clasificación. Falta que el
+  responsable repita el recorrido en su navegador local tras reiniciar backend.
+
+- [x] Catálogo local de ocho agentes activos: Nori AG-01; AG-02 unifica
+  caracterización, compatibilidad y aprovechamiento; AG-05/06/08 continúan;
+  AG-09 administra consultas autorizadas de plataforma; AG-10 compara
+  alternativas reales con fórmula y fuentes; AG-11 consulta soporte propio.
+  AG-03/04/07 se conservan solo en historial. Suite focalizada de agentes
+  20/20 y regresión PostgreSQL completa 239/239 el 2026-12-09; no acreditan calidad de los
+  ocho especialistas con un corpus académico revisado.
+- [x] Mapa público local con OpenStreetMap + Leaflet y puntos provinciales
+  aproximados solo para empresas activas con oferta publicada. Prueba de
+  proyección SQL/servicio con datos controlados; Edge headless comprobó
+  teselas, marcador y ausencia de desbordamiento a 360/768/1440 px. No
+  demuestra cobertura de empresas sin provincia pública reconocible.
+- [x] Consulta BCCR preparada en backend: indicadores 317/318, fecha,
+  referencia informativa, caché de una hora y fallo 503 sin token o dato.
+  Pruebas con respuestas controladas 2/2; **no se consultó la API real**.
+- [x] Cola SQL aditiva de tres eventos de correo y tres exportaciones n8n.
+  Prueba SQL aislada: reversión, firma inválida, entrega aceptada por
+  transporte ficticio y no duplicación en el recorrido normal 1/1.
+  Los tres webhooks se ejecutaron en n8n local 2.50.8 con backend ficticio:
+  200/200/200. No se envió correo real ni se activó un trabajador productivo.
+- [x] Migraciones PostgreSQL aditivas `20261208000100` y `20261208000200`
+  aplicadas a desarrollo local el 2026-12-09; seeder de permisos ejecutado.
+  La suite completa 239/239 utilizó la base exclusiva de pruebas. No se
+  aplicaron estas migraciones al Supabase publicado.
+- [x] Traducciones faltantes corregidas; frontend 16/16 y compilación Vite
+  verificados tras el último ajuste visual de Leaflet. Capturas locales
+  de acceso, recuperación y mapa en claro/oscuro a tres anchos, con datos
+  ficticios para el mapa. No certificar WCAG ni revisión manual integral.
+- [x] Borradores editoriales de privacidad y términos actualizados en
+  `docs/politicas/`, sin cambiar la versión vigente de base de datos.
+- [ ] Token REST BCCR y consulta real 317/318; ver guía en gobernanza.
+- [ ] Correo de recuperación productivo: el último endpoint público observado
+  indicó `correo_disponible=false`; la consulta nueva agotó tiempo, por lo
+  que se debe confirmar el estado de Render y la entrega real antes de mostrar
+  el formulario como disponible.
+- [ ] Envíos reales y estados de los tres eventos de n8n con cuentas de prueba;
+  alojamiento de n8n, HTTPS y configuración de secretos separados de Render.
+- [ ] Revisión humana/legal de textos, responsable y contacto, plazos de
+  conservación y eliminación definitiva; no presentar borradores como finales.
+- [ ] Banco de 40 casos con corpus aprobado, revisión de respuestas de todos
+  los agentes y límites de los porcentajes de comparación.
+- [ ] Inspección visual manual de todas las pantallas, teclado, lector de
+  pantalla y contraste medido del tema oscuro. Falta repetir la captura del
+  mapa y del resto de pantallas con usuarios reales de prueba.
+
+
 ## Motor documental ligero — ADR 0035, 2026-12-08
 
 - [x] Modelo estático multilingüe fijado por revisión y hashes; pesos INT8 de

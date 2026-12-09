@@ -81,6 +81,9 @@ export default function EspacioPrivado() {
           ? uiText("Tu espacio empresarial")
           : uiText("Tu cuenta de plataforma")}
       </h1>
+      {!session.empresa && (
+        <p className="material-actions"><Link className="button secondary" to="/mi-espacio/mapa">{uiText("Mapa de empresas")}</Link>{session.roles.includes("administrador_plataforma") && session.permisos.includes("plataforma.configurar") && <Link className="button secondary" to="/mi-espacio/estadisticas">{uiText("Estadísticas")}</Link>}</p>
+      )}
       {session.permisos.includes("materiales.leer") && (
         <nav
           className="material-actions"
@@ -92,6 +95,7 @@ export default function EspacioPrivado() {
           <Link className="button secondary" to="/mi-espacio/necesidades">
             {uiText("Mis necesidades")}
           </Link>
+          {session.permisos.some((permission) => ["indicadores.operativos", "reportes.exportar"].includes(permission)) && <Link className="button secondary" to="/mi-espacio/estadisticas">{uiText("Estadísticas")}</Link>}
           <Link to="/catalogo">{uiText("Cat\xE1logo p\xFAblico")}</Link>
         </nav>
       )}

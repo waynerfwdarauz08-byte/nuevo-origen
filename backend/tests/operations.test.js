@@ -353,6 +353,16 @@ test(
               .entregas_con_uso_confirmado,
             0,
           );
+          const ownStats = (await a.a.get("/api/estadisticas/resumen").expect(200)).body;
+          const buyerStats = (await b.a.get("/api/estadisticas/resumen").expect(200)).body;
+          const otherStats = (await c.a.get("/api/estadisticas/resumen").expect(200)).body;
+          assert.equal(ownStats.alcance, "empresa");
+          assert.ok(ownStats.ofertas.total >= 1);
+          assert.equal(ownStats.operaciones.ofertas_venta_con_entrega, 1);
+          assert.equal(ownStats.operaciones.aprovechamientos, 1);
+          assert.equal(buyerStats.operaciones.ofertas_venta_con_entrega, 0);
+          assert.equal(otherStats.operaciones.entregas, 0);
+          await request(app).get("/api/estadisticas/resumen").expect(401);
         },
       );
       await t.test(

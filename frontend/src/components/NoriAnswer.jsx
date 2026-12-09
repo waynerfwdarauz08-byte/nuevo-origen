@@ -2,8 +2,11 @@ import { uiText } from "../services/i18n.js";
 import { Link } from "react-router-dom";
 import { readableFinding } from "../services/userMessages";
 export default function NoriAnswer({ answer }) {
+  const limitations = (answer.limitaciones || []).filter(
+    (value) => typeof value === "string" && value.trim(),
+  );
   const sources = (answer.fuentes || []).filter(
-    (source) => source.id !== "capacidades",
+    (source) => !["capacidades", "comparacion"].includes(source.id),
   );
   return (
     <>
@@ -26,11 +29,11 @@ export default function NoriAnswer({ answer }) {
           )}
         </div>
       )}
-      {answer.limitaciones?.length > 0 && (
+      {limitations.length > 0 && (
         <details className="nori-evidence">
           <summary>{uiText("Qu\xE9 conviene tener en cuenta")}</summary>
           <ul>
-            {answer.limitaciones.map((s, i) => (
+            {limitations.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ul>
@@ -46,7 +49,29 @@ export default function NoriAnswer({ answer }) {
           </ul>
         </details>
       )}
-      {answer.datos_verificados?.candidatos && (
+      {answer.datos_verificados?.comparacion && (
+        <section className="nori-comparison" aria-label={uiText("Comparación de opciones")}>
+          <h3>{uiText("Opciones para tu necesidad")}</h3>
+          <p className="nori-comparison-note">{answer.datos_verificados.criterio}</p>
+          {answer.datos_verificados.comparacion.length ? (
+            <ul>
+              {answer.datos_verificados.comparacion.map((option) => (
+                <li key={option.id}>
+                  <h4><Link to={option.ruta}>{option.titulo}</Link></h4>
+                  <p><strong>{option.porcentaje_orientativo == null
+                    ? uiText("Porcentaje pendiente: faltan datos")
+                    : `${option.porcentaje_orientativo}% ${uiText("de ajuste orientativo")}`}</strong></p>
+                  <p>{uiText("Ventajas")}</p>
+                  <ul>{option.ventajas.map((v) => <li key={v}>{v}</li>)}</ul>
+                  <p>{uiText("Limitaciones")}</p>
+                  <ul>{option.limitaciones.map((v) => <li key={v}>{v}</li>)}</ul>
+                </li>
+              ))}
+            </ul>
+          ) : <p>{uiText("No encontramos opciones candidatas con los datos actuales.")}</p>}
+        </section>
+      )}
+      {answer.datos_verificados?.candidatos && !answer.datos_verificados?.comparacion && (
         <div>
           {answer.datos_verificados.candidatos.length ? (
             <ul>

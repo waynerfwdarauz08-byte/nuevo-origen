@@ -13,6 +13,16 @@ info:
 servers:
   - url: http://127.0.0.1:3001
 paths:
+  /api/estadisticas/resumen:
+    { $ref: "./estadisticas.yaml#/paths/~1api~1estadisticas~1resumen" }
+  /api/workflows/entregar:
+    { $ref: "./workflows.yaml#/paths/~1api~1workflows~1entregar" }
+  /api/tipo-cambio/usd:
+    { $ref: "./externos.yaml#/paths/~1api~1tipo-cambio~1usd" }
+  /api/catalogo/mapa:
+    { $ref: "./externos.yaml#/paths/~1api~1catalogo~1mapa" }
+  /api/administracion/mapa:
+    { $ref: "./externos.yaml#/paths/~1api~1administracion~1mapa" }
   /api/auth/google/config:
     { $ref: "./google.yaml#/paths/~1api~1auth~1google~1config" }
   /api/auth/google/desafio:
@@ -730,6 +740,8 @@ components:
         telefono: { type: string, maxLength: 30 }
         ubicacion_publica: { type: string, minLength: 1, maxLength: 160 }
         direccion_privada: { type: string, maxLength: 4000 }
+        latitud_privada: { type: number, minimum: 8, maximum: 11.5, description: Coordenada privada; enviar junto con longitud_privada. }
+        longitud_privada: { type: number, minimum: -86, maximum: -82, description: Coordenada privada; enviar junto con latitud_privada. }
     Empresa:
       type: object
       properties:
@@ -741,6 +753,8 @@ components:
         telefono: { type: string }
         ubicacion_publica: { type: string }
         direccion_privada: { type: string }
+        latitud_privada: { type: number, nullable: true }
+        longitud_privada: { type: number, nullable: true }
     Sesion:
       type: object
       properties:
