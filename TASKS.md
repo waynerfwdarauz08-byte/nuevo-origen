@@ -16,9 +16,10 @@
   `hacienda.service.js`, caché, errores cerrados y pruebas 6/6.
 - [x] Se añadió migración aditiva para provincias, cantones y claves en empresas,
   junto con sincronización explícita del catálogo desde la API externa.
-- [ ] La migración no se aplicó en la base local: la instancia existente tiene
-  metadatos de migración inconsistentes y Sequelize detectó una relación ya
-  existente. No se reinició, borró ni sobrescribió la base.
+- [x] La migración se aplicó en la instancia local PostgreSQL mediante la ruta
+  configurada `migrations-postgres`; el catálogo territorial se sincronizó.
+- [ ] Se conserva un archivo histórico duplicado en `migrations/`, que no usa el
+  runner configurado. No eliminarlo hasta clasificar formalmente esa carpeta.
 - [x] `production:check` ejecutado en modo solo configuración: PostgreSQL/TLS,
   cookies/orígenes, Storage privado y Gmail API aparecen configurados.
 - [ ] No se ejecutó conexión productiva, migración productiva ni verificación de
