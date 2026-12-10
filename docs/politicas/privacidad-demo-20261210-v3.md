@@ -81,9 +81,9 @@ evidencia contractual.
 ## 9. Proveedores y transferencias
 
 La demostración puede consultar Google Identity, Groq, Gmail API, OpenStreetMap,
-BCCR, Supabase, Render, Vercel y n8n. El backend conserva secretos y decide
+Hacienda, Supabase, Render, Vercel y n8n. El backend conserva secretos y decide
 qué contexto se transfiere. OpenStreetMap puede recibir una solicitud de
-teselas desde el navegador. BCCR recibe una consulta de indicador sin datos de
+teselas desde el navegador. Hacienda recibe una consulta de tipo de cambio sin datos de
 cuentas. Las regiones, contratos, retención y subencargados deben verificarse
 antes de producción.
 

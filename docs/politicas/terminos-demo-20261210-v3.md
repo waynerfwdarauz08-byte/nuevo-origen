@@ -113,9 +113,9 @@ no existe evidencia suficiente, debe tratar la respuesta como incompleta.
 
 ## 10. Moneda, mapa y servicios externos
 
-La plataforma no procesa pagos. Si una operación se expresa en dólares, BCCR
-puede proporcionar una referencia fechada de compra o venta cuando exista
-token y consulta real. Las partes confirman la tasa, fecha y condiciones.
+La plataforma no procesa pagos. Si una operación se expresa en dólares,
+Hacienda puede proporcionar una referencia fechada de compra o venta mediante
+su endpoint público. Las partes confirman la tasa, fecha y condiciones.
 
 El mapa público muestra provincias o puntos aproximados y no revela direcciones
 privadas. Google, Groq, Gmail API, OpenStreetMap, BCCR, Supabase, Render,
