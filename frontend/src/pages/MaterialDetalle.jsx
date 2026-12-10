@@ -116,7 +116,7 @@ export default function MaterialDetalle() {
                   );
                 })}
               </dl>
-              {offer.modalidad === "venta" && offer.moneda === "USD" && <ExchangeRateNotice />}
+              {offer.modalidad === "venta" && offer.moneda === "USD" && <ExchangeRateNotice amountUsd={offer.precio_unitario} unit={offer.unidad.codigo} />}
               <div className="material-company-attribution">
                 <span className="material-company-label">{uiText("Publicado por")}</span>
                 <Link to={"/empresas/" + offer.empresa.id} className="material-company-name">
