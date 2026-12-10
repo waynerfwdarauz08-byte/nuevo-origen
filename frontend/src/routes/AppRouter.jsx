@@ -10,6 +10,7 @@ const Acceso = lazy(() => import("../pages/Acceso.jsx"));
 const Registro = lazy(() => import("../pages/Registro.jsx"));
 const EspacioPrivado = lazy(() => import("../pages/EspacioPrivado.jsx"));
 const PoliticaLocal = lazy(() => import("../pages/PoliticaLocal.jsx"));
+const CentroLegal = lazy(() => import("../pages/CentroLegal.jsx"));
 const Equipo = lazy(() => import("../pages/Equipo.jsx"));
 const AceptarInvitacion = lazy(() => import("../pages/AceptarInvitacion.jsx"));
 const Catalogo = lazy(() => import("../pages/Catalogo.jsx"));
@@ -72,6 +73,7 @@ export default function AppRouter() {
             <Route path="registro" element={<Registro />} />
             <Route path="aceptar-invitacion" element={<AceptarInvitacion />} />
             <Route path="politicas/:tipo" element={<PoliticaLocal />} />
+            <Route path="centro-legal" element={<CentroLegal />} />
             <Route element={<RequireSession />}>
               <Route path="mi-espacio/ia" element={<CentroIA />} />
               <Route path="mi-espacio/documentos" element={<Documentos />} />

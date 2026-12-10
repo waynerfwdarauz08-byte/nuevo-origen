@@ -136,6 +136,10 @@
 :root[data-theme="dark"] .policy-copy--formatted h4 { color: var(--moss); }
 
 .policy-link { border: 0; background: transparent; color: var(--color-link, #0b5c78); text-decoration: underline; padding: 0; cursor: pointer; font: inherit; }
+.legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.legal-card { border: 1px solid var(--line, #d8d2c5); border-radius: 14px; padding: 1.25rem; background: var(--surface, #fff); }
+.legal-card h2 { font-family: var(--font-display, "Fraunces", Georgia, serif); font-size: 1.25rem; margin: .25rem 0 .6rem; }
+.legal-card p { line-height: 1.55; }
 .policy-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgb(9 28 35 / .62); }
 .policy-dialog { width: min(760px, 100%); max-height: min(820px, 92vh); display: flex; flex-direction: column; background: var(--surface, #fff); color: var(--text, #17313b); border: 1px solid var(--border, #c8d4d7); border-radius: 1rem; box-shadow: 0 1.5rem 4rem rgb(0 0 0 / .3); }
 .policy-dialog__header, .policy-dialog__footer { padding: 1rem 1.25rem; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; border-bottom: 1px solid var(--border, #c8d4d7); }
