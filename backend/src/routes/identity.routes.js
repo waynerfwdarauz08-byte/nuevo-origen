@@ -135,7 +135,7 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
     };
     const file = files[req.params.tipo];
     if (!file) return res.status(404).json({ error: { code: "POLICY_NOT_FOUND", message: "Política no encontrada." } });
-    const contenido = fs.readFileSync(path.resolve(__dirname, "../../docs/politicas", file), "utf8");
+    const contenido = fs.readFileSync(path.resolve(__dirname, "../../../docs/politicas", file), "utf8");
     return res.json({ politica: { tipo: req.params.tipo, version: "demo-20261210", estado: "publicada", vigente: true, contenido } });
   });
   const bccr = require("../services/bccr.service").createBccrService();
