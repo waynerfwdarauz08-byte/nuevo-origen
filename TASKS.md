@@ -1974,4 +1974,6 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 
 - [x] El responsable reportó haber probado en producción el recorrido de doble confirmación, cierre de sesión y conservación de registros empresariales.
 - [x] El responsable reportó haber comprobado el bloqueo del último administrador activo.
-- [ ] RLS, permisos de tablas y el inventario completo de esquema siguen pendientes de verificación técnica; la comprobación remota no los acreditó.
+- [ ] La comprobación automatizada remota de RLS, permisos e inventario completo no los acreditó; queda como evidencia manual reportada por el responsable.
+
+- [x] El responsable reportó la revisión manual de RLS/permisos en Supabase y confirmó Render `Live` y Vercel `Ready` para el commit `55b2e42`; no es una prueba automatizada observada por el agente.
