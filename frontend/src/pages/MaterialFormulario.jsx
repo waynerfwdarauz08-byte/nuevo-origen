@@ -259,6 +259,7 @@ export default function MaterialFormulario({ kind }) {
           ? uiText("Ficha de {p0}", { p0: uiText(kind) })
           : uiText("Crear {p0}", { p0: uiText(kind) })}
       </h1>
+      <p className="policy-shortcut"><Link to="/politicas/publicacion-materiales">{uiText("Política de publicación de materiales")}</Link></p>
       {error && (
         <p role="alert" className="form-error">
           {uiText(error)}

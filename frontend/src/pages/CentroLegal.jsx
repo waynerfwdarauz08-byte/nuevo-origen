@@ -19,13 +19,6 @@ export default function CentroLegal() {
       <p className="eyebrow">{uiText("Documentación")}</p>
       <h1>{uiText("Centro legal")}</h1>
       <p className="draft-notice">Documentos de demostración académica. No constituyen asesoría legal ni versiones productivas.</p>
-      <h2 className="legal-section-title">1. Ubicación de cada documento</h2>
-      <div className="legal-table-wrap">
-        <table className="legal-table">
-          <thead><tr><th>Documento</th><th>Ubicación en la página web</th><th>Acceso</th></tr></thead>
-          <tbody>{policies.map(([id, title, place]) => <tr key={id}><td><button type="button" className="policy-link" onClick={() => setSelected([id, title])}>{title}</button></td><td>{place}</td><td>Público</td></tr>)}</tbody>
-        </table>
-      </div>
       <div className="legal-grid">
         {policies.map(([id, title, place]) => (
           <article className="legal-card" key={id}>

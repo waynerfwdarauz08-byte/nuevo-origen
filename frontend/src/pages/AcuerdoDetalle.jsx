@@ -359,6 +359,7 @@ export default function AcuerdoDetalle() {
         {uiText("Acuerdo #")}
         {id}
       </h1>
+      <p className="policy-shortcut"><Link to="/politicas/gestion-acuerdos">{uiText("Política de gestión de acuerdos")}</Link></p>
       <OperationStatus operation={op} />
       {error && <p role="alert">{uiText(error)}</p>}
       {!data ? (

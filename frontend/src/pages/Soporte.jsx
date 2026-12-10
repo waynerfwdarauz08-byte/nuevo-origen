@@ -137,6 +137,7 @@ export default function Soporte() {
     <section className="section identity-page support-page">
       <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
       <h1>{uiText("Soporte")}</h1>
+      <p className="policy-shortcut"><Link to="/politicas/uso-aceptable">{uiText("Revisar política de uso aceptable")}</Link></p>
       <p>
         {staff
           ? uiText("Atend\xE9 los problemas que reportan las empresas.")

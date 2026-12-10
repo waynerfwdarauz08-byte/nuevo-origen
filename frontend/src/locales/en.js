@@ -1440,4 +1440,10 @@ export default {
   "Esta política forma parte del paquete documental de demostración. Su contenido se mantiene versionado y debe revisarse antes de usar datos reales.": "This policy is part of the demonstration document package. Its content is versioned and must be reviewed before using real data.",
   "La versión completa se consulta desde el registro documental del proyecto y se publica únicamente después de verificar responsable, canal, conservación y proveedores.": "The complete version is consulted from the project's document register and published only after verifying the owner, channel, retention and providers.",
   "Lectura informativa; no registra aceptación desde este centro.": "Informational reading; this center does not record acceptance.",
+  "Cookies": "Cookies",
+  "Uso aceptable": "Acceptable use",
+  "Política de uso aceptable": "Acceptable use policy",
+  "Revisar política de uso aceptable": "Review acceptable use policy",
+  "Política de publicación de materiales": "Material publication policy",
+  "Política de gestión de acuerdos": "Agreement management policy",
 };

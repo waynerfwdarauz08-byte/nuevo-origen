@@ -184,6 +184,8 @@ function PublicLayoutContent() {
                 {uiText("T\xE9rminos y uso de IA")}
               </Link>
               <Link to="/centro-legal">{uiText("Centro legal")}</Link>
+              <Link to="/politicas/cookies">{uiText("Cookies")}</Link>
+              <Link to="/politicas/uso-aceptable">{uiText("Uso aceptable")}</Link>
             </nav>
           </div>
           <div className="site-footer__bottom">

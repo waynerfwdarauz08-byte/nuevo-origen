@@ -1,5 +1,6 @@
 import { dateLocale } from "../services/i18n.js";
 import { uiText } from "../services/i18n.js";
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../services/identity";
@@ -388,6 +389,7 @@ export default function CentroIA() {
               {uiText("Nori")}
               <span className="nori-dot" aria-hidden="true" />
             </h1>
+            <p className="policy-shortcut"><Link to="/politicas/ia">{uiText("Política de inteligencia artificial")}</Link></p>
             <p>
               {uiText(
                 "Una peque\xF1a ayuda para darles otro origen a tus materiales.",
