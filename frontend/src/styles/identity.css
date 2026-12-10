@@ -125,6 +125,18 @@
   overflow-wrap: anywhere;
   margin-top: 24px;
 }
+
+.policy-link { border: 0; background: transparent; color: var(--color-link, #0b5c78); text-decoration: underline; padding: 0; cursor: pointer; font: inherit; }
+.policy-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgb(9 28 35 / .62); }
+.policy-dialog { width: min(760px, 100%); max-height: min(820px, 92vh); display: flex; flex-direction: column; background: var(--surface, #fff); color: var(--text, #17313b); border: 1px solid var(--border, #c8d4d7); border-radius: 1rem; box-shadow: 0 1.5rem 4rem rgb(0 0 0 / .3); }
+.policy-dialog__header, .policy-dialog__footer { padding: 1rem 1.25rem; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; border-bottom: 1px solid var(--border, #c8d4d7); }
+.policy-dialog__footer { border-top: 1px solid var(--border, #c8d4d7); border-bottom: 0; align-items: center; }
+.policy-dialog__header h2 { margin: 0; }
+.policy-dialog__version, .policy-dialog__footer p { margin: .25rem 0 0; font-size: .9rem; }
+.policy-dialog__body { overflow: auto; padding: 1.25rem; overscroll-behavior: contain; }
+.policy-dialog__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.icon-button { min-width: 2.5rem; padding: .35rem .65rem; font-size: 1.3rem; line-height: 1; }
+@media (max-width: 600px) { .policy-dialog-backdrop { padding: .5rem; align-items: end; } .policy-dialog { max-height: 94vh; } .policy-dialog__footer { flex-direction: column; align-items: stretch; } .policy-dialog__actions { justify-content: flex-end; } }
 .desktop-actions .text-button {
   text-decoration: none;
 }

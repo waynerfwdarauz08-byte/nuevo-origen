@@ -30,9 +30,7 @@ export default function PoliticaLocal() {
         {tipo === "terminos" ? uiText("T\xE9rminos") : uiText("Privacidad")}
       </h1>
       <p className="draft-notice">
-        {uiText(
-          "Documento en revisi\xF3n. Este borrador todav\xEDa no es una versi\xF3n definitiva.",
-        )}
+        {uiText("Versión publicada para demostración académica. No constituye una política legal de producción.")}
       </p>
       {error ? (
         <p role="alert">{uiText(error)}</p>

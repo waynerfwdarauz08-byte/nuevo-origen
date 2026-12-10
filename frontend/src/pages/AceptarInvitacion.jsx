@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
 import { functions } from "./Equipo";
+import PolicyDialog from "../components/PolicyDialog";
 export default function AceptarInvitacion() {
   const [token] = useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get("token") || "",
@@ -11,6 +12,8 @@ export default function AceptarInvitacion() {
   const [details, setDetails] = useState(null),
     [policies, setPolicies] = useState(null),
     [error, setError] = useState(""),
+    [openPolicy, setOpenPolicy] = useState(null),
+    [acceptedPolicies, setAcceptedPolicies] = useState({}),
     [busy, setBusy] = useState(false),
     [attempt, retry] = useState(0);
   const { session, acceptInvitation } = useSession(),
@@ -148,19 +151,10 @@ export default function AceptarInvitacion() {
                 <legend>{uiText("T\xE9rminos y privacidad")}</legend>
                 {policies.map((p) => (
                   <label className="check-label" key={p.tipo}>
-                    <input type="checkbox" required name={p.tipo} />
+                    <input type="checkbox" required name={p.tipo} checked={!!acceptedPolicies[p.tipo]} onChange={() => setAcceptedPolicies((v) => ({ ...v, [p.tipo]: !v[p.tipo] }))} />
                     <span>
-                      {uiText("Acepto el borrador de")}{" "}
-                      <Link
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        to={"/politicas/" + p.tipo}
-                      >
-                        {p.tipo}
-                        {" " + uiText("(otra pesta\xF1a)")}
-                      </Link>
-                      {uiText(", versi\xF3n") + " "}
-                      {p.version}.
+                      {p.tipo === "terminos" ? uiText("Acepto los términos") : uiText("Acepto la privacidad")}{" "}
+                      <button type="button" className="policy-link" onClick={() => setOpenPolicy(p)}>{uiText("Leer documento")}</button>
                     </span>
                   </label>
                 ))}
@@ -182,6 +176,7 @@ export default function AceptarInvitacion() {
           )}
         </>
       )}
+      <PolicyDialog policy={openPolicy} onClose={() => setOpenPolicy(null)} onAccept={(tipo) => setAcceptedPolicies((v) => ({ ...v, [tipo]: true }))} />
     </section>
   );
 }

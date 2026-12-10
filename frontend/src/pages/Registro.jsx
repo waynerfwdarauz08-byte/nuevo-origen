@@ -6,6 +6,7 @@ import { api } from "../services/identity";
 import { safeReturn } from "../services/returnTo";
 import GoogleAccessButton from "../components/GoogleAccessButton";
 import CompanyLocationPicker from "../components/CompanyLocationPicker";
+import PolicyDialog from "../components/PolicyDialog";
 const provinces = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"];
 export default function Registro({
   google: initialGoogle = null,
@@ -19,6 +20,8 @@ export default function Registro({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [point, setPoint] = useState(null);
+  const [openPolicy, setOpenPolicy] = useState(null);
+  const [acceptedPolicies, setAcceptedPolicies] = useState({});
   const [attempt, retry] = useState(0);
   const back = safeReturn(params.get("volver"));
   useEffect(() => {
@@ -148,7 +151,7 @@ export default function Registro({
               </button>
             </>
           ) : (
-            uiText("Cargando borradores\u2026")
+            uiText("Cargando términos y privacidad\u2026")
           )}
         </div>
       ) : (
@@ -239,21 +242,10 @@ export default function Registro({
             <legend>{uiText("T\xE9rminos y privacidad")}</legend>
             {policies.map((p) => (
               <label className="check-label" key={p.tipo}>
-                <input type="checkbox" name={p.tipo} required />
+                <input type="checkbox" name={p.tipo} required checked={!!acceptedPolicies[p.tipo]} onChange={() => setAcceptedPolicies((v) => ({ ...v, [p.tipo]: !v[p.tipo] }))} />
                 <span>
-                  {uiText("Acepto el borrador de")}{" "}
-                  <Link
-                    to={"/politicas/" + p.tipo}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    {p.tipo === "terminos"
-                      ? uiText("t\xE9rminos")
-                      : uiText("privacidad")}
-                    {" " + uiText("(abre en otra pesta\xF1a)")}
-                  </Link>
-                  {uiText(", versi\xF3n") + " "}
-                  {p.version}.
+                  {p.tipo === "terminos" ? uiText("Acepto los términos") : uiText("Acepto la privacidad")}{" "}
+                  <button type="button" className="policy-link" onClick={() => setOpenPolicy(p)}>{uiText("Leer documento")}</button>
                 </span>
               </label>
             ))}
@@ -285,6 +277,7 @@ export default function Registro({
         </Link>
         .
       </p>
+      <PolicyDialog policy={openPolicy} onClose={() => setOpenPolicy(null)} onAccept={(tipo) => setAcceptedPolicies((v) => ({ ...v, [tipo]: true }))} />
     </section>
   );
 }
