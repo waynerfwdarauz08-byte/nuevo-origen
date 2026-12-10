@@ -13,7 +13,8 @@ function renderPolicy(markdown) {
 
 export default function PolicyDialog({ policy, onAccept, onClose }) {
   if (!policy) return null;
-  const title = policy.tipo === "terminos" ? "Términos" : "Privacidad";
+  const titles = { terminos: "Términos y condiciones", privacidad: "Política de privacidad", cookies: "Política de cookies", "uso-aceptable": "Política de uso aceptable", ia: "Política de inteligencia artificial", seguridad: "Política de seguridad", "gestion-acuerdos": "Política de gestión de acuerdos", "publicacion-materiales": "Política de publicación de materiales" };
+  const title = titles[policy.tipo] || policy.tipo;
   return (
     <div className="policy-dialog-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <section className="policy-dialog" role="dialog" aria-modal="true" aria-labelledby="policy-dialog-title">

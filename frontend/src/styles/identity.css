@@ -150,6 +150,21 @@
 .policy-dialog__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
 .icon-button { min-width: 2.5rem; padding: .35rem .65rem; font-size: 1.3rem; line-height: 1; }
 @media (max-width: 600px) { .policy-dialog-backdrop { padding: .5rem; align-items: end; } .policy-dialog { max-height: 94vh; } .policy-dialog__footer { flex-direction: column; align-items: stretch; } .policy-dialog__actions { justify-content: flex-end; } }
+:root[data-theme="dark"] .legal-card { background: #1d2c22; border-color: #53695a; color: #f2f4ea; }
+:root[data-theme="dark"] .legal-card h2 { color: #f2f4ea; }
+:root[data-theme="dark"] .legal-card .eyebrow,
+:root[data-theme="dark"] .legal-card p { color: #c7d5c9; }
+:root[data-theme="dark"] .legal-center > .draft-notice { background: #263b2d; border-color: #6f9277; color: #eef7ef; }
+:root[data-theme="dark"] .policy-dialog { background: #17231b; color: #eef7ef; border-color: #5d7563; }
+:root[data-theme="dark"] .policy-dialog__header,
+:root[data-theme="dark"] .policy-dialog__footer { border-color: #435849; }
+:root[data-theme="dark"] .policy-dialog__header h2,
+:root[data-theme="dark"] .policy-copy--formatted h3,
+:root[data-theme="dark"] .policy-copy--formatted h4 { color: #f3c98b; }
+:root[data-theme="dark"] .policy-dialog__version,
+:root[data-theme="dark"] .policy-dialog__footer p { color: #c7d5c9; }
+:root[data-theme="dark"] .policy-copy--formatted p,
+:root[data-theme="dark"] .policy-copy--formatted li { color: #e4eee5; }
 .desktop-actions .text-button {
   text-decoration: none;
 }
