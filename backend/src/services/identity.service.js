@@ -88,6 +88,10 @@ function createIdentityService(m, config) {
     const password_hash = await bcrypt.hash(data.usuario.password, 12);
     try {
       const work = async (transaction) => {
+        if (!data.empresa.provincia_id || !data.empresa.canton_id)
+          fail(400, "INVALID_LOCATION", "Seleccioná una provincia y un cantón válidos.");
+        const canton = await m.Canton.findOne({ where: { id: data.empresa.canton_id, provincia_id: data.empresa.provincia_id }, transaction });
+        if (!canton) fail(400, "INVALID_LOCATION", "La provincia y el cantón seleccionados no son válidos.");
         const ps = await currentPolicies(transaction);
         if (
           new Set(data.aceptaciones.map((p) => p.tipo)).size !== 2 ||

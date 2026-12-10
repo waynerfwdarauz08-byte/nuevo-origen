@@ -40,7 +40,8 @@
     "workflows:worker": "node --env-file-if-exists=.env scripts/workflows-worker.js",
     "recovery:backup": "node --env-file-if-exists=.env scripts/recovery-local.js backup",
     "recovery:restore-postgres": "node --env-file-if-exists=.env scripts/recovery-local.js restore-postgres",
-    "db:configure": "node scripts/configure-database.js"
+    "db:configure": "node scripts/configure-database.js",
+    "locations:sync": "node --env-file-if-exists=.env scripts/sync-locations.js"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

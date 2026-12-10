@@ -122,28 +122,14 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
   });
   router.get("/auth/csrf", protection.issue);
   router.get("/politicas", controller.policies);
-  const ubicacionesCache = new Map();
-  async function ubicaciones(pathname) {
-    const cached = ubicacionesCache.get(pathname);
-    if (cached && cached.expires > Date.now()) return cached.value;
-    const response = await fetch(`https://ubicaciones.paginasweb.cr${pathname}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error("ubicaciones_unavailable");
-    const value = await response.json();
-    ubicacionesCache.set(pathname, { value, expires: Date.now() + 86400000 });
-    return value;
-  }
   router.get("/ubicaciones/provincias", async (req, res) => {
-    try {
-      const data = await ubicaciones("/provincias.json");
-      return res.json({ provincias: Object.entries(data).map(([id, nombre]) => ({ id, nombre })) });
-    } catch { return res.status(503).json({ error: { code: "LOCATIONS_UNAVAILABLE", message: "No pudimos cargar las provincias." } }); }
+    const rows = await models.Provincia.findAll({ order: [["id", "ASC"]], attributes: ["id", "nombre"] });
+    return res.json({ provincias: rows });
   });
   router.get("/ubicaciones/provincias/:provinciaId/cantones", async (req, res) => {
     if (!/^[1-7]$/.test(req.params.provinciaId)) return res.status(400).json({ error: { code: "INVALID_PROVINCE", message: "Provincia no válida." } });
-    try {
-      const data = await ubicaciones(`/provincia/${req.params.provinciaId}/cantones.json`);
-      return res.json({ cantones: Object.entries(data).map(([id, nombre]) => ({ id, nombre })) });
-    } catch { return res.status(503).json({ error: { code: "LOCATIONS_UNAVAILABLE", message: "No pudimos cargar los cantones." } }); }
+    const rows = await models.Canton.findAll({ where: { provincia_id: Number(req.params.provinciaId) }, order: [["id", "ASC"]], attributes: ["id", "nombre", "provincia_id"] });
+    return res.json({ cantones: rows });
   });
   router.get("/politicas/:tipo", (req, res) => {
     const files = {

@@ -17,6 +17,8 @@ const empresaBase = z
     direccion_privada: text(4000, 0).optional(),
     latitud_privada: z.number().min(8).max(11.5).optional(),
     longitud_privada: z.number().min(-86).max(-82).optional(),
+    provincia_id: z.number().int().min(1).max(7).optional(),
+    canton_id: z.number().int().positive().optional(),
   })
   .strict();
 const withCompletePoint = (schema) => schema.refine((value) =>

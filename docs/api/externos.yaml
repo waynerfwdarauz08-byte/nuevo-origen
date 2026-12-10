@@ -3,12 +3,12 @@ info: { title: Consultas públicas externas, version: 0.1.0 }
 paths:
   /api/tipo-cambio/usd:
     get:
-      summary: Cotización de referencia USD/CRC del BCCR
+      summary: Cotización de referencia USD/CRC de Hacienda
       description: >-
-        El backend consulta los indicadores oficiales 317 (compra) y 318
-        (venta) con token privado. Responde con fecha de cada dato y hora de
+        El backend consulta el endpoint público de indicadores de tipo de cambio
+        del Ministerio de Hacienda. Responde con compra, venta, fecha y hora de
         consulta. No procesa pagos ni fija por sí mismo condiciones del acuerdo.
-        Sin token o con fallo remoto devuelve 503; nunca una cifra inventada.
+        Con fallo remoto devuelve 503; nunca una cifra inventada.
       responses:
         "200": { description: Compra y venta oficiales con fecha, fuente y aviso }
         "429": { description: Límite de consultas }

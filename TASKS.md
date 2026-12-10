@@ -10,6 +10,22 @@
 - [ ] Verificación visual manual a 360, 768 y 1440 px para la ficha modificada.
 - [ ] Confirmar mapa y estadísticas con datos persistidos antes de marcarlos validados.
 
+## Hacienda y catálogo territorial — 2026-12-10
+
+- [x] Hacienda queda como integración activa de tipo de cambio; se añadió
+  `hacienda.service.js`, caché, errores cerrados y pruebas 6/6.
+- [x] Se añadió migración aditiva para provincias, cantones y claves en empresas,
+  junto con sincronización explícita del catálogo desde la API externa.
+- [ ] La migración no se aplicó en la base local: la instancia existente tiene
+  metadatos de migración inconsistentes y Sequelize detectó una relación ya
+  existente. No se reinició, borró ni sobrescribió la base.
+- [x] `production:check` ejecutado en modo solo configuración: PostgreSQL/TLS,
+  cookies/orígenes, Storage privado y Gmail API aparecen configurados.
+- [ ] No se ejecutó conexión productiva, migración productiva ni verificación de
+  respaldo; quedan bloqueadas hasta revisar el historial de SequelizeMeta.
+- [ ] BCCR, imágenes JPG/PNG y políticas antiguas se conservan como historial;
+  no se eliminó ningún archivo.
+
 ## Estadísticas y mapa dentro del espacio privado — 2026-12-09
 
 - [x] `/mi-espacio/mapa` mantiene el panel lateral; `/mapa` público permanece. El menú privado se contrae y expande, guarda una preferencia visual y el mapa ajusta su tamaño al cambio de ancho.

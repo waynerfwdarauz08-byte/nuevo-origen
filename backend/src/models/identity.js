@@ -26,6 +26,8 @@ module.exports = function defineIdentity(sequelize, { Rol, Permiso }) {
       direccion_privada: D.TEXT,
       latitud_privada: D.DECIMAL(9, 6),
       longitud_privada: D.DECIMAL(9, 6),
+      provincia_id: D.INTEGER,
+      canton_id: D.INTEGER,
       estado: required(D.STRING(30)),
     },
     timestamps("empresas"),
@@ -104,6 +106,11 @@ module.exports = function defineIdentity(sequelize, { Rol, Permiso }) {
   );
   Usuario.belongsTo(Empresa, { foreignKey: "empresa_id" });
   Empresa.hasMany(Usuario, { foreignKey: "empresa_id" });
+  const Provincia = sequelize.define("Provincia", { id: { type: D.INTEGER, primaryKey: true }, nombre: required(D.STRING(80)) }, catalog("provincias"));
+  const Canton = sequelize.define("Canton", { id: { type: D.INTEGER, primaryKey: true }, provincia_id: required(D.INTEGER), nombre: required(D.STRING(100)) }, catalog("cantones"));
+  Empresa.belongsTo(Provincia, { foreignKey: "provincia_id", as: "provincia" });
+  Empresa.belongsTo(Canton, { foreignKey: "canton_id", as: "canton" });
+  Provincia.hasMany(Canton, { foreignKey: "provincia_id", as: "cantones" });
   Usuario.belongsToMany(Rol, {
     as: "roles",
     through: UsuarioRol,
@@ -113,7 +120,7 @@ module.exports = function defineIdentity(sequelize, { Rol, Permiso }) {
   Sesion.belongsTo(Usuario, { foreignKey: "usuario_id" });
   Aceptacion.belongsTo(Politica, { foreignKey: "politica_id" });
   return {
-    Empresa,
+    Empresa, Provincia, Canton,
     Usuario,
     UsuarioRol,
     Sesion,

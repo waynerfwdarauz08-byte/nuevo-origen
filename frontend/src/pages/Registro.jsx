@@ -67,6 +67,8 @@ export default function Registro({
           sector: f.get("sector"),
           correo_contacto: f.get("correo_contacto"),
           ubicacion_publica: `${f.get("provincia_nombre")}, ${f.get("canton_nombre")}`,
+          provincia_id: Number(provinceId),
+          canton_id: Number(cantonId),
           direccion_privada: f.get("direccion_privada"),
           latitud_privada: point.latitud,
           longitud_privada: point.longitud,
