@@ -183,6 +183,7 @@ function PublicLayoutContent() {
               <Link to="/politicas/terminos">
                 {uiText("T\xE9rminos y uso de IA")}
               </Link>
+              <Link to="/centro-legal">{uiText("Centro legal")}</Link>
             </nav>
           </div>
           <div className="site-footer__bottom">
