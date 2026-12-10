@@ -633,10 +633,12 @@ main:focus-visible {
   margin: 16px 0 24px;
 }
 .section {
-  max-width: 1320px;
+  max-width: 1480px;
   margin: auto;
   padding: 48px 32px;
 }
+.account-danger-zone { border: 1px solid #b45d43; background: color-mix(in srgb, #b45d43 7%, var(--surface, #fff)); }
+.account-danger-zone .danger { background: #9d3f32; color: #fff; border-color: #9d3f32; }
 .section h1 {
   max-width: 24ch;
   margin-bottom: 24px;

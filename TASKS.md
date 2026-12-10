@@ -1960,3 +1960,12 @@ servidores del responsable ni se modificó la configuración real de correo.
 No se recibieron ni registraron contraseñas, enlaces de recuperación o claves.
 Gmail se seleccionó para pruebas; proveedor/remitente y operación productivos
 continúan sujetos a revisión. No se hizo commit/push en esta actualización.
+# Actualización 2026-12-10 — ampliación visual y anonimización de cuenta
+
+- [x] Ampliar el ancho de los contenedores principales para aprovechar el espacio lateral, manteniendo los puntos de quiebre responsive (`section` 1480 px, espacio privado 1600 px y materiales 1480 px).
+- [x] Añadir cierre de cuenta con doble confirmación en Privacidad y derechos: segundo paso explícito, texto `ELIMINAR MI CUENTA` y contraseña actual.
+- [x] Implementar anonimización transaccional en backend: se ocultan nombre y correo, se invalida la contraseña, se revocan sesiones, tokens y vínculo Google, y se conserva la fila para mantener referencias de negocio y auditoría.
+- [x] Proteger al último administrador empresarial: la operación se rechaza hasta designar un reemplazo activo.
+- [x] Añadir migración PostgreSQL `20261210000500-anonimizar-cuentas.js` para registrar `usuarios.anonimizado_en`.
+- [x] Verificación ejecutada: `node --check` para rutas/servicio de derechos y `npm run build` de frontend (Vite completado correctamente).
+- [ ] Validación manual pendiente en desarrollo y producción: recorrido de doble confirmación, bloqueo del último administrador, revocación de sesión y comprobación de que ofertas/acuerdos/auditoría permanecen sin datos personales visibles.

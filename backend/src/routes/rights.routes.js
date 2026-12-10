@@ -2,6 +2,7 @@ const { Router } = require("express"),
   { z } = require("zod");
 const { validate } = require("../schemas/identity"),
   { id } = require("../schemas/materials");
+const { cookieOptions } = require("../middlewares/csrf");
 module.exports = ({ models, config, auth, protection, limiter }) => {
   const r = Router(),
     s = require("../services/rights.service").createRightsService(
@@ -57,6 +58,16 @@ module.exports = ({ models, config, auth, protection, limiter }) => {
   );
   r.get("/mi-cuenta/derechos", auth, async (req, res) =>
     res.json(await s.own(req.auth)),
+  );
+  r.post(
+    "/mi-cuenta/anonimizar",
+    ...change,
+    limiter(3),
+    validate(z.object({ password: z.string().min(1).max(72), confirmacion: z.literal("ELIMINAR MI CUENTA") }).strict()),
+    async (req, res) => {
+      const result = await s.anonymize(req.auth, req.validated, req.requestId);
+      res.clearCookie(config.cookieName, cookieOptions(config)).status(200).json(result);
+    },
   );
   r.post(
     "/mi-cuenta/derechos",

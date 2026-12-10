@@ -57,6 +57,36 @@ function createRightsService(m, config) {
       fail(403, "Tu acceso cambió.");
   }
   return {
+    async anonymize(auth, value, rid) {
+      return withUser(auth.user.id, async (user, t) => {
+        await password(user, value.password);
+        if (value.confirmacion !== "ELIMINAR MI CUENTA")
+          fail(400, "Escribí la confirmación exacta para continuar.");
+        if (user.empresa_id) {
+          const admins = await m.Usuario.count({
+            include: [{ model: m.Rol, as: "roles", where: { codigo: "administrador_empresa", alcance: "empresa" }, through: { attributes: [] } }],
+            where: { empresa_id: user.empresa_id, estado: "activo" },
+            transaction: t,
+          });
+          if (admins <= 1)
+            fail(409, "Designá otra administración empresarial antes de cerrar esta cuenta.");
+        }
+        const id = String(user.id), nowDate = new Date();
+        await user.update({
+          nombre: `Cuenta anonimizada #${id}`,
+          correo: `anonimizada-${id}@invalid.local`,
+          password_hash: await bcrypt.hash(randomBytes(32).toString("hex"), 12),
+          estado: "anonimizado",
+          anonimizado_en: nowDate,
+        }, { transaction: t });
+        await m.Sesion.update({ revocada_en: nowDate }, { where: { usuario_id: user.id, revocada_en: null }, transaction: t });
+        if (m.IdentidadGoogle)
+          await m.IdentidadGoogle.destroy({ where: { usuario_id: user.id }, transaction: t });
+        await m.TokenAccion.update({ revocado_en: nowDate }, { where: { usuario_id: user.id, usado_en: null, revocado_en: null }, transaction: t });
+        await audit(auth, "cuenta.anonimizada", user.id, { motivo: "Doble confirmación de la persona titular", conservacion_datos_negocio: true }, t, rid);
+        return { anonimizada: true, sesiones_revocadas: true, datos_negocio_conservados: true };
+      });
+    },
     async preferences(auth) {
       const row = await m.Consentimiento.findOne({
         where: {

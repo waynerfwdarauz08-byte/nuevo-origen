@@ -213,7 +213,9 @@ export default function Derechos() {
     [preference, setPreference] = useState(false),
     [error, setError] = useState(""),
     [revision, refresh] = useState(0),
-    [link, setLink] = useState("");
+    [link, setLink] = useState(""),
+    [deleteStep, setDeleteStep] = useState(0),
+    [deleteDone, setDeleteDone] = useState(false);
   const admin =
     session.permisos.includes("derechos.procesar") && !session.empresa;
   useEffect(() => {
@@ -254,6 +256,16 @@ export default function Derechos() {
       a.click();
       URL.revokeObjectURL(url);
     }
+  }
+  async function anonymizeAccount(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (deleteStep < 1) { setDeleteStep(1); return; }
+    const result = await op.run("/mi-cuenta/anonimizar", {
+      password: new FormData(form).get("password"),
+      confirmacion: new FormData(form).get("confirmacion"),
+    }, "POST");
+    if (result) { setDeleteDone(true); window.dispatchEvent(new Event("session-ended")); }
   }
   return (
     <section className="section">
@@ -315,6 +327,19 @@ export default function Derechos() {
         </label>
         <button disabled={op.busy}>{uiText("Descargar mis datos")}</button>
       </form>
+      {!admin && !deleteDone && (
+        <form className="identity-form identity-card account-danger-zone" onSubmit={anonymizeAccount}>
+          <h2>{uiText("Cerrar y anonimizar mi cuenta")}</h2>
+          <p>{uiText("La cuenta se desactivará y tus datos personales se ocultarán. Se conservarán los registros empresariales necesarios, sin borrar ofertas, acuerdos ni auditoría.")}</p>
+          {deleteStep === 0 ? <button type="submit" className="button danger">{uiText("Continuar")}</button> : <>
+            <p role="alert">{uiText("Segundo paso: confirmá que entendés que perderás el acceso. Escribí ELIMINAR MI CUENTA y tu contraseña actual.")}</p>
+            <label>{uiText("Confirmación")}</label><input name="confirmacion" required pattern="ELIMINAR MI CUENTA" autoComplete="off" />
+            <label>{uiText("Contraseña actual")}</label><input name="password" type="password" required autoComplete="current-password" />
+            <button type="submit" className="button danger" disabled={op.busy}>{uiText("Confirmar y cerrar cuenta")}</button>
+          </>}
+        </form>
+      )}
+      {deleteDone && <p role="status" className="draft-notice">{uiText("Tu cuenta fue anonimizada y las sesiones fueron revocadas. Los registros empresariales se conservaron sin datos personales visibles.")}</p>}
       {!admin && (
         <form
           className="identity-form identity-card"

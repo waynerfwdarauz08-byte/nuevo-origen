@@ -41,6 +41,7 @@ module.exports = function defineIdentity(sequelize, { Rol, Permiso }) {
       correo: { ...required(D.STRING(254)), unique: true },
       password_hash: required(D.STRING(255)),
       estado: required(D.STRING(30)),
+      anonimizado_en: D.DATE,
     },
     {
       ...timestamps("usuarios"),
