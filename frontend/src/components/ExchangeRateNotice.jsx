@@ -11,7 +11,7 @@ export default function ExchangeRateNotice() {
     try {
       setRate(await api("/tipo-cambio/usd"));
     } catch (e) {
-      setError(e.status ? e.message : "No pudimos consultar el BCCR en este momento.");
+      setError(e.status ? e.message : "No pudimos consultar Hacienda en este momento.");
     } finally {
       setBusy(false);
     }

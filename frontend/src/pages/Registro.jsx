@@ -22,6 +22,10 @@ export default function Registro({
   const [point, setPoint] = useState(null);
   const [openPolicy, setOpenPolicy] = useState(null);
   const [acceptedPolicies, setAcceptedPolicies] = useState({});
+  const [provinces, setProvinces] = useState([]);
+  const [cantons, setCantons] = useState([]);
+  const [provinceId, setProvinceId] = useState("");
+  const [cantonId, setCantonId] = useState("");
   const [attempt, retry] = useState(0);
   const back = safeReturn(params.get("volver"));
   useEffect(() => {
@@ -37,6 +41,14 @@ export default function Registro({
       });
     return () => controller.abort();
   }, [attempt]);
+  useEffect(() => {
+    api("/ubicaciones/provincias").then((data) => setProvinces(data.provincias || [])).catch(() => setError("No pudimos cargar las provincias. VolvÃ© a intentarlo."));
+  }, []);
+  useEffect(() => {
+    setCantonId(""); setCantons([]);
+    if (!provinceId) return;
+    api(`/ubicaciones/provincias/${provinceId}/cantones`).then((data) => setCantons(data.cantones || [])).catch(() => setError("No pudimos cargar los cantones. VolvÃ© a intentarlo."));
+  }, [provinceId]);
   async function submit(event) {
     event.preventDefault();
     if (!policies) return;
@@ -54,7 +66,7 @@ export default function Registro({
           nombre: f.get("empresa"),
           sector: f.get("sector"),
           correo_contacto: f.get("correo_contacto"),
-          ubicacion_publica: f.get("ubicacion_publica"),
+          ubicacion_publica: `${f.get("provincia_nombre")}, ${f.get("canton_nombre")}`,
           direccion_privada: f.get("direccion_privada"),
           latitud_privada: point.latitud,
           longitud_privada: point.longitud,
@@ -183,13 +195,24 @@ export default function Registro({
             <label>
               {uiText("Ubicaci\xF3n p\xFAblica aproximada")}
               <select
-                name="ubicacion_publica"
+                name="provincia_id"
+                value={provinceId}
+                onChange={(event) => setProvinceId(event.target.value)}
                 required
                 defaultValue=""
               >
                 <option value="" disabled>{uiText("Elegí la provincia")}</option>
-                {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                {provinces.map((province) => <option key={province.id} value={province.id}>{province.nombre}</option>)}
               </select>
+              <input type="hidden" name="provincia_nombre" value={provinces.find((p) => p.id === provinceId)?.nombre || ""} />
+            </label>
+            <label>
+              {uiText("Cantón")}
+              <select name="canton_id" required value={cantonId} disabled={!provinceId} onChange={(event) => setCantonId(event.target.value)}>
+                <option value="" disabled>{uiText("Elegí el cantón")}</option>
+                {cantons.map((canton) => <option key={canton.id} value={canton.id}>{canton.nombre}</option>)}
+              </select>
+              <input type="hidden" name="canton_nombre" value={cantons.find((c) => c.id === cantonId)?.nombre || ""} />
             </label>
             <label>{uiText("Dirección privada de la empresa")}
               <textarea name="direccion_privada" maxLength={4000} required placeholder={uiText("Escribí una referencia útil para ubicar la empresa. No se mostrará en el catálogo.")} />

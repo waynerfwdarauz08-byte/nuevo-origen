@@ -1,5 +1,15 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Hacienda, ubicaciones y ficha de venta — 2026-12-10
+
+- [x] API pública de Hacienda `/indicadores/tc/dolar` conectada desde backend.
+- [x] Caché de cuatro horas, timeout y errores diferenciados; consulta informativa.
+- [x] Registro con provincia y cantón dependientes mediante API JSON de ubicaciones.
+- [x] Ficha de venta reorganizada con empresa, advertencia y tipo de cambio separados.
+- [x] Compilación Vite exitosa y pruebas frontend 16/16.
+- [ ] Verificación visual manual a 360, 768 y 1440 px para la ficha modificada.
+- [ ] Confirmar mapa y estadísticas con datos persistidos antes de marcarlos validados.
+
 ## Estadísticas y mapa dentro del espacio privado — 2026-12-09
 
 - [x] `/mi-espacio/mapa` mantiene el panel lateral; `/mapa` público permanece. El menú privado se contrae y expande, guarda una preferencia visual y el mapa ajusta su tamaño al cambio de ancho.

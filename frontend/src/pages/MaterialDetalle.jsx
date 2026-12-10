@@ -53,7 +53,13 @@ export default function MaterialDetalle() {
         <p role="status">{uiText("Cargando material\u2026")}</p>
       ) : (
         <>
-          <h1>{offer.titulo}</h1>
+          <header className="material-detail-header">
+            <div>
+              <p className="material-detail-kicker">{offer.categoria.nombre}</p>
+              <h1>{offer.titulo}</h1>
+            </div>
+            <span className="material-detail-status">{uiText(labels[offer.modalidad])}</span>
+          </header>
           <p>
             {offer.categoria.nombre} · {uiText(labels[offer.estado_material])}
           </p>
@@ -71,7 +77,7 @@ export default function MaterialDetalle() {
                 />
               ))}
             </div>
-            <div className="team-card">
+            <div className="team-card material-detail-card">
               <h2>{uiText("Ficha del material")}</h2>
               <dl>
                 <dt>{uiText("Composici\xF3n declarada")}</dt>
@@ -111,14 +117,15 @@ export default function MaterialDetalle() {
                 })}
               </dl>
               {offer.modalidad === "venta" && offer.moneda === "USD" && <ExchangeRateNotice />}
-              <p>
-                {uiText("Publicado por")}{" "}
-                <Link to={"/empresas/" + offer.empresa.id}>
+              <div className="material-company-attribution">
+                <span className="material-company-label">{uiText("Publicado por")}</span>
+                <Link to={"/empresas/" + offer.empresa.id} className="material-company-name">
                   {offer.empresa.nombre}
                 </Link>
-                .
-              </p>
-              <p className="draft-notice">
+                <span className="material-company-arrow" aria-hidden="true">→</span>
+              </div>
+              <p className="draft-notice material-disclaimer">
+                <span className="material-disclaimer-icon" aria-hidden="true">⚠</span>
                 {uiText(
                   "La empresa declara que el material es aprovechable y no peligroso. Esto no constituye una certificaci\xF3n t\xE9cnica. Confirm\xE1 condiciones y datos desconocidos.",
                 )}

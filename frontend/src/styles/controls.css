@@ -188,12 +188,17 @@
   display: grid;
   gap: 0.65rem;
   margin-block: 1rem;
-  padding: 1rem;
+  padding: 1.15rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--sage);
   color: var(--moss);
 }
+.exchange-notice h3 { margin: 0; font-size: 1rem; }
+.exchange-notice p { margin: 0; line-height: 1.55; }
+.exchange-notice [role="status"] { display: grid; gap: .35rem; padding-top: .4rem; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.exchange-notice [role="status"] p { font-weight: 700; }
+.exchange-notice small { display: block; opacity: .82; }
 .exchange-notice > .button { justify-self: start; }
 .exchange-notice small { line-height: 1.5; }
 :root[data-theme="dark"] .exchange-notice { background: #293b2d; color: #f0f5ea; }
