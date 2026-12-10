@@ -137,6 +137,12 @@
 
 .policy-link { border: 0; background: transparent; color: var(--color-link, #0b5c78); text-decoration: underline; padding: 0; cursor: pointer; font: inherit; }
 .legal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.legal-section-title { margin-top: 2rem; font-family: var(--font-display, "Fraunces", Georgia, serif); }
+.legal-table-wrap { overflow-x: auto; border: 1px solid var(--line, #d8d2c5); border-radius: 12px; }
+.legal-table { width: 100%; min-width: 680px; border-collapse: collapse; background: var(--surface, #fff); }
+.legal-table th, .legal-table td { padding: .85rem 1rem; text-align: left; border-bottom: 1px solid var(--line, #d8d2c5); vertical-align: top; }
+.legal-table th { font-weight: 700; }
+.legal-table tr:last-child td { border-bottom: 0; }
 .legal-card { border: 1px solid var(--line, #d8d2c5); border-radius: 14px; padding: 1.25rem; background: var(--surface, #fff); }
 .legal-card h2 { font-family: var(--font-display, "Fraunces", Georgia, serif); font-size: 1.25rem; margin: .25rem 0 .6rem; }
 .legal-card p { line-height: 1.55; }
