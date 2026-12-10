@@ -10,14 +10,10 @@ export default function PoliticaLocal() {
     setPolicy(null);
     setError("");
     const c = new AbortController();
-    api("/politicas", {
+    api("/politicas/" + encodeURIComponent(tipo), {
       signal: c.signal,
     })
-      .then((data) => {
-        const p = data.politicas.find((x) => x.tipo === tipo);
-        if (!p) throw new Error();
-        setPolicy(p);
-      })
+      .then((data) => setPolicy(data.politica))
       .catch((e) => {
         if (e.name !== "AbortError")
           setError("No pudimos cargar este borrador.");

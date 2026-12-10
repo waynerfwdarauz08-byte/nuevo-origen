@@ -1,4 +1,6 @@
 const { Router } = require("express");
+const fs = require("node:fs");
+const path = require("node:path");
 const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const { createHash, createHmac } = require("node:crypto");
 const { createIdentityService } = require("../services/identity.service");
@@ -120,6 +122,22 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
   });
   router.get("/auth/csrf", protection.issue);
   router.get("/politicas", controller.policies);
+  router.get("/politicas/:tipo", (req, res) => {
+    const files = {
+      terminos: "terminos-demo-20261210-v3.md",
+      privacidad: "privacidad-demo-20261210-v3.md",
+      cookies: "cookies-demo-20261210.md",
+      "uso-aceptable": "uso-aceptable-demo-20261210.md",
+      ia: "ia-demo-20261210.md",
+      seguridad: "seguridad-demo-20261210.md",
+      "gestion-acuerdos": "gestion-acuerdos-demo-20261210.md",
+      "publicacion-materiales": "publicacion-materiales-demo-20261210.md",
+    };
+    const file = files[req.params.tipo];
+    if (!file) return res.status(404).json({ error: { code: "POLICY_NOT_FOUND", message: "Política no encontrada." } });
+    const contenido = fs.readFileSync(path.resolve(__dirname, "../../docs/politicas", file), "utf8");
+    return res.json({ politica: { tipo: req.params.tipo, version: "demo-20261210", estado: "publicada", vigente: true, contenido } });
+  });
   const bccr = require("../services/bccr.service").createBccrService();
   router.get("/tipo-cambio/usd", limiter(30), async (req, res) =>
     res.json(await bccr.usd()),
