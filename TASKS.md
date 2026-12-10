@@ -1969,3 +1969,9 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Añadir migración PostgreSQL `20261210000500-anonimizar-cuentas.js` para registrar `usuarios.anonimizado_en`.
 - [x] Verificación ejecutada: `node --check` para rutas/servicio de derechos y `npm run build` de frontend (Vite completado correctamente).
 - [ ] Validación manual pendiente en desarrollo y producción: recorrido de doble confirmación, bloqueo del último administrador, revocación de sesión y comprobación de que ofertas/acuerdos/auditoría permanecen sin datos personales visibles.
+
+## Validación manual reportada — anonimización en producción
+
+- [x] El responsable reportó haber probado en producción el recorrido de doble confirmación, cierre de sesión y conservación de registros empresariales.
+- [x] El responsable reportó haber comprobado el bloqueo del último administrador activo.
+- [ ] RLS, permisos de tablas y el inventario completo de esquema siguen pendientes de verificación técnica; la comprobación remota no los acreditó.
