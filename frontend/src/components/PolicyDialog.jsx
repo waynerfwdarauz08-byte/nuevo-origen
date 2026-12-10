@@ -1,5 +1,16 @@
 import { uiText } from "../services/i18n.js";
 
+function renderPolicy(markdown) {
+  return markdown.split(/\r?\n/).map((line, index) => {
+    if (!line.trim()) return <div className="policy-space" key={index} />;
+    if (line.startsWith("# ")) return <h3 key={index}>{line.slice(2)}</h3>;
+    if (line.startsWith("## ")) return <h4 key={index}>{line.slice(3)}</h4>;
+    if (line.startsWith("- ")) return <li key={index}>{line.slice(2)}</li>;
+    if (line.startsWith("**") && line.endsWith("**")) return <p className="policy-lead" key={index}>{line.slice(2, -2)}</p>;
+    return <p key={index}>{line}</p>;
+  });
+}
+
 export default function PolicyDialog({ policy, onAccept, onClose }) {
   if (!policy) return null;
   const title = policy.tipo === "terminos" ? "Términos" : "Privacidad";
@@ -15,7 +26,7 @@ export default function PolicyDialog({ policy, onAccept, onClose }) {
           <button type="button" className="button icon-button" aria-label={uiText("Cerrar documento")} onClick={onClose}>×</button>
         </div>
         <div className="policy-dialog__body" tabIndex="0">
-          <div className="policy-copy" lang="es">{policy.contenido}</div>
+          <article className="policy-copy policy-copy--formatted" lang="es">{renderPolicy(policy.contenido)}</article>
         </div>
         <div className="policy-dialog__footer">
           <p>{uiText("Leí el documento y acepto esta versión para continuar.")}</p>

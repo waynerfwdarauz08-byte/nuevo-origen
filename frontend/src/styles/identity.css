@@ -125,6 +125,15 @@
   overflow-wrap: anywhere;
   margin-top: 24px;
 }
+.policy-copy--formatted { white-space: normal; font-family: var(--font-body, "DM Sans", system-ui, sans-serif); color: var(--text, #17313b); }
+.policy-copy--formatted h3 { font-family: var(--font-display, "Fraunces", Georgia, serif); font-size: 1.55rem; line-height: 1.15; margin: 0 0 .8rem; color: var(--moss, #354638); }
+.policy-copy--formatted h4 { font-family: var(--font-display, "Fraunces", Georgia, serif); font-size: 1.2rem; line-height: 1.25; margin: 1.45rem 0 .45rem; color: var(--moss, #354638); }
+.policy-copy--formatted p { margin: .5rem 0; line-height: 1.7; }
+.policy-copy--formatted li { margin: .35rem 0 .35rem 1.25rem; line-height: 1.6; }
+.policy-copy--formatted .policy-lead { font-weight: 700; color: var(--earth, #8d5a3b); }
+.policy-space { height: .35rem; }
+:root[data-theme="dark"] .policy-copy--formatted h3,
+:root[data-theme="dark"] .policy-copy--formatted h4 { color: var(--moss); }
 
 .policy-link { border: 0; background: transparent; color: var(--color-link, #0b5c78); text-decoration: underline; padding: 0; cursor: pointer; font: inherit; }
 .policy-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgb(9 28 35 / .62); }
