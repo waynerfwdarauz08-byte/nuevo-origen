@@ -1,47 +1,31 @@
-import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { uiText } from "../services/i18n.js";
 import { api } from "../services/identity";
+import PolicyDialog from "../components/PolicyDialog.jsx";
+
 export default function PoliticaLocal() {
   const { tipo } = useParams();
+  const navigate = useNavigate();
   const [policy, setPolicy] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    setPolicy(null);
-    setError("");
     const c = new AbortController();
-    api("/politicas/" + encodeURIComponent(tipo), {
-      signal: c.signal,
-    })
+    api("/politicas/" + encodeURIComponent(tipo), { signal: c.signal })
       .then((data) => setPolicy(data.politica))
-      .catch((e) => {
-        if (e.name !== "AbortError")
-          setError("No pudimos cargar este borrador.");
-      });
+      .catch((e) => { if (e.name !== "AbortError") setError("No pudimos cargar este documento."); });
     return () => c.abort();
   }, [tipo]);
   return (
     <section className="section identity-page">
-      <h1>
-        {tipo === "terminos" ? uiText("T\xE9rminos") : uiText("Privacidad")}
-      </h1>
-      <p className="draft-notice">
-        {uiText("Versión publicada para demostración académica. No constituye una política legal de producción.")}
-      </p>
-      {error ? (
-        <p role="alert">{uiText(error)}</p>
-      ) : !policy ? (
+      {error ? <p role="alert">{uiText(error)}</p> : !policy ? (
         <p role="status">{uiText("Cargando\u2026")}</p>
       ) : (
-        <>
-          <p>
-            {uiText("Versi\xF3n:") + " "}
-            {policy.version}
-          </p>
-          <div className="policy-copy" lang="es">
-            {policy.contenido}
-          </div>
-        </>
+        <PolicyDialog
+          policy={policy}
+          onAccept={() => navigate(-1)}
+          onClose={() => navigate(-1)}
+        />
       )}
     </section>
   );
