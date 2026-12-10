@@ -1,8 +1,8 @@
 # PLAN.md — Plan de implementación
 
 Actualización 2026-12-09, ADR 0036: se prepara localmente el catálogo de
-ocho agentes reorganizados, mapa provincial ficticio, consulta BCCR
-condicionada a token REST y tres workflows n8n con cola SQL. El siguiente
+ocho agentes reorganizados, mapa provincial ficticio, consulta Hacienda
+sin token y tres workflows n8n con cola SQL. El siguiente
 cierre requiere pruebas finales de regresión, revisión visual y documentos
 coherentes. No desplegar esta rama mientras el correo de recuperación de
 Render siga sin confirmación y los workflows no tengan alojamiento y entrega

@@ -35,10 +35,8 @@ base local existente, aplicar `npm run db:migrate:postgres` desde `backend/`
 antes de usar el nuevo registro. Las empresas anteriores conservan coordenadas
 nulas hasta que se actualicen. El modo oscuro tiene superficies y variantes de
 botones revisadas localmente; la aceptación visual integral sigue pendiente.
-La referencia BCCR para USD se consulta desde
-el backend con los indicadores 317/318, pero aún requiere un token REST real;
-sin él no se muestra una cifra ficticia. Ver
-[configuración BCCR](docs/gobernanza/configurar-bccr.md).
+La referencia USD vigente se consulta desde el backend mediante la API pública
+de Hacienda, sin token. Ver [configuración de Hacienda](docs/gobernanza/configurar-hacienda.md).
 
 Los tres [workflows n8n](workflows/README.md) se prepararon para una instancia
 local aislada. El backend registra sus eventos en PostgreSQL; el trabajador
