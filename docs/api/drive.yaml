@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: Nuevo Origen — Google Drive para documentos RAG
+  version: 2.0.0
+  description: >-
+    Acceso backend-a-Drive con cuenta de servicio configurada por archivo
+    privado. Drive conserva los originales; la aplicación sincroniza metadatos,
+    crea borradores y mantiene el índice RAG con aprobación por ámbito.
+servers:
+  - url: /api
+paths:
+  /drive/estado:
+    get:
+      summary: Devuelve estado sin secretos para el ámbito de sesión
+      responses:
+        '200': { description: Configuración, correo público de servicio, carpeta y última sincronización }
+        '401': { description: Se requiere sesión }
+        '403': { description: Función no autorizada }
+  /drive/empresas:
+    get:
+      summary: Lista empresas activas para asignar carpeta
+      responses:
+        '200': { description: Identificadores y nombres de empresas activas }
+        '403': { description: Solo administración de plataforma }
+  /drive/carpetas:
+    post:
+      summary: Verifica acceso de la cuenta de servicio y asigna una carpeta
+      description: >-
+        Solo plataforma. Cada carpeta se asigna a un único ámbito. El backend
+        valida que la cuenta de servicio pueda leerla.
+      responses:
+        '200': { description: Carpeta accesible y asignada }
+        '403': { description: Solo administración de plataforma }
+        '409': { description: Carpeta asignada a otro ámbito }
+        '503': { description: Credencial o acceso Drive no disponible }
+  /drive/archivos:
+    get:
+      summary: Lista archivos compatibles dentro de la carpeta del ámbito actual
+      responses:
+        '200': { description: Metadatos, estado de sincronización y vínculo a borrador }
+        '403': { description: Función o ámbito no autorizado }
+  /drive/sincronizar:
+    post:
+      summary: Compara la carpeta Drive autorizada con su índice local
+      description: >-
+        Solo administración del ámbito. Detecta archivos nuevos, modificados y
+        eliminados. Los cambios retiran fragmentos viejos; documentos nuevos o
+        modificados se deben registrar y aprobar antes de reindexar. No se
+        ejecuta automáticamente en segundo plano.
+      responses:
+        '200': { description: Conteos de archivos por resultado y fecha }
+        '403': { description: Función o ámbito no autorizado }
+        '409': { description: Falta carpeta o se perdió acceso; corpus retirado del índice }
+        '503': { description: Drive no disponible }
+  /drive/importar:
+    post:
+      summary: Lee un archivo de Drive y lo registra como borrador del ámbito actual
+      description: >-
+        PDF, DOCX, TXT o Google Docs exportado a PDF, máximo 5 MiB. No se crea
+        contenido desde el navegador. Requiere revisión y aprobación para
+        generar fragmentos consultables por Nori.
+      responses:
+        '201': { description: Documento borrador creado y asociado al archivo Drive }
+        '403': { description: Archivo fuera de carpeta o ámbito no autorizado }
+        '422': { description: Tipo, tamaño o contenido inválido }
+  /drive/conectar:
+    post:
+      deprecated: true
+      summary: Retirado; la integración ya no usa OAuth de usuario
+      responses:
+        '404': { description: Ruta retirada }
+  /oauth/drive:
+    get:
+      deprecated: true
+      summary: Retirado; la cuenta de servicio no usa callback
+      responses:
+        '404': { description: Ruta retirada }

@@ -6,7 +6,7 @@ const { createHash, createHmac } = require("node:crypto");
 const { createIdentityService } = require("../services/identity.service");
 const { csrf } = require("../middlewares/csrf");
 const schemas = require("../schemas/identity");
-module.exports = (models, config, aiProvider, googleVerifier) => {
+module.exports = (models, config, aiProvider, googleVerifier, driveService) => {
   const router = Router();
   const service = createIdentityService(models, config);
   const controller = require("../controllers/identity.controller")(
@@ -83,6 +83,7 @@ module.exports = (models, config, aiProvider, googleVerifier) => {
   router.use(
     require("./documents.routes")({ models, auth, protection, limiter }),
   );
+  router.use(require("./drive.routes")({ models, auth, protection, limiter, config, driveService }));
   router.use(
     require("./ai-administration.routes")({ models, auth, protection }),
   );

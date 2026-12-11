@@ -1,5 +1,23 @@
 # Preparación productiva
 
+## Actualización de liberación — 2026-12-11, ADR 0040
+
+El responsable autorizó desplegar los cambios actuales en Supabase, Render y
+Vercel. La comprobación remota de solo lectura verificó TLS del rol runtime y
+el bucket privado; el esquema está pendiente porque faltan las tablas
+`drive_archivos`, `drive_carpetas`, `drive_conexiones` y `drive_desafios`.
+La migración `20261211000400-drive-rls` habilita RLS en esas tablas y concede
+DML solo a `nuevo_origen_app`. Antes de ejecutar migraciones debe confirmarse
+que el registro productivo y los permisos del migrador están vigentes. No se
+han aplicado aún cambios productivos por esta actualización.
+
+Publicar código y esquema no configura Drive: cargar la cuenta de servicio como
+archivo secreto de Render, mantenerla fuera de Vercel/Git y configurar en la
+aplicación las carpetas globales/empresariales de producción. No copiar los
+documentos de prueba ni los IDs de carpetas de la base local. Después, probar
+recuperación, aislamiento y citas en la URL publicada antes de declarar activa
+la integración.
+
 Base 2026-12-04, ADR 0033. Actualización 2026-12-07: Supabase creado; 11
 migraciones y seeders de roles/catálogos aplicados. 50 tablas del sistema y
 2 técnicas con RLS activo, sin acceso DML de anon/authenticated. Conexión de

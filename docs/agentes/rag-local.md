@@ -104,6 +104,32 @@ rendimiento, OCR si se solicita, purga/plazos y exportación integral, n8n, corr
 Drive y verificación del RAG en el despliegue. El responsable mantiene pendiente la eliminación definitiva
 hasta aprobar conservación y excepciones. No hay conexión automática a su Drive.
 
+## Actualización Drive — ADR 0038, 2026-12-11
+
+El conector manual de Google Drive se implementa para desarrollo local. La
+integración productiva y el aislamiento real entre empresas siguen pendientes.
+Los archivos importados se copian como borradores y deben aprobarse antes de
+fragmentarse o consultarse por Nori. No hay sincronización automática. Ver
+`docs/gobernanza/configurar-drive-rag-local.md`.
+
+## Actualización cuenta de servicio Drive — ADR 0039, 2026-12-11
+
+ADR 0039 sustituye el OAuth de usuario descrito arriba. Google Drive es la
+biblioteca original; el backend se autentica con una cuenta de servicio de
+lectura compartida únicamente en las carpetas autorizadas. Su JSON local se
+guarda bajo `.local/secrets/`, nunca en Git ni frontend. No hay callback OAuth.
+
+La administración asigna carpeta global o de una empresa. **Sincronizar ahora**
+detecta novedades, cambios, archivos quitados y pérdida de acceso, y actualiza
+el registro de Drive. Los cambios invalidan fragmentos previos. Nuevos y
+modificados se seleccionan desde Drive, se guardan como borradores y requieren
+revisión y aprobación antes de reindexar. Drive es la fuente original; PostgreSQL
+conserva metadatos, texto, fragmentos/vectores y el almacenamiento privado
+conserva una copia de la versión revisada. No se ofrece carga local directa en
+Documentos. Esta etapa tiene sincronización manual; no hay trabajo periódico ni
+integración productiva verificada. La migración nueva tampoco se ha aplicado
+localmente todavía.
+
 ## Capacidad del servidor gratuito — comprobación 2026-12-08
 
 `npm run rag:setup` descarga y prueba el modelo durante la construcción de Render; ese

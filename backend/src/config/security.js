@@ -60,6 +60,9 @@ function readSecurity(env = process.env) {
     proxySecret: production ? env.PROXY_SHARED_SECRET : "",
     mail: require("./mail").readMailConfig(env, origins[0]),
     googleClientId: env.GOOGLE_CLIENT_ID || "",
+    drive: {
+      serviceAccountKeyFile: env.DRIVE_SERVICE_ACCOUNT_KEY_FILE || "",
+    },
     jwtSecret:
       env.NODE_ENV === "test"
         ? require("node:crypto")

@@ -1,5 +1,5 @@
 import { uiText } from "../services/i18n.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../services/identity";
 import { useSession } from "../components/SessionProvider";
@@ -24,8 +24,22 @@ export default function Documentos() {
     [attempt, retry] = useState(0),
     [busy, setBusy] = useState("");
   const [selected, setSelected] = useState({});
-  const [fileName, setFileName] = useState("Ningún archivo seleccionado.");
-  const form = useRef(null);
+  const isPlatformAdmin = !session.empresa && session.permisos.includes("plataforma.configurar");
+  const canManageCompanyDocuments = Boolean(session.empresa && session.permisos.includes("documentos.gestionar_acceso"));
+  const canUseDrive = isPlatformAdmin || canManageCompanyDocuments;
+  const [driveStatus, setDriveStatus] = useState(null);
+  const [driveFiles, setDriveFiles] = useState([]);
+  const [driveCompanies, setDriveCompanies] = useState([]);
+  const [driveTarget, setDriveTarget] = useState("plataforma");
+  const [driveFolder, setDriveFolder] = useState("");
+  const [driveFileId, setDriveFileId] = useState("");
+  const [driveTitle, setDriveTitle] = useState("");
+  const [driveVersion, setDriveVersion] = useState("1.0");
+  const [driveCategory, setDriveCategory] = useState("ficha");
+  const [driveError, setDriveError] = useState("");
+  const [driveNotice, setDriveNotice] = useState("");
+  const [driveBusy, setDriveBusy] = useState(false);
+  const [driveReload, setDriveReload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     setError("");
@@ -42,6 +56,29 @@ export default function Documentos() {
       });
     return () => controller.abort();
   }, [cursor, attempt, ambit]);
+  useEffect(() => {
+    if (!canUseDrive) return;
+    const controller = new AbortController();
+    setDriveError("");
+    api("/drive/estado", { signal: controller.signal })
+      .then(setDriveStatus)
+      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar Drive."); });
+    if (isPlatformAdmin) api("/drive/empresas", { signal: controller.signal })
+      .then((r) => setDriveCompanies(r.empresas || []))
+      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar las empresas."); });
+    return () => controller.abort();
+  }, [canUseDrive, isPlatformAdmin, driveReload]);
+  useEffect(() => {
+    if (!canUseDrive || !driveStatus?.conectado || !driveStatus?.carpeta_configurada || (session.empresa ? ambit !== "empresa" : ambit !== "plataforma")) {
+      setDriveFiles([]);
+      return;
+    }
+    const controller = new AbortController();
+    api("/drive/archivos", { signal: controller.signal })
+      .then((r) => setDriveFiles(r.archivos || []))
+      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos leer la carpeta de Drive."); });
+    return () => controller.abort();
+  }, [canUseDrive, driveStatus, ambit, session.empresa]);
   const permittedRoles = Object.entries(names).filter(
     ([code]) =>
       !session.empresa ||
@@ -66,23 +103,37 @@ export default function Documentos() {
       setBusy("");
     }
   }
-  function upload(event) {
-    event.preventDefault();
-    const body = new FormData(event.currentTarget);
-    run(
-      "upload",
-      async () => {
-        await api("/documentos", {
-          method: "POST",
-          formData: body,
-          timeoutMs: 25000,
-        });
-        form.current?.reset();
-        setFileName("Ningún archivo seleccionado.");
-        setCursor("");
-      },
-      "Documento guardado como borrador. Todavía no forma parte de las respuestas de Nori.",
-    );
+  async function saveDriveFolder(event) {
+    event.preventDefault(); setDriveBusy(true); setDriveError(""); setDriveNotice("");
+    try {
+      const body = { carpeta_id: driveFolder.trim() };
+      if (driveTarget !== "plataforma") body.empresa_id = Number(driveTarget);
+      const result = await api("/drive/carpetas", { method: "POST", body });
+      setDriveNotice("Carpeta verificada con la cuenta de servicio y asignada al ámbito seleccionado.");
+      setDriveFolder(""); setDriveReload((v) => v + 1);
+    } catch (e) { setDriveError(e.message || "No pudimos asignar la carpeta."); }
+    finally { setDriveBusy(false); }
+  }
+  async function importDriveFile(event) {
+    event.preventDefault(); setDriveBusy(true); setDriveError(""); setDriveNotice("");
+    try {
+      await api("/drive/importar", { method: "POST", body: { archivo_id: driveFileId, titulo: driveTitle.trim(), version: driveVersion.trim(), categoria: driveCategory }, timeoutMs: 130000 });
+      setDriveNotice("Documento de Drive registrado como borrador. Revisalo y aprobalo antes de que Nori lo consulte.");
+      retry((v) => v + 1); setDriveReload((v) => v + 1);
+    } catch (e) { setDriveError(e.message || "No pudimos importar el documento."); }
+    finally { setDriveBusy(false); }
+  }
+  async function syncDrive() {
+    setDriveBusy(true); setDriveError(""); setDriveNotice("");
+    try {
+      const result = await api("/drive/sincronizar", { method: "POST", body: {} });
+      setDriveNotice(uiText("Sincronización lista: {p0} nuevos, {p1} modificados, {p2} eliminados y {p3} sin cambios. Los nuevos y modificados requieren revisión.", {
+        p0: result.nuevos, p1: result.modificados, p2: result.eliminados, p3: result.sin_cambios,
+      }));
+      setDriveReload((v) => v + 1);
+      retry((v) => v + 1);
+    } catch (e) { setDriveError(e.message || "No pudimos sincronizar esta carpeta de Drive."); }
+    finally { setDriveBusy(false); }
   }
   return (
     <section className="section identity-page identity-page--wide documents-page">
@@ -135,6 +186,66 @@ export default function Documentos() {
             : "Documentos de la plataforma disponibles para tu función. Una empresa no puede modificar ni reemplazar las políticas de Nuevo Origen.",
         )}
       </p>
+      {canUseDrive && (
+        <details className="documents-drive">
+          <summary>{uiText("Google Drive para documentos de Nori")}</summary>
+          <p>{uiText("Google Drive es la biblioteca original. El backend usa una cuenta de servicio de solo lectura para sincronizar metadatos y leer los archivos autorizados. Los documentos nuevos o modificados se registran como borradores; deben revisarse y aprobarse antes de indexarse para Nori. No se escribe ni elimina nada en Drive.")}</p>
+          {driveError && <p role="alert" className="form-error">{uiText(driveError)}</p>}
+          {driveNotice && <p role="status" className="documents-notice">{uiText(driveNotice)}</p>}
+          <p className="documents-drive-status" role="status">
+            {driveStatus ? `${uiText("Cuenta de servicio")}: ${driveStatus.configurado ? (driveStatus.cuenta_servicio || uiText("configurada")) : uiText("no configurada")} · ${uiText("Carpeta de este ámbito")}: ${driveStatus.carpeta_configurada ? uiText("asignada") : uiText("sin asignar")}${driveStatus.ultima_sincronizacion ? ` · ${uiText("Última sincronización")}: ${new Date(driveStatus.ultima_sincronizacion).toLocaleString()}` : ""}` : uiText("Consultando estado de Drive…")}
+          </p>
+          {isPlatformAdmin && (
+            <div className="documents-drive-admin">
+              <form className="identity-form" onSubmit={saveDriveFolder}>
+                <label>{uiText("Ámbito de la carpeta")}
+                  <select value={driveTarget} onChange={(e) => setDriveTarget(e.target.value)}>
+                    <option value="plataforma">{uiText("Documentos globales de Nuevo Origen")}</option>
+                    {driveCompanies.map((company) => <option key={company.id} value={company.id}>{uiText("Carpeta privada de")}: {company.nombre}</option>)}
+                  </select>
+                </label>
+                <label>{uiText("ID de carpeta de Google Drive")}
+                  <input value={driveFolder} onChange={(e) => setDriveFolder(e.target.value)} minLength={10} maxLength={100} required autoComplete="off" />
+                </label>
+                <p>{uiText("Compartí esta carpeta de Drive con el correo de cuenta de servicio indicado, como Lector. La administración de plataforma asigna una carpeta a cada ámbito; la aplicación limita el listado al ámbito de la sesión.")}</p>
+                <button type="submit" className="button button--primary" disabled={driveBusy || !driveStatus?.configurado}>{driveBusy ? uiText("Guardando…") : uiText("Verificar y asignar carpeta")}</button>
+              </form>
+            </div>
+          )}
+          {((session.empresa && ambit === "empresa") || (isPlatformAdmin && ambit === "plataforma")) && driveStatus?.configurado && driveStatus?.carpeta_configurada && (
+            <div className="documents-drive-import">
+              <h2>{uiText("Sincronizar documentos desde Drive")}</h2>
+              <p>{uiText("La sincronización revisa archivos nuevos, cambios y eliminaciones. Un cambio o retiro invalida la versión anterior; las versiones nuevas requieren aprobación antes de volver al índice.")}</p>
+              <button type="button" className="button button--primary" disabled={driveBusy} onClick={syncDrive}>{driveBusy ? uiText("Sincronizando…") : uiText("Sincronizar ahora")}</button>
+              {driveFiles.length ? (
+                <form className="identity-form" onSubmit={importDriveFile}>
+                  <label>{uiText("Archivo")}
+                    <select value={driveFileId} onChange={(e) => { const id = e.target.value; setDriveFileId(id); const file = driveFiles.find((f) => f.id === id); if (file) setDriveTitle(file.name.replace(/\.[^.]+$/, "")); }} required>
+                      <option value="">{uiText("Seleccioná un documento")}</option>
+                      {driveFiles.map((file) => <option key={file.id} value={file.id}>{file.nombre} · {uiText(file.estado_sincronizacion)}</option>)}
+                    </select>
+                  </label>
+                  <label>{uiText("Título")}
+                    <input value={driveTitle} onChange={(e) => setDriveTitle(e.target.value)} minLength={3} maxLength={180} required />
+                  </label>
+                  <label>{uiText("Versión")}
+                    <input value={driveVersion} onChange={(e) => setDriveVersion(e.target.value)} maxLength={40} required />
+                  </label>
+                  <label>{uiText("Tipo")}
+                    <select value={driveCategory} onChange={(e) => setDriveCategory(e.target.value)}>
+                      <option value="ficha">{uiText("Ficha de material")}</option>
+                      <option value="guia">{uiText("Guía de aprovechamiento")}</option>
+                      {isPlatformAdmin && <option value="politica">{uiText("Política")}</option>}
+                    </select>
+                  </label>
+                  <button type="submit" className="button button--primary" disabled={driveBusy || !driveFileId}>{driveBusy ? uiText("Leyendo Drive…") : uiText("Agregar al índice como borrador")}</button>
+                </form>
+              ) : <p>{uiText("Sincronizá la carpeta para detectar archivos PDF, Word, texto o Documentos de Google.")}</p>}
+            </div>
+          )}
+          {!isPlatformAdmin && session.empresa && !driveStatus?.carpeta_configurada && <p>{uiText("La administración de plataforma todavía no asignó una carpeta de Drive para esta empresa.")}</p>}
+        </details>
+      )}
       {error && (
         <p role="alert" className="form-error">
           {uiText(error)}
@@ -157,94 +268,6 @@ export default function Documentos() {
         </p>
       ) : (
         <>
-          {data.puede_cargar &&
-            (session.empresa
-              ? ambit === "empresa"
-              : ambit === "plataforma") && (
-              <details className="documents-upload">
-                <summary>{uiText("Cargar una nueva versi\xF3n")}</summary>
-                <form ref={form} className="identity-form" onSubmit={upload}>
-                  <label>
-                    {uiText("T\xEDtulo")}
-                    <input
-                      name="titulo"
-                      required
-                      minLength={3}
-                      maxLength={180}
-                    />
-                  </label>
-                  <label>
-                    {uiText("Versi\xF3n")}
-                    <input
-                      name="version"
-                      required
-                      maxLength={40}
-                      placeholder={uiText("Por ejemplo: 1.0-borrador")}
-                    />
-                  </label>
-                  <label>
-                    {uiText("Tipo")}
-                    <select name="categoria" defaultValue="ficha">
-                      <option value="ficha">
-                        {uiText("Ficha de material")}
-                      </option>
-                      {data.puede_aprobar && (
-                        <>
-                          <option value="guia">
-                            {uiText("Gu\xEDa de aprovechamiento")}
-                          </option>
-                          <option value="politica">
-                            {uiText("Pol\xEDtica")}
-                          </option>
-                        </>
-                      )}
-                    </select>
-                  </label>
-                  <label>
-                    {uiText("Archivo")}
-                    <input
-                      name="archivo"
-                      type="file"
-                      required
-                      accept=".pdf,.docx,.txt"
-                      aria-describedby="document-file-name document-limits"
-                      disabled={Boolean(busy)}
-                      onChange={(event) =>
-                        setFileName(
-                          event.target.files?.[0]?.name ||
-                            "Ningún archivo seleccionado.",
-                        )
-                      }
-                    />
-                  </label>
-                  <p
-                    id="document-file-name"
-                    className="documents-file-name"
-                    aria-live="polite"
-                  >
-                    {fileName}
-                  </p>
-                  <p>
-                    {uiText(
-                      "La aprobaci\xF3n habilita la consulta documental; no reemplaza los t\xE9rminos y la privacidad del registro.",
-                    )}
-                  </p>
-                  <p id="document-limits">
-                    {uiText(
-                      "PDF con texto, Word (.docx) o texto (.txt), de hasta 5 MB, 50 p\xE1ginas PDF y 80000 caracteres. Los archivos escaneados necesitan texto seleccionable. Indic\xE1 \u201Cborrador\u201D si el contenido todav\xEDa est\xE1 en revisi\xF3n.",
-                    )}
-                  </p>
-                  <button
-                    className="button button--primary"
-                    disabled={Boolean(busy)}
-                  >
-                    {busy === "upload"
-                      ? uiText("Extrayendo documento\u2026")
-                      : uiText("Guardar borrador")}
-                  </button>
-                </form>
-              </details>
-            )}
           {!data.documentos.length && (
             <p>{uiText("No hay documentos accesibles en esta p\xE1gina.")}</p>
           )}

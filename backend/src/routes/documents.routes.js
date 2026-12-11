@@ -1,5 +1,4 @@
 const { Router } = require("express");
-const multer = require("multer");
 const { IdentityError } = require("../services/identity.service");
 module.exports = ({ models, auth, protection, limiter }) => {
   const r = Router(),
@@ -15,16 +14,6 @@ module.exports = ({ models, auth, protection, limiter }) => {
       );
     next();
   };
-  const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: {
-      fileSize: 5 * 1024 * 1024,
-      files: 1,
-      fields: 3,
-      parts: 4,
-      fieldSize: 1000,
-    },
-  }).single("archivo");
   r.get("/documentos", auth, async (req, res) => {
     if (
       Object.keys(req.query).some(
@@ -42,27 +31,13 @@ module.exports = ({ models, auth, protection, limiter }) => {
       throw new IdentityError(400, "INVALID_CURSOR", "Cursor no válido.");
     res.json(await s.list(req.auth, req.query.antes, req.query.ambito));
   });
-  r.post(
-    "/documentos",
-    protection.protectMultipart,
-    auth,
-    limiter(10),
-    (req, res, next) =>
-      upload(req, res, (error) =>
-        error
-          ? next(
-              new IdentityError(
-                422,
-                "DOCUMENT_INVALID",
-                "Revisá el archivo: un documento de hasta 5 MiB y tres campos.",
-              ),
-            )
-          : next(),
-      ),
-    validate(schema.upload),
-    async (req, res) =>
-      res.status(201).json(await s.upload(req.auth, req.validated, req.file)),
-  );
+  r.post("/documentos", auth, async () => {
+    throw new IdentityError(
+      409,
+      "DOCUMENT_SOURCE_DRIVE",
+      "Subí el documento a la carpeta autorizada de Google Drive y sincronizala desde Documentos.",
+    );
+  });
   r.post(
     "/documentos/:id/aprobar",
     protection.protect,

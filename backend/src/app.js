@@ -7,6 +7,7 @@ function createApp({
   identity = true,
   aiProvider,
   googleVerifier,
+  driveService,
 } = {}) {
   const app = express();
   const activeSecurity =
@@ -54,6 +55,7 @@ function createApp({
         activeSecurity,
         aiProvider,
         googleVerifier,
+        driveService,
       ),
     );
   app.use(require("./middlewares/notFound"));

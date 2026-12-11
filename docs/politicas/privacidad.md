@@ -93,6 +93,34 @@ punto no acredita que esté dentro de un límite cantonal o provincial exacto.
 
 ## 6. IA y servicios externos
 
+Actualización técnica ADR 0038 (2026-12-11), aún pendiente de aprobación de
+este borrador: se añade un conector local opcional de Google Drive con permiso
+de solo lectura. Administración de plataforma asigna la carpeta global o la
+carpeta de una empresa activa; la administración empresarial solo puede listar
+e importar la carpeta asignada a su empresa. Los archivos importados se copian
+al almacenamiento privado y quedan como borradores hasta que la administración
+del ámbito los revise y apruebe. El refresh token se cifra en PostgreSQL local
+y la clave de cifrado permanece en el entorno privado del backend. No hay
+sincronización automática ni conexión productiva de Drive habilitada. Durante
+consultas de Nori, solo los fragmentos vigentes y autorizados pueden enviarse a
+Groq según la configuración descrita más adelante. La cuenta, ubicación de
+tratamiento, condiciones y retención deben verificarse antes de aprobar este
+texto. Esta actualización reemplaza cualquier mención anterior que indicara
+que el sistema no solicitaba acceso a archivos Drive; no convierte el borrador
+en una política vigente.
+
+Actualización técnica ADR 0039 (2026-12-11), pendiente de aprobación del
+borrador y revisión legal: el mecanismo OAuth anterior se sustituye por una
+cuenta de servicio de solo lectura. La clave JSON se configura en el backend y
+no se comparte con el navegador. Cada carpeta autorizada debe compartirse
+explícitamente con el correo de esa cuenta. Drive conserva los originales; la
+sincronización local se inicia manualmente y Nuevo Origen conserva metadatos,
+texto indexado y una copia privada de la versión registrada. Los cambios,
+retiros o pérdida de acceso invalidan fragmentos cuando se sincroniza. No hay
+sincronización periódica ni integración productiva verificada. El texto
+descriptivo anterior de OAuth/token de Drive es histórico y queda sustituido
+por esta actualización; este borrador no se convierte en política vigente.
+
 El contexto enviado a IA debe limitarse a información necesaria
 y autorizada.
 

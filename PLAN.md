@@ -1,5 +1,19 @@
 # PLAN.md — Plan de implementación
 
+Actualización 2026-12-11, ADR 0039: se reemplaza OAuth de usuario de ADR 0038
+por cuenta de servicio con clave JSON privada en backend. El código incorpora
+configuración local, verificación de carpetas compartidas, registro de archivos
+por ámbito y sincronización manual de altas, cambios, retiros y pérdida de
+acceso. Drive conserva los originales; nuevos o modificados pasan por revisión
+y aprobación antes de indexarse. Verificación posterior del 2026-12-11: la
+credencial JSON existe en `.local/secrets/`, su ruta está configurada, Google
+emitió un token de solo lectura y la carpeta global respondió con un archivo
+compatible. PostgreSQL local contiene la tabla y el registro de Drive. Aún falta
+ejecutar la sincronización autenticada desde Documentos, probar cambios/retiros
+y aislamiento con dos empresas y repetir la cita RAG bajo esta cuenta de
+servicio. La sincronización periódica, evaluación RAG y configuración productiva
+siguen pendientes. No se tocó Supabase ni Render.
+
 Actualización 2026-12-09, ADR 0036: se prepara localmente el catálogo de
 ocho agentes reorganizados, mapa provincial ficticio, consulta Hacienda
 sin token y tres workflows n8n con cola SQL. El siguiente
@@ -328,9 +342,10 @@ y archivo del respaldo. El corte local se completó según ADR 0022: PostgreSQL
 activo y origen anterior detenido. Supabase real, backups externos programados
 y publicación continúan pendientes; no reemplazar datos existentes.
 
-Destino elegido: frontend Vercel, Express Render y PostgreSQL Supabase. No
-publicado; datos locales migrados. Antes del cambio productivo: ensayo separado, comparación
-de datos/constraints/decimales, regresión, respaldo y reversión. Ver
+Destino elegido: frontend Vercel, Express Render y PostgreSQL Supabase. Los
+servicios productivos existentes se desplegaron el 2026-12-07; no sincronizan
+automáticamente los cambios locales. Antes de cada actualización: revisar
+migraciones, regresión y recuperación. Ver
 `docs/gobernanza/preparacion-produccion.md` para bloqueos de configuración,
 accesos, almacenamiento y tratamiento de datos. No instalar o conectar un
 CRM externo sin identificarlo; el taller aporta seguimiento por etapas.
@@ -344,6 +359,14 @@ CRM externo sin identificarlo; el taller aporta seguimiento por etapas.
 - Validar políticas frente al sistema y normativa aplicable.
 - Preparar despliegue.
 - Publicar con autorización.
+
+Actualización 2026-12-11, ADR 0040: el responsable autorizó publicar los cambios
+actuales en Supabase, Render y Vercel. La verificación de lectura encontró cuatro
+tablas Drive ausentes (`drive_archivos`, `drive_carpetas`, `drive_conexiones`,
+`drive_desafios`); la conexión TLS, el rol runtime y el bucket sí respondieron.
+La integración Drive productiva seguirá deshabilitada hasta cargar el archivo
+secreto en Render y asignar carpetas autorizadas en producción. No trasladar los
+documentos ficticios ni las asignaciones de carpetas locales.
 
 Salida:
 URL operativa y evidencias reproducibles.

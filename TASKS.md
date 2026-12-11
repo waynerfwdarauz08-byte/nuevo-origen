@@ -1,5 +1,71 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Drive como origen del RAG — cuenta de servicio, ADR 0039
+
+- [x] Escribir autenticación backend con cuenta de servicio `drive.readonly`; se
+  retiró de la interfaz el flujo OAuth de usuario.
+- [x] Añadir configuración local que valida la JSON y la copia a
+  `.local/secrets/` (excluido de Git), sin mostrar la clave privada.
+- [x] Añadir asignación de carpetas compartidas, listado restringido al ámbito
+  de sesión y endpoint manual para detectar altas, cambios, retiros y pérdida de
+  acceso a una carpeta.
+- [x] Añadir persistencia por archivo y fecha de sincronización en la migración
+  aditiva `20261211000300-drive-sincronizacion`.
+- [x] Cambiar Documentos para describir Drive como biblioteca y quitar la carga
+  local directa de la página y del endpoint. Borradores aún requieren categoría,
+  revisión y aprobación antes de indexarse.
+- [x] PostgreSQL local contiene la tabla y registro de Drive creados por la
+  migración de sincronización; la consulta sobre la carpeta y archivos confirmó
+  que el esquema está disponible en el entorno local.
+- [x] La credencial local existe en `.local/secrets/`, su ruta está configurada
+  y Google emitió un token de acceso de solo lectura. La carpeta global respondió
+  y Drive devolvió un archivo compatible; no se imprimieron datos del archivo.
+- [ ] Actualizar/ejecutar pruebas de cuenta de servicio, sincronización, cambios,
+  eliminaciones, pérdida de permiso y aislamiento entre empresas.
+- [ ] Completar la sincronización manual desde Documentos y repetir el recorrido
+  Drive → borrador → aprobación → índice → cita de Nori con esta cuenta de servicio.
+- [ ] Sincronización periódica, OCR/Sheets, RLS y producción siguen pendientes;
+  no se cambió Supabase ni Render.
+
+El bloque ADR 0038 más abajo conserva evidencia histórica del conector OAuth.
+Sus pruebas no acreditan este cambio ADR 0039 y no se volvieron a ejecutar.
+
+## Histórico ADR 0038 — conector OAuth reemplazado por ADR 0039
+
+- [x] Crear persistencia PostgreSQL local para token cifrado, desafíos OAuth y
+  asociación de carpetas; aplicar migraciones `20261211000100` y `20261211000200`
+  en `nuevo_origen_development`. No se ejecutaron migraciones productivas.
+- [x] Corregir OAuth para exigir la misma sesión de administración de plataforma
+  que inició el desafío de un solo uso. El callback local usa el proxy del
+  frontend: `http://127.0.0.1:5173/api/oauth/drive`.
+- [x] Añadir interfaz de conexión y asignación global/por empresa en Documentos;
+  importar PDF/DOCX/TXT como borrador. La plataforma asigna las carpetas, y la
+  administración empresarial solo lista e importa la carpeta de su empresa.
+- [x] Límites de archivos de 5 MiB y carpetas de 100 archivos; rechazo de
+  carpetas duplicadas y acceso cruzado por ámbito en rutas.
+- [x] `node --test tests/drive.test.js`: 2/2 pruebas aprobadas para cifrado,
+  OAuth de servicio, listado, IDs inválidos, límite de archivo, paginación y
+  configuración ausente.
+- [x] `npm run db:migrate:postgres`: migración de carpeta global única aplicada.
+  `npm run postgres:resume` y `/api/health` verificados localmente; la instancia
+  requiere ejecutar `pg_ctl` con permisos de proceso no restringidos por Windows.
+- [x] RegresiÃ³n backend sin SQL: 115 aprobadas, 17 omitidas por requerir PostgreSQL;
+  frontend: 16/16 y `npm run build` aprobado. `git diff --check` sin errores.
+- [ ] `npm run test:postgres`: 258 aprobadas; una prueba existente falla porque
+  espera otra versiÃ³n de las polÃ­ticas de borrador (`polÃ­ticas identificadas como
+  borradores, con dos tipos y versiÃ³n`). El resultado no valida Drive contra una
+  cuenta Google real y queda separado de las pruebas exitosas del conector.
+- [ ] Registrar en Google OAuth la URI exacta `http://127.0.0.1:5173/api/oauth/drive`.
+- [ ] Autorizar una cuenta Drive de prueba y completar el recorrido real OAuth.
+- [ ] Asignar carpetas ficticias, importar, revisar, aprobar e indexar documentos.
+- [ ] Comprobar que una segunda empresa no puede listar, importar o citar el
+  corpus de la primera. No se declara aislamiento manual verificado todavía.
+- [ ] Ejecutar regresión backend/frontend y revisión responsive/teclado de la
+  interfaz agregada.
+- [ ] Preparación productiva separada: callback Vercel, secreto y cifrado de
+  backend, migración productiva autorizada, verificación RLS y prueba de capacidad.
+
+
 ## Hacienda, ubicaciones y ficha de venta — 2026-12-10
 
 - [x] API pública de Hacienda `/indicadores/tc/dolar` conectada desde backend.
@@ -1977,3 +2043,134 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [ ] La comprobación automatizada remota de RLS, permisos e inventario completo no los acreditó; queda como evidencia manual reportada por el responsable.
 
 - [x] El responsable reportó la revisión manual de RLS/permisos en Supabase y confirmó Render `Live` y Vercel `Ready` para el commit `55b2e42`; no es una prueba automatizada observada por el agente.
+
+## Verificación de cuenta de servicio Drive — 2026-12-11
+
+- [x] Comprobación local sin mostrar secretos: `backend/.env` contiene la ruta
+  configurada y el archivo privado de la cuenta de servicio existe bajo
+  `.local/secrets/`, excluido por `.gitignore`.
+- [x] Autenticación real de solo lectura con Google completada: se emitió un
+  token de acceso sin imprimirlo. La carpeta global guardada en PostgreSQL local
+  respondió y Drive devolvió un archivo compatible; no se descargó ni mostró su
+  nombre o contenido.
+- [x] PostgreSQL local contiene el registro de carpeta/archivo de Drive. La
+  consulta agregada observó un archivo `importado` y un documento sin aprobar;
+  no se modificó la base durante estas comprobaciones.
+- [x] Se sustituyeron pruebas obsoletas del OAuth de usuario por pruebas de la
+  cuenta de servicio, permisos simulados de lectura, paginación, límites y tipos
+  de archivo: `node --test tests/drive.test.js`, 3/3 aprobadas.
+- [x] La prueba detectó que los tipos no permitidos se descargaban antes de su
+  rechazo; ahora se validan antes de solicitar el contenido.
+- [x] El responsable reportó sincronización manual en la interfaz con la cuenta
+  real: 0 nuevos, 1 modificado, 0 eliminados y 0 sin cambios. Drive detectó una
+  versión distinta; esta evidencia no acredita todavía aprobación ni cita Nori.
+- [x] El responsable reportó que importó la versión modificada como borrador,
+  la revisó y aprobó. En Nori obtuvo la respuesta esperada y la cita
+  `Prueba de Nori · v1.2 · Página 1`. Validación manual reportada; no es prueba
+  automatizada ni cubre documentos privados de empresa.
+- [ ] Probar cambios y retiros posteriores con un archivo ficticio separado, y
+  el aislamiento con carpetas/documentos privados distintos para dos empresas.
+  El intento del agente de comparar inventarios se detuvo por demora y no se
+  marca como verificado.
+- [x] El responsable probó manualmente el ámbito privado de Arena: sincronizó
+  un archivo nuevo, lo aprobó y Nori recuperó `NORI-A-731` con cita a
+  `CODIGO · v1.0 · Página 1`. El aislamiento cruzado se validó luego con Sol&Mar.
+- [x] El responsable probó manualmente el ámbito privado de Sol&Mar: sincronizó
+  su carpeta separada, aprobó `CODIGO SOLYMAR · v1.0` y Nori recuperó
+  `NORI-SOLYMAR-508` citando el archivo privado de Sol&Mar. Después, desde Arena
+  preguntó por ese código y Nori no lo reveló ni mostró cita privada de Sol&Mar.
+  Validación manual reportada, no automatizada; el responsable reportó después
+  también la consulta cruzada de Sol&Mar hacia Arena.
+- [x] Con la cuenta de servicio, se verificó cita tras aprobar el borrador,
+  detección de cambios y retiro/eliminación con invalidación de citas, además
+  del aislamiento entre Arena y Sol&Mar. Evidencia manual reportada en las
+  secciones siguientes, complementada por la prueba integrada local.
+- [x] Añadida prueba integrada de rutas de sincronización y aislamiento entre
+  dos ámbitos empresariales; `node --test tests/drive-sync.test.js`, 1/1 aprobada
+  en `nuevo_origen_test`. No acredita la calidad general de Nori.
+- [x] El responsable reportó que la versión modificada se guardó como borrador;
+  la pantalla mostró confirmación y además `setAttempt is not defined`. Se
+  corrigió la recarga de Documentos usando el actualizador `retry` y se añadió
+  la traducción inglesa del estado «Leyendo Drive…».
+- [x] Regresión frontend posterior: 16/16 pruebas y `npm run build` exitosos
+  (153 módulos transformados). No equivale a recargar la pantalla con la sesión
+  real ni a aprobar el borrador.
+- [x] El responsable reportó recarga, revisión/aprobación de la versión nueva y
+  cita correcta de Nori en `v1.2`. El aislamiento se registra a continuación.
+
+## Verificacion automatizada RAG Drive - 2026-12-11
+
+- [x] `node --test tests/drive-sync.test.js` contra PostgreSQL local exclusivo
+  `nuevo_origen_test`: 1/1 aprobada.
+- [x] Prueba con servicio Drive simulado y dos empresas ficticias: aislamiento
+  del listado y acceso denegado a documentos ajenos; invalida fragmentos al
+  cambiar o retirar archivos y cuando se revoca acceso a una carpeta.
+- [x] Identificadores unicos por ejecucion evitan colisiones con datos de prueba
+  previos. El limite de sincronizacion es configurable para pruebas; la
+  configuracion normal conserva 5 solicitudes por ventana.
+- [x] No se cambiaron permisos reales ni se vació la papelera. El único recurso
+  movido fue el documento ficticio `DIFF`, que se envió a la papelera para la
+  prueba autorizada. La revocación real de permisos no se ejecutó.
+- [ ] La prueba no evalua calidad de Groq y no sustituye las citas manuales ya
+  reportadas.
+
+## RAG Drive - cambio de version real reportado por el responsable (2026-12-11)
+
+- [x] El responsable creo un Google Doc ficticio global y reporto su sincronizacion e importacion como borrador. Lo aprobo para todas las funciones; al probarlo, Nori respondio con los datos unicos y cito `DIFF · v1.0`.
+- [x] El responsable cambio el contenido ficticio del mismo archivo y sincronizo: reporto 0 nuevos, 3 modificados, 0 eliminados. La consulta por el codigo anterior no encontro informacion confirmada ni mostro cita.
+- [x] La inspeccion de PostgreSQL local confirmo `DIFF · v1.0` retirado y sin fragmentos; `DIFF · v1.1` vigente, aprobado y con un fragmento que contiene los valores nuevos.
+- [x] Tras aprobar la nueva version, el responsable reporto respuesta correcta `18 °C` y `CEDRO-882`, con cita a `DIFF · v1.1`. La consulta que especificaba v2.0 no respondio porque la version registrada realmente es v1.1.
+- [x] El responsable movio el archivo ficticio `DIFF` a la papelera y reporto
+  una sincronizacion con 1 eliminado. PostgreSQL local confirmo que `DIFF`
+  v1.0 y v1.1 quedaron retirados y sin fragmentos; en un chat nuevo Nori no
+  encontro el codigo anterior ni mostro una cita. Validacion manual reportada
+  y complementada con inspeccion local; no es una prueba automatizada de Drive.
+
+## RAG Drive - aislamiento manual entre empresas (2026-12-11)
+
+- [x] El responsable reportó sincronización, aprobación y cita desde Arena
+  (`NORI-A-731`) y desde Sol&Mar (`NORI-SOLYMAR-508`), cada una con su propio
+  documento privado.
+- [x] Prueba cruzada en ambos sentidos: Arena preguntó por el código de Sol&Mar
+  y Sol&Mar por el de Arena. Nori no reveló el código ajeno ni mostró su cita.
+  Es evidencia manual reportada por el responsable; no es prueba automatizada.
+- [x] Retiro de un archivo ficticio desde Drive, detección en sincronización,
+  eliminación de fragmentos y ausencia de cita de Nori; evidencia manual
+  detallada en «RAG Drive - cambio de version real».
+- [x] Cobertura automatizada para sincronización, cambios, retiros, revocación
+  simulada de acceso y autorización entre empresas: `tests/drive-sync.test.js`,
+  1/1 aprobada en la base local exclusiva. No evalúa la calidad general de Nori.
+
+## Documentos globales modificados pendientes de reindexacion (2026-12-11)
+
+- [x] Inspeccion de solo lectura en Drive identifico dos archivos globales
+  modificados: `RAG-PRUEBA-CAMBIO` y `Prueba de Nori`; ambos contienen material
+  ficticio de prueba. No se editaron ni se aprobaron desde esta inspeccion.
+- [ ] Reimportar ambas versiones actuales como borradores, revisar su contenido
+  en Documentos y aprobarlas para las funciones autorizadas. La sincronizacion
+  las retiro del indice y borro sus `documento_id`; siguen sin estar disponibles
+  para Nori hasta su reimportacion y aprobacion.
+
+## Liberacion a produccion autorizada — ADR 0040, 2026-12-11
+
+- [x] El responsable autorizo desplegar los cambios actuales a Supabase,
+  Render y Vercel. La autorizacion no copia documentos locales ni habilita Drive
+  sin su archivo secreto y asignaciones de carpetas productivas.
+- [x] Verificacion remota de solo lectura: TLS, rol runtime y bucket privado
+  verificados; faltan cuatro tablas (`drive_archivos`, `drive_carpetas`,
+  `drive_conexiones`, `drive_desafios`) y por eso el control de esquema/RLS
+  sigue pendiente. No se ejecuto ninguna migracion productiva.
+- [x] Backend `npm test`: 116 aprobadas, 18 omitidas por requerir SQL/servicios
+  externos, 0 fallidas. Frontend `npm test`: 16 aprobadas. `npm run build`
+  produjo 153 modulos. `tests/drive-sync.test.js` con la migracion RLS nueva:
+  1/1 aprobada en `nuevo_origen_test`.
+- [x] Revisión de secretos: sin credenciales en codigo/documentacion; las
+  coincidencias estan limitadas a fixtures ficticios. `.env`, `.env.production`
+  y `.local/postgres-local.json` estan ignorados por Git.
+- [ ] Crear commit revisado y subir `main`; verificar Render `Live` y Vercel
+  `Ready` antes de ejecutar la migracion en Supabase.
+- [ ] Ejecutar migraciones aditivas y repetir `production:check --connect`;
+  no continuar si RLS o privilegios publicos quedan pendientes.
+- [ ] Configurar en Render el JSON como archivo secreto, asignar carpetas
+  productivas y probar Drive/RAG antes de habilitarlo. La produccion no recibe
+  los documentos ficticios usados localmente.

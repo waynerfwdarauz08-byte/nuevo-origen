@@ -1,5 +1,30 @@
 # Nuevo Origen
 
+## Google Drive para RAG — desarrollo local
+
+Drive es la biblioteca de originales del RAG. El backend usa una cuenta de
+servicio configurada con JSON privado, sincroniza archivos desde carpetas
+compartidas y registra borradores para revisión antes de indexar. Los cambios,
+retiros o pérdida de acceso se reflejan al pulsar **Sincronizar ahora**; no hay
+sincronización periódica. ADR 0040 autoriza desplegar el código; Drive seguirá
+deshabilitado en Render hasta cargar allí el archivo secreto y asignar las
+carpetas productivas. Ver [guía de
+configuración local](docs/gobernanza/configurar-drive-rag-local.md), [contrato
+API](docs/api/drive.yaml), [ADR 0038](docs/adr/0038-google-drive-para-rag.md)
+y [ADR 0039](docs/adr/0039-cuenta-servicio-y-sincronizacion-drive.md).
+
+La integración local con Google Drive fue probada con documentos ficticios:
+sincronización, aprobación, cita, cambio de versión, retiro e aislamiento entre
+empresas. Esta evidencia local no acredita que Drive ya esté configurado en
+producción.
+
+Desde `backend/`, ejecutar `npm run drive:configure` e indicar la ruta del JSON
+descargado. El secreto se copia a `.local/secrets/`, excluido de Git; el backend
+usa `DRIVE_SERVICE_ACCOUNT_KEY_FILE` en `.env`. Luego ejecutar
+`npm run postgres:resume`, `npm run db:migrate:postgres` y `npm run dev`. En
+otra terminal, desde `frontend/`, ejecutar `npm run dev`. No compartir el JSON,
+subirlo a GitHub o Vercel, ni copiarlo al frontend.
+
 Plataforma B2B de aprovechamiento de materiales. Frontend React + Vite +
 JavaScript/JSX, backend Express y persistencia **exclusivamente PostgreSQL con
 Sequelize**. Construcción técnica desde cero con el prototipo de AI Studio como

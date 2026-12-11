@@ -17,6 +17,7 @@
     "mail:configure": "node scripts/configure-mail.js",
     "mail:check": "node --env-file-if-exists=.env scripts/check-mail.js",
     "google:configure": "node scripts/configure-google.js",
+    "drive:configure": "node scripts/configure-drive.js",
     "rag:setup": "node scripts/setup-embeddings.js",
     "rag:evaluate": "node --env-file-if-exists=.env scripts/evaluate-rag.js",
     "platform:bootstrap": "node --env-file-if-exists=.env scripts/bootstrap-platform.js",

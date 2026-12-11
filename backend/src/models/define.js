@@ -35,6 +35,7 @@ module.exports = function defineModels(sequelize) {
     ...require("./support")(sequelize),
     ...require("./announcements")(sequelize),
     ...require("./google")(sequelize),
+    ...require("./drive")(sequelize),
     ...require("./mail")(sequelize),
     ...require("./automation")(sequelize),
   };

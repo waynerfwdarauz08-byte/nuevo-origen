@@ -86,6 +86,51 @@
   font-size: 0.875rem;
   color: var(--muted);
 }
+.documents-drive {
+  margin: 1.25rem 0;
+  padding: 1.2rem clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sage);
+}
+.documents-drive > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.documents-drive > p,
+.documents-drive-status,
+.documents-drive-admin > p {
+  margin: 0.75rem 0;
+  max-width: 76ch;
+  line-height: 1.6;
+}
+.documents-drive-admin,
+.documents-drive-import {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.documents-drive-admin .identity-form,
+.documents-drive-import .identity-form {
+  max-width: 680px;
+  margin: 1rem 0 0;
+}
+.documents-drive-import h2 {
+  font-size: 1.35rem;
+}
+:root[data-theme="dark"] .documents-drive {
+  background: var(--surface-raised, #2b4232);
+  color: var(--ink-strong, #f4f5e9);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .documents-drive :is(input, select) {
+  background: var(--surface-card, #203126);
+  color: var(--ink-strong, #f4f5e9);
+  border-color: var(--line);
+}
 .documents-notice {
   padding: 1rem;
   border-left: 4px solid #526d48;

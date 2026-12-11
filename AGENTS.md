@@ -77,7 +77,8 @@ Arquitectura objetivo:
 - Frontend: React, Vite, JavaScript/JSX y React Router.
 - Backend: Node.js y Express.
 - Base de datos: PostgreSQL local aislado; único motor autorizado por ADR 0022.
-  Supabase continúa como destino productivo pendiente de configurar y verificar.
+  Supabase es la base productiva desplegada; consultar ADR 0040 y TASKS.md para
+  el estado de migraciones/RLS de cada entrega, sin asumir que está al día.
 - ORM: Sequelize.
 - Migraciones y seeders reproducibles.
 - IA: integración desde backend, con proveedor y modelo configurables.
@@ -405,4 +406,25 @@ Cada función se considera terminada cuando:
 - Su documentación corresponde al comportamiento observado.
 
 Un ADR aceptado se conserva.
+
+ADR 0038 autoriza Drive como fuente del RAG en desarrollo local, con permiso
+OAuth de solo lectura. El callback atraviesa el origen del frontend para conservar
+la sesión de la administración de plataforma. Esta asigna carpetas globales y
+empresariales; la plataforma no lista ni importa archivos privados de empresas.
+El administrador empresarial solo lista e importa su carpeta asignada. Importar
+crea un borrador; aprobación explícita antecede fragmentación e indexación. No hay
+sincronización automática. No aplicar la migración Drive a Supabase/producción ni
+habilitar allí OAuth hasta cerrar y verificar la configuración productiva.
+ADR 0039 sustituye el mecanismo OAuth de Drive por cuenta de servicio con clave
+JSON privada del backend, compartición explícita de carpetas como Lector y
+sincronización iniciada desde la aplicación. Drive conserva los originales;
+Nuevo Origen guarda metadatos, texto/vector y copia privada de versión. Altas y
+cambios requieren clasificación y aprobación; cambios, retiros y pérdida de
+acceso invalidan fragmentos al sincronizar. No hay tarea periódica ni conexión
+productiva verificada. Las tablas de OAuth de ADR 0038 se conservan inertes.
+ADR 0040 autoriza desplegar código y esquema Drive en Supabase/Render/Vercel.
+No importa datos locales ni activa Drive en producción: Render requiere el
+archivo secreto de cuenta de servicio y cada ámbito debe configurarse y probarse.
+La migración Drive habilita RLS y solo concede acceso a `nuevo_origen_app`;
+confirmar el control productivo después de migrar.
 Si cambia una decisión, crear otro ADR que lo sustituya.

@@ -237,6 +237,12 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
         throw error;
       }
     },
+    async importFromDrive(auth, data, file) {
+      if (!manager(auth)) fail(403, 'DOCUMENT_FORBIDDEN', 'Solo administración puede importar documentos de Drive.');
+      if (data.ambito !== (auth.company ? 'empresa' : 'global'))
+        fail(403, 'DOCUMENT_FORBIDDEN', 'El ámbito de Drive no corresponde a tu sesión.');
+      return this.upload(auth, { titulo: data.titulo, version: data.version, categoria: data.categoria }, file);
+    },
     async approve(auth, id, allowedRoles) {
       const row = await get(auth, id);
       if (!manager(auth) || !ownScope(auth, row))
