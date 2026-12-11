@@ -9,14 +9,23 @@ el bucket privado; el esquema está pendiente porque faltan las tablas
 La migración `20261211000400-drive-rls` habilita RLS en esas tablas y concede
 DML solo a `nuevo_origen_app`. Antes de ejecutar migraciones debe confirmarse
 que el registro productivo y los permisos del migrador están vigentes. No se
-han aplicado aún cambios productivos por esta actualización.
+habían aplicado cambios al momento de redactar esta actualización inicial.
 
 Ejecución 2026-12-11: las migraciones Drive `20261211000100` a `00400` se
 aplicaron en Supabase. El verificador encontró RLS desactivado en tres tablas
 anteriores (`cantones`, `provincias`, `eventos_automatizacion`), sin permisos
 DML para `anon` ni `authenticated`. La migración aditiva `20261211000500`
 habilita RLS, conserva el acceso del backend y revoca el acceso público directo;
-el despliegue del código espera la verificación posterior.
+el despliegue quedó autorizado tras la verificación posterior.
+
+Resultado final 2026-12-11: cinco migraciones aditivas aplicadas; el chequeo
+remoto confirmó las 57 tablas, RLS y denegación de DML a `anon` y
+`authenticated`, además de TLS, rol runtime limitado y bucket privado. El
+commit `e1111c0` quedó en `main`. Después del push, Render respondió
+`ready`/`database: up` y Vercel HTTP 200. No se inspeccionó el SHA en los paneles.
+Drive sigue sin activarse en producción: falta el archivo secreto de la cuenta
+de servicio en Render y asignar carpetas productivas. No se copiaron documentos
+ni asignaciones locales.
 
 Publicar código y esquema no configura Drive: cargar la cuenta de servicio como
 archivo secreto de Render, mantenerla fuera de Vercel/Git y configurar en la

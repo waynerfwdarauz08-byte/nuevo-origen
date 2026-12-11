@@ -2157,10 +2157,10 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
   Render y Vercel. La autorizacion no copia documentos locales ni habilita Drive
   sin su archivo secreto y asignaciones de carpetas productivas.
 - [x] Verificacion remota de solo lectura: TLS, rol runtime y bucket privado
-  verificados. Las cuatro tablas Drive faltantes se crearon mediante
-  migraciones aditivas. El chequeo posterior detecto RLS desactivado en las
-  tablas preexistentes `cantones`, `provincias` y `eventos_automatizacion`;
-  se preparo una migracion aditiva para corregirlo.
+  verificados. Se aplicaron las cuatro migraciones Drive y una quinta para
+  activar RLS en `cantones`, `provincias` y `eventos_automatizacion`, que el
+  primer chequeo habia señalado. El segundo `production:check --connect`
+  verifico esquema completo, RLS, permisos, TLS y bucket privado.
 - [x] Backend `npm test`: 116 aprobadas, 18 omitidas por requerir SQL/servicios
   externos, 0 fallidas. Frontend `npm test`: 16 aprobadas. `npm run build`
   produjo 153 modulos. `tests/drive-sync.test.js` con la migracion RLS nueva:
@@ -2168,12 +2168,11 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Revisión de secretos: sin credenciales en codigo/documentacion; las
   coincidencias estan limitadas a fixtures ficticios. `.env`, `.env.production`
   y `.local/postgres-local.json` estan ignorados por Git.
-- [x] Crear commit `8fec955` en `main` con la integración Drive revisada.
-- [x] Aplicar en Supabase las cuatro migraciones Drive sin borrar datos.
-- [ ] Aplicar la migración RLS de `cantones`, `provincias` y
-  `eventos_automatizacion`; repetir `production:check --connect` y esperar
-  `verificado` antes de publicar el código.
-- [ ] Subir `main`; verificar Render `Live` y Vercel `Ready`.
+- [x] Publicar en `main` los commits `8fec955` y `e1111c0`, sin force push.
+- [x] Supabase recibió cinco migraciones aditivas; no se borraron datos.
+- [x] Después del push, Render `/api/health/ready` devolvió `ready` y
+  `database: up`; Vercel respondió HTTP 200. No se consultó el panel para
+  confirmar el SHA exacto del despliegue.
 - [ ] Configurar en Render el JSON como archivo secreto, asignar carpetas
   productivas y probar Drive/RAG antes de habilitarlo. La produccion no recibe
   los documentos ficticios usados localmente.
