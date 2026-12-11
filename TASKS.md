@@ -2157,9 +2157,10 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
   Render y Vercel. La autorizacion no copia documentos locales ni habilita Drive
   sin su archivo secreto y asignaciones de carpetas productivas.
 - [x] Verificacion remota de solo lectura: TLS, rol runtime y bucket privado
-  verificados; faltan cuatro tablas (`drive_archivos`, `drive_carpetas`,
-  `drive_conexiones`, `drive_desafios`) y por eso el control de esquema/RLS
-  sigue pendiente. No se ejecuto ninguna migracion productiva.
+  verificados. Las cuatro tablas Drive faltantes se crearon mediante
+  migraciones aditivas. El chequeo posterior detecto RLS desactivado en las
+  tablas preexistentes `cantones`, `provincias` y `eventos_automatizacion`;
+  se preparo una migracion aditiva para corregirlo.
 - [x] Backend `npm test`: 116 aprobadas, 18 omitidas por requerir SQL/servicios
   externos, 0 fallidas. Frontend `npm test`: 16 aprobadas. `npm run build`
   produjo 153 modulos. `tests/drive-sync.test.js` con la migracion RLS nueva:
@@ -2167,10 +2168,12 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Revisión de secretos: sin credenciales en codigo/documentacion; las
   coincidencias estan limitadas a fixtures ficticios. `.env`, `.env.production`
   y `.local/postgres-local.json` estan ignorados por Git.
-- [ ] Crear commit revisado y subir `main`; verificar Render `Live` y Vercel
-  `Ready` antes de ejecutar la migracion en Supabase.
-- [ ] Ejecutar migraciones aditivas y repetir `production:check --connect`;
-  no continuar si RLS o privilegios publicos quedan pendientes.
+- [x] Crear commit `8fec955` en `main` con la integración Drive revisada.
+- [x] Aplicar en Supabase las cuatro migraciones Drive sin borrar datos.
+- [ ] Aplicar la migración RLS de `cantones`, `provincias` y
+  `eventos_automatizacion`; repetir `production:check --connect` y esperar
+  `verificado` antes de publicar el código.
+- [ ] Subir `main`; verificar Render `Live` y Vercel `Ready`.
 - [ ] Configurar en Render el JSON como archivo secreto, asignar carpetas
   productivas y probar Drive/RAG antes de habilitarlo. La produccion no recibe
   los documentos ficticios usados localmente.

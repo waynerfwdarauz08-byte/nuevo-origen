@@ -11,6 +11,13 @@ DML solo a `nuevo_origen_app`. Antes de ejecutar migraciones debe confirmarse
 que el registro productivo y los permisos del migrador están vigentes. No se
 han aplicado aún cambios productivos por esta actualización.
 
+Ejecución 2026-12-11: las migraciones Drive `20261211000100` a `00400` se
+aplicaron en Supabase. El verificador encontró RLS desactivado en tres tablas
+anteriores (`cantones`, `provincias`, `eventos_automatizacion`), sin permisos
+DML para `anon` ni `authenticated`. La migración aditiva `20261211000500`
+habilita RLS, conserva el acceso del backend y revoca el acceso público directo;
+el despliegue del código espera la verificación posterior.
+
 Publicar código y esquema no configura Drive: cargar la cuenta de servicio como
 archivo secreto de Render, mantenerla fuera de Vercel/Git y configurar en la
 aplicación las carpetas globales/empresariales de producción. No copiar los

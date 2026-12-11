@@ -35,8 +35,10 @@ el rol de aplicación y el bucket privado, pero señaló cuatro tablas ausentes.
 
 ## Consecuencias
 
-La migración `20261211000400-drive-rls` protege las cuatro tablas técnicas Drive
-y concede acceso únicamente al rol del backend cuando existe. La publicación
+Las migraciones `20261211000400-drive-rls` y
+`20261211000500-proteger-tablas-territoriales-y-workflows` protegen las tablas
+Drive nuevas y tres tablas preexistentes cuyo RLS desactivado detectó el
+verificador. Conceden acceso al rol del backend, sin habilitar DML público. La publicación
 del código y la aplicación de migraciones no importan documentos. Hasta cargar
 el archivo secreto en Render y asignar carpetas, la interfaz productiva debe
 indicar que Drive no está configurado y no procesar documentos.
