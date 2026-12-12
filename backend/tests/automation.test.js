@@ -21,8 +21,9 @@ test("automatizaciones: evento transaccional, entrega única y fallos explícito
       secret,
       transport: { sendMail: async (message) => { sent.push(message); return { accepted: [message.to] }; } },
       fetchImpl: async (url, options) => {
-        assert.match(String(url), /nuevo-origen-bienvenida$/);
-        await service.deliver(JSON.parse(options.body));
+        const payload = JSON.parse(options.body);
+        assert.match(String(url), new RegExp(`nuevo-origen-${payload.tipo.replaceAll("_", "-")}$`));
+        await service.deliver(payload);
         return { ok: true };
       },
     },
@@ -33,14 +34,16 @@ test("automatizaciones: evento transaccional, entrega única y fallos explícito
       throw new Error("revertir");
     }), /revertir/);
     assert.equal(await m.EventoAutomatizacion.count({ where: { referencia: `registro:${user.id}:revertido` } }), 0);
-    const row = await service.enqueue({ tipo: "bienvenida", referencia: `registro:${user.id}`, usuarioId: user.id });
-    await assert.rejects(service.deliver({ id: String(row.id), tipo: "bienvenida", intento: 1, firma: "0".repeat(64) }), { status: 403 });
-    assert.equal(await service.dispatchOne("http://127.0.0.1:5678/webhook", row.id), true);
-    assert.equal(sent.length, 1);
-    assert.equal(sent[0].to, email);
-    assert.equal((await row.reload()).estado, "enviado");
-    assert.equal(await service.dispatchOne("http://127.0.0.1:5678/webhook", row.id), false);
-    assert.equal(sent.length, 1);
+    const types = ["bienvenida", "inicio_sesion", "invitacion_aceptada"];
+    for (const tipo of types) {
+      const row = await service.enqueue({ tipo, referencia: `${tipo}:${user.id}`, usuarioId: user.id });
+      await assert.rejects(service.deliver({ id: String(row.id), tipo, intento: 1, firma: "0".repeat(64) }), { status: 403 });
+      assert.equal(await service.dispatchOne("http://127.0.0.1:5678/webhook", row.id), true);
+      assert.equal((await row.reload()).estado, "enviado");
+      assert.equal(await service.dispatchOne("http://127.0.0.1:5678/webhook", row.id), false);
+    }
+    assert.equal(sent.length, 3);
+    assert.deepEqual(sent.map((message) => message.to), [email, email, email]);
   } finally {
     await m.EventoAutomatizacion.destroy({ where: { usuario_id: user.id } });
     await user.destroy();

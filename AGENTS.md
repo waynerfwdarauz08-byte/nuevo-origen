@@ -405,6 +405,23 @@ Cada función se considera terminada cuando:
 - Tiene verificaciones relevantes y evidencia.
 - Su documentación corresponde al comportamiento observado.
 
+## 14. Prioridad vigente de cierre — 2026-12-11
+
+Seguir el orden acordado con el responsable: (1) terminar la integración n8n;
+(2) completar el RAG con Drive y su corpus; (3) evaluar y cerrar los agentes;
+(4) revisar políticas; (5) completar API y tipo de cambio; (6) ejecutar al final
+las pruebas integrales de producción y accesibilidad. Revisar empresas y
+documentos de prueba al cerrar RAG, sin reimportarlos antes.
+
+Los tres flujos actualmente seleccionados para demostración son bienvenida,
+inicio de sesión e invitación aceptada. El anteproyecto enumera coincidencias,
+seguimiento de solicitudes e informe de aprovechamiento; conservar esta
+diferencia visible y no afirmar equivalencia académica sin confirmación del
+profesor. La ejecución local de webhooks contra un receptor ficticio no acredita
+la cola SQL, firma, reintentos ni entrega real. No ejecutar el trabajador de
+correo sin destinatario controlado y autorización de envío. No elegir ni
+configurar alojamiento productivo n8n por suposición.
+
 Un ADR aceptado se conserva.
 
 ADR 0038 autoriza Drive como fuente del RAG en desarrollo local, con permiso

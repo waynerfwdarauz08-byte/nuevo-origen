@@ -1,5 +1,40 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Estado consolidado y orden vigente — 2026-12-11
+
+Esta sección reúne el estado actual. Los bloques fechados más abajo se
+conservan como evidencia histórica; una casilla pendiente antigua no invalida
+una verificación posterior descrita aquí.
+
+- **n8n local verificado:** los tres flujos elegidos —bienvenida, inicio de
+  sesión e invitación aceptada— están publicados en la instancia local del
+  responsable. El backend inicia un despachador que envía a n8n solo eventos
+  nuevos posteriores al máximo ID que existía al arrancar. El responsable
+  confirmó que la página dispara ejecuciones visibles en n8n y que los tres
+  correos llegan sin ejecutar el worker manual.
+- Se probaron los eventos 19 (bienvenida), 20 (inicio de sesión) y 22
+  (invitación aceptada); la recepción de cada correo fue confirmada por el
+  responsable. Los eventos históricos 1–18 y el evento 21 siguen pendientes;
+  no procesarlos ni eliminarlos por suposición.
+- `npm run workflows:pending` lista IDs/tipos sin datos de destinatarios y
+  `--event-id=<ID>` permite procesar un evento elegido manualmente. La suite SQL
+  automatizada de n8n no se ejecutó en esta sesión; no se apuntó a otra base.
+- **Diferencia académica pendiente:** el anteproyecto enumera coincidencias,
+  seguimiento de solicitudes e informe de aprovechamiento. Los tres flujos
+  anteriores fueron elegidos después para la demostración; falta confirmar con
+  el profesor que satisfacen el requisito académico o añadir los flujos exigidos.
+- **Drive/RAG:** la cuenta de servicio y la carpeta global productiva fueron
+  configuradas según el responsable. Se sincronizaron archivos ficticios; uno
+  fue retirado durante las pruebas. No reimportar ni aprobar los documentos de
+  prueba. El corpus final y las carpetas privadas productivas se posponen hasta
+  la etapa de RAG indicada por el responsable.
+- **Siguiente orden acordado:** terminar la integración n8n; luego RAG, agentes,
+  políticas, API y tipo de cambio; al final, pruebas integrales de producción y
+  accesibilidad. Las empresas y documentos de prueba se revisarán al cerrar RAG.
+- No declarar completos los envíos reales de correo, hospedaje productivo de
+  n8n, corpus final, evaluación de agentes, revisión final de políticas,
+  integración real del tipo de cambio, pruebas integrales ni accesibilidad.
+
 ## Drive como origen del RAG — cuenta de servicio, ADR 0039
 
 - [x] Escribir autenticación backend con cuenta de servicio `drive.readonly`; se
@@ -209,8 +244,9 @@ Sus pruebas no acreditan este cambio ADR 0039 y no se volvieron a ejecutar.
 - [x] Cola SQL aditiva de tres eventos de correo y tres exportaciones n8n.
   Prueba SQL aislada: reversión, firma inválida, entrega aceptada por
   transporte ficticio y no duplicación en el recorrido normal 1/1.
-  Los tres webhooks se ejecutaron en n8n local 2.50.8 con backend ficticio:
-  200/200/200. No se envió correo real ni se activó un trabajador productivo.
+  Ver «Verificación local de n8n — 2026-12-11» para la ejecución posterior
+  con receptor ficticio aislado. No se envió correo real ni se activó el
+  trabajador de la aplicación.
 - [x] Migraciones PostgreSQL aditivas `20261208000100` y `20261208000200`
   aplicadas a desarrollo local el 2026-12-09; seeder de permisos ejecutado.
   La suite completa 239/239 utilizó la base exclusiva de pruebas. No se
@@ -2146,10 +2182,10 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Inspeccion de solo lectura en Drive identifico dos archivos globales
   modificados: `RAG-PRUEBA-CAMBIO` y `Prueba de Nori`; ambos contienen material
   ficticio de prueba. No se editaron ni se aprobaron desde esta inspeccion.
-- [ ] Reimportar ambas versiones actuales como borradores, revisar su contenido
-  en Documentos y aprobarlas para las funciones autorizadas. La sincronizacion
-  las retiro del indice y borro sus `documento_id`; siguen sin estar disponibles
-  para Nori hasta su reimportacion y aprobacion.
+- [ ] **Pospuesto por instrucción del responsable:** no reimportar ni aprobar
+  documentos ficticios. Se incorporará el corpus definitivo al cerrar la etapa
+  de RAG. La sincronización retiró las versiones anteriores del índice; no se
+  afirma que esos archivos estén disponibles actualmente para Nori.
 
 ## Liberacion a produccion autorizada — ADR 0040, 2026-12-11
 
@@ -2173,6 +2209,55 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Después del push, Render `/api/health/ready` devolvió `ready` y
   `database: up`; Vercel respondió HTTP 200. No se consultó el panel para
   confirmar el SHA exacto del despliegue.
-- [ ] Configurar en Render el JSON como archivo secreto, asignar carpetas
-  productivas y probar Drive/RAG antes de habilitarlo. La produccion no recibe
-  los documentos ficticios usados localmente.
+- [x] El responsable reportó que cargó el JSON como archivo secreto en Render,
+  configuró su ruta, verificó y asignó la carpeta global; después reportó una
+  sincronización de dos archivos. Se retiró uno de prueba en una sincronización
+  posterior. Evidencia manual reportada; no es comprobación autónoma del panel.
+- [ ] Asignar y validar carpetas empresariales productivas con contenido
+  autorizado cuando se retome la etapa RAG. Los documentos usados hasta ahora
+  fueron pruebas ficticias y no se deben presentar como corpus final.
+
+## Verificación local de n8n — 2026-12-11
+
+- [x] Importar y publicar copias aisladas de `bienvenida.json`,
+  `inicio_sesion.json` e `invitacion_aceptada.json` con n8n 2.50.8.
+- [x] Ejecutar los tres webhooks locales. Cada uno respondió HTTP 200 y su
+  evento ficticio llegó al receptor de prueba en `127.0.0.1:3101`.
+- [x] Mantener esta ejecución separada del backend de la aplicación y de Gmail;
+  no se enviaron correos ni se procesaron eventos de PostgreSQL.
+- [x] Durante el inicio, n8n registró que su consulta al registro MCP externo
+  fue bloqueada por la red local (`EACCES`); la consulta no se estableció. Los
+  webhooks del ensayo no dependen de ese registro externo.
+- [x] Detener las instancias locales temporales al terminar. La base n8n
+  habitual y los procesos del frontend/backend del responsable no se alteraron.
+- [ ] Integrar la cola SQL real con n8n y verificar firma, reintentos,
+  idempotencia, estados de entrega y correo de prueba controlado.
+  `npm run workflows:pending` lista IDs/tipos sin destinatarios;
+  `npm run workflows:worker -- --event-id=<ID>` procesa solo un evento elegido.
+  La configuración local permite correo real; no procesar los 18 pendientes.
+- [ ] Decidir y verificar alojamiento/secrets para n8n productivo; no está
+  desplegado. Alinear los tres flujos elegidos con los tres procesos que exige
+  el anteproyecto antes de cerrar la conformidad académica.
+
+## Entrega dirigida de correo n8n — 2026-12-12
+
+- [x] El responsable reportó los tres workflows publicados en su instancia
+  local de n8n.
+- [x] `npm run mail:check` verificó la autorización Gmail API sin enviar correo.
+- [x] `npm run workflows:worker -- --event-id=19` procesó únicamente el evento
+  de bienvenida indicado; la consulta PostgreSQL mostró `enviado`, un intento
+  y `ultimo_error` nulo. El backend recibió aceptación de Gmail API.
+- [x] El responsable confirmó manualmente la recepción del correo de bienvenida.
+- [x] Probar inicio de sesión con un evento nuevo (`20`) y aceptar invitación
+  con un evento nuevo (`22`); el responsable confirmó manualmente la recepción
+  de ambos correos. No procesar la cola en lote.
+- [x] El responsable confirmó manualmente que, tras reiniciar backend y generar
+  eventos nuevos desde la página, los correos llegan sin ejecutar el worker
+  manual. Despachador automático limita el procesamiento a IDs posteriores al
+  máximo que existía al iniciar.
+- [x] El responsable confirmó visualmente que las ejecuciones automáticas
+  aparecen en **Executions** de n8n. Queda cerrada la verificación local de
+  disparo desde la página, ejecución en n8n y llegada del correo.
+- [ ] Decidir el manejo de eventos antiguos. Después de las pruebas quedan
+  pendientes los eventos 1–18 y un evento de inicio de sesión (`21`); no
+  procesarlos ni eliminarlos por suposición.

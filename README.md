@@ -1,14 +1,34 @@
 # Nuevo Origen
 
-## Google Drive para RAG — desarrollo local
+## Estado de cierre — 2026-12-11
+
+Orden acordado: terminar n8n, después RAG, agentes, políticas, API y tipo de
+cambio; al final, pruebas integrales de producción y accesibilidad. Las secciones
+con fechas anteriores describen el estado de esas fechas, no sustituyen la
+evidencia consolidada de [TASKS.md](TASKS.md).
+
+En una prueba aislada inicial, los tres webhooks n8n respondieron 200 al
+receptor ficticio. Después se verificó localmente la ruta real página → backend
+→ ejecución visible en n8n → correo para bienvenida, inicio de sesión e
+invitación aceptada. La integración productiva sigue pendiente. Los flujos
+elegidos para la demo difieren de los procesos del anteproyecto; la equivalencia
+académica aún debe confirmarse con el profesor. Ver
+[workflows/README.md](workflows/README.md).
+
+Actualización local del 2026-12-12: se procesaron los eventos 19, 20 y 22
+durante las pruebas; los antiguos 1–18 y el evento 21 siguen pendientes y no
+se procesaron. n8n no está desplegado para producción.
+
+## Google Drive para RAG — estado actual
 
 Drive es la biblioteca de originales del RAG. El backend usa una cuenta de
 servicio configurada con JSON privado, sincroniza archivos desde carpetas
 compartidas y registra borradores para revisión antes de indexar. Los cambios,
 retiros o pérdida de acceso se reflejan al pulsar **Sincronizar ahora**; no hay
-sincronización periódica. ADR 0040 autoriza desplegar el código; Drive seguirá
-deshabilitado en Render hasta cargar allí el archivo secreto y asignar las
-carpetas productivas. Ver [guía de
+sincronización periódica. El responsable reportó que cargó en Render el secreto
+de la cuenta de servicio y asignó la carpeta global; sincronizó archivos
+ficticios y retiró uno de prueba. No se ha incorporado el corpus definitivo ni
+se validaron las carpetas privadas productivas. Ver [guía de
 configuración local](docs/gobernanza/configurar-drive-rag-local.md), [contrato
 API](docs/api/drive.yaml), [ADR 0038](docs/adr/0038-google-drive-para-rag.md)
 y [ADR 0039](docs/adr/0039-cuenta-servicio-y-sincronizacion-drive.md).

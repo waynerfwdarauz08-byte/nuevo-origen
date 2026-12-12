@@ -39,6 +39,7 @@
     "db:seed:postgres": "node --env-file-if-exists=.env scripts/postgres.js seed",
     "test:postgres": "node --env-file-if-exists=.env scripts/postgres.js test",
     "workflows:worker": "node --env-file-if-exists=.env scripts/workflows-worker.js",
+    "workflows:pending": "node --env-file-if-exists=.env scripts/list-workflow-events.js",
     "recovery:backup": "node --env-file-if-exists=.env scripts/recovery-local.js backup",
     "recovery:restore-postgres": "node --env-file-if-exists=.env scripts/recovery-local.js restore-postgres",
     "db:configure": "node scripts/configure-database.js",

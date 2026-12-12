@@ -1,5 +1,35 @@
 # PLAN.md — Plan de implementación
 
+## Estado vigente y orden de cierre — 2026-12-11
+
+Esta sección prevalece sobre las notas fechadas anteriores, que se conservan
+como historial y evidencia del estado de cada fecha.
+
+- **n8n:** los tres webhooks respondieron 200 en la prueba aislada con receptor
+  ficticio. Después, el responsable reportó publicados los tres workflows en su
+  instancia local. Se procesaron de forma dirigida eventos nuevos de bienvenida
+  (`19`), inicio de sesión (`20`) e invitación aceptada (`22`); el responsable
+  confirmó manualmente la recepción de los tres correos. Permanecen sin
+  procesar los eventos históricos `1` a `18` y el evento `21`; decidir su destino
+  antes de cualquier ejecución. Se añadió un despachador automático local al
+  backend, que excluye esos IDs al fijar el límite de inicio. El responsable
+  confirmó manualmente los correos y que las ejecuciones aparecen en **Executions**;
+  la ruta local desde la página está verificada. n8n productivo y la equivalencia
+  de estos flujos con los procesos requeridos por el anteproyecto siguen pendientes.
+- **Diferencia con el anteproyecto:** este exige coincidencias, seguimiento de
+  solicitudes e informe de aprovechamiento. Los flujos de bienvenida, acceso e
+  invitación son la selección posterior del responsable para la demostración;
+  su equivalencia académica requiere confirmación del profesor.
+- **Drive/RAG:** se reportó configuración de cuenta de servicio y carpeta global
+  productiva, sincronización de archivos ficticios y retiro de uno de ellos.
+  No reimportar ni aprobar pruebas. El corpus definitivo y carpetas privadas
+  productivas se completarán en la etapa posterior de RAG.
+- **Orden acordado:** (1) cerrar n8n; (2) RAG; (3) agentes; (4) políticas;
+  (5) API y tipo de cambio; (6) pruebas integrales de producción y accesibilidad.
+  La revisión final de empresas y documentos de prueba se hará al cerrar RAG.
+- No afirmar que las etapas futuras estén completas por constar en un ADR o
+  contar con una prueba aislada.
+
 Actualización 2026-12-11, ADR 0039: se reemplaza OAuth de usuario de ADR 0038
 por cuenta de servicio con clave JSON privada en backend. El código incorpora
 configuración local, verificación de carpetas compartidas, registro de archivos
@@ -360,13 +390,14 @@ CRM externo sin identificarlo; el taller aporta seguimiento por etapas.
 - Preparar despliegue.
 - Publicar con autorización.
 
-Actualización 2026-12-11, ADR 0040: el responsable autorizó publicar los cambios
-actuales en Supabase, Render y Vercel. La verificación de lectura encontró cuatro
-tablas Drive ausentes (`drive_archivos`, `drive_carpetas`, `drive_conexiones`,
-`drive_desafios`); la conexión TLS, el rol runtime y el bucket sí respondieron.
-La integración Drive productiva seguirá deshabilitada hasta cargar el archivo
-secreto en Render y asignar carpetas autorizadas en producción. No trasladar los
-documentos ficticios ni las asignaciones de carpetas locales.
+Actualización 2026-12-11, ADR 0040 (verificación inicial, supersedida por el
+estado vigente y la evidencia más reciente de TASKS.md): el responsable autorizó
+publicar los cambios actuales en Supabase, Render y Vercel. La primera lectura
+encontró cuatro tablas Drive ausentes; la conexión TLS, el rol runtime y el
+bucket respondieron. Después se aplicaron las migraciones y el responsable
+reportó que cargó el JSON de cuenta de servicio, asignó la carpeta global y
+sincronizó archivos de prueba. Esto no verifica todavía el corpus final ni
+carpetas privadas productivas.
 
 Salida:
 URL operativa y evidencias reproducibles.

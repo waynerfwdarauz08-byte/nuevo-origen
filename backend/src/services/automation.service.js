@@ -61,11 +61,17 @@ function createAutomationService(m, mailConfig, { secret = process.env.WORKFLOW_
       return { estado: "enviado" };
     });
   }
-  async function dispatchOne(base, eventId = null) {
+  async function dispatchOne(base, eventId = null, { afterId = null } = {}) {
     if (!enabled || !mailConfig.enabled) return false;
     const row = await m.sequelize.transaction(async (t) => {
       const candidate = await m.EventoAutomatizacion.findOne({
-        where: { ...(eventId ? { id: eventId } : {}), estado: "pendiente", intentos: { [Op.lt]: 3 }, proximo_intento: { [Op.lte]: now() } },
+        where: {
+          ...(eventId ? { id: eventId } : {}),
+          ...(afterId !== null ? { id: { [Op.gt]: afterId } } : {}),
+          estado: "pendiente",
+          intentos: { [Op.lt]: 3 },
+          proximo_intento: { [Op.lte]: now() },
+        },
         order: [["id", "ASC"]], transaction: t, lock: t.LOCK.UPDATE, skipLocked: true,
       });
       if (!candidate) return null;

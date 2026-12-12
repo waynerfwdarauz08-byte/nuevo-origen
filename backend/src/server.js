@@ -5,6 +5,7 @@ const config = readConfig();
 const security = require("./config/security").readSecurity();
 const models = require("./models");
 let stopMail = async () => {};
+let stopAutomation = async () => {};
 let server;
 async function start() {
   if (config.mode === "production") {
@@ -21,6 +22,8 @@ async function start() {
         ),
       )
     : async () => {};
+  stopAutomation = await require("./services/automation-worker")
+    .startAutomationWorker(models, security.mail);
   server = createApp({ database, security, models }).listen(
     config.port,
     config.host,
@@ -42,6 +45,7 @@ start().catch(async () => {
 async function close() {
   if (!server) return;
   server.close(async () => {
+    await stopAutomation();
     await stopMail();
     await database.close();
     process.exit(0);
