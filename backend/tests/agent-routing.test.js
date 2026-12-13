@@ -143,6 +143,7 @@ test("a ficha de oferta se resume solo con datos autorizados y cita la oferta", 
   ]);
   assert.match(reply.respuesta, /Plastico 4K/);
   assert.match(reply.respuesta, /10\.000 kg/);
+  assert.match(reply.respuesta, /Datos que faltan: no hay propiedades adicionales registradas/);
   assert.deepEqual(reply.fuentes.map((source) => source.id), ["oferta:3"]);
   assert.doesNotMatch(reply.respuesta, /laboratorio|certificado|medir/i);
 });

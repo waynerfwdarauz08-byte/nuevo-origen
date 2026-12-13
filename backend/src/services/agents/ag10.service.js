@@ -28,13 +28,13 @@ module.exports = async (m, tools, auth, input) => {
       ...result.sources,
       tools.source("comparacion", "Comparación determinista de candidatos", "/mi-espacio/ia", {
         opciones: comparison,
-        criterio: "Preselección por categoría, unidad, disponibilidad y restricciones explícitas. Porcentaje orientativo solo con propiedades conocidas: 60 puntos por cantidad suficiente y 40 por coincidencia de categoría, unidad y restricciones. No mide aptitud técnica, precio ni probabilidad de éxito.",
+        criterio: "Preselección por categoría, unidad, disponibilidad y restricciones explícitas. Porcentaje orientativo solo con propiedades conocidas: 40 puntos por coincidencia de categoría, unidad y restricciones, más 60 puntos por cantidad suficiente. No mide aptitud técnica, precio ni probabilidad de éxito.",
       }),
     ],
     extra: {
       ...result.extra,
       comparacion: comparison,
-      criterio: "Preselección por categoría, unidad, disponibilidad y restricciones explícitas. Porcentaje orientativo solo con propiedades conocidas: 60 puntos por cantidad suficiente y 40 por coincidencia de categoría, unidad y restricciones. No mide aptitud técnica, precio ni probabilidad de éxito.",
+      criterio: "Preselección por categoría, unidad, disponibilidad y restricciones explícitas. Porcentaje orientativo solo con propiedades conocidas: 40 puntos por coincidencia de categoría, unidad y restricciones, más 60 puntos por cantidad suficiente. No mide aptitud técnica, precio ni probabilidad de éxito.",
     },
   };
 };

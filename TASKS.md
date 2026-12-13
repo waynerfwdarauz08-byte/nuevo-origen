@@ -2337,3 +2337,15 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - Esta corrección aún no está desplegada. Repetir la pregunta de memoria tras publicar. Evaluación integral de agentes sigue pendiente.
 
 - Durante la prueba manual de AG-10 en Vercel, se encontró que Groq redactó los pesos al revés (60/40) y añadió afirmaciones de seguridad que el resultado no había calculado. Se reemplazó localmente la redacción final por una explicación derivada del resultado determinista, con limitaciones para el panel de opciones y sin puntuación cuando faltan propiedades. La respuesta incluye el precio declarado solo como dato, fuera del puntaje. `node --test tests/ag10-reply.test.js tests/agent-routing.test.js`: 7/7. Regresión backend completa: 125 aprobadas, 18 omitidas por requerir PostgreSQL, 0 fallidas. No está desplegado; el recorrido manual de AG-10 debe repetirse tras publicar.
+
+### Revalidación de Nori en producción — 2026-12-13
+
+- [x] Commit `be6a9c9`: orientación general respondió correctamente.
+- [x] AG-02: ficha propia resumida y enlazada; corrección local para enumerar explícitamente propiedades adicionales ausentes.
+- [x] Memoria inmediata: recordó la pregunta anterior después de la respuesta de AG-08.
+- [x] AG-06: solicitud #2 «enviada», sin plazo ni acción inventados.
+- [x] AG-08: explicó que Plastico 4K ya estaba publicada y que ese revisor trabaja con borradores.
+- [x] AG-10: respuesta 100%, cálculo correcto 40 puntos por coincidencia más 60 por cantidad; se detectó y corrigió localmente la tarjeta que aún mostraba los pesos invertidos.
+- [x] Pruebas focalizadas después de esas dos correcciones: 11 aprobadas, 0 fallidas.
+- [ ] Publicar los ajustes posteriores a `be6a9c9` y repetir AG-02/AG-10 en Vercel.
+- [ ] AG-09 requiere una cuenta de administración de plataforma; no se elevó el permiso de la cuenta empresarial.

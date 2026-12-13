@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { comparisonReply } = require("../src/services/agents/ag10-reply");
+const ag10 = require("../src/services/agents/ag10.service");
 
 test("AG-10 explains the computed weights consistently and cites only compared data", () => {
   const sources = [
@@ -80,4 +81,49 @@ test("AG-10 does not invent a score when explicit need properties remain unknown
 
   assert.match(result.respuesta, /Porcentaje: no calculado porque faltan datos/);
   assert.doesNotMatch(result.respuesta, /Ajuste orientativo: \d+%/);
+});
+
+test("AG-10 panel criteria state the same weights as the calculated reply", async () => {
+  const need = {
+    id: 2,
+    estado: "activa",
+    categoria: { id: 1 },
+    unidad: { id: 1 },
+    propiedades: [],
+    titulo: "Cartón",
+    cantidad: "3",
+  };
+  const offer = {
+    id: 4,
+    titulo: "Cartón recuperado",
+    cantidad_total: "15",
+    cantidad_reservada: "0",
+    cantidad_entregada: "0",
+    cantidad_disponible: "15",
+    categoria: { id: 1, nombre: "Papel y cartón" },
+    unidad: { id: 1, nombre: "metro" },
+    propiedades: [],
+  };
+  const tools = {
+    materials: { get: async () => need, publicGet: async () => offer },
+    operations: {},
+    source: (id, titulo, ruta, datos) => ({ id, titulo, ruta, datos }),
+  };
+  const m = {
+    Oferta: {
+      findAll: async () => [
+        {
+          id: 4,
+          cantidad_total: "15",
+          cantidad_reservada: "0",
+          cantidad_entregada: "0",
+        },
+      ],
+    },
+    OfertaPropiedad: { findAll: async () => [] },
+  };
+  const result = await ag10(m, tools, { company: { id: 9 } }, { necesidad_id: 2 });
+  assert.match(result.extra.criterio, /40 puntos por coincidencia/);
+  assert.match(result.extra.criterio, /60 puntos por cantidad suficiente/);
+  assert.doesNotMatch(result.extra.criterio, /60 puntos por cantidad.*40 por coincidencia/);
 });

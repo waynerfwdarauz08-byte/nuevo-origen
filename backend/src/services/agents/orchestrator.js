@@ -83,6 +83,7 @@ function materialFactsReply(sources) {
     respuesta: [
       `Datos registrados para «${safeText(offer.titulo)}»:`,
       ...fields.map(([label, value]) => `- ${safeText(label)}: ${safeText(value)}`),
+      `Datos que faltan: ${(data.propiedades || []).length ? "la ficha no registra otras propiedades fuera de las enumeradas" : "no hay propiedades adicionales registradas en la ficha"}.`,
       "Estos datos corresponden a lo declarado en la ficha; no son una certificación técnica.",
     ].join("\n"),
     fuentes: [{ id: offer.id, titulo: offer.titulo, ruta: offer.ruta }],

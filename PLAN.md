@@ -514,3 +514,13 @@ explicación explícita para una publicación ya activa. `node --test
 tests/agent-routing.test.js`: 8/8 aprobadas. `npm test`: 128 aprobadas,
 18 omitidas por requerir PostgreSQL, 0 fallidas. Pendiente repetición manual
 tras desplegar; no se publicó.
+
+Revalidación manual en producción del commit `be6a9c9` — 2026-12-13: AG-01
+respondió la orientación general y recordó correctamente la pregunta inmediata;
+AG-02 resumió los datos de Plastico 4K con enlace; AG-06 mostró la solicitud #2
+como «enviada» sin inventar plazos; AG-08 explicó que la oferta ya estaba
+publicada; AG-10 devolvió un ajuste 100% con fórmula correcta en la respuesta.
+La tarjeta comparativa aún mostraba los pesos invertidos y AG-02 no enumeraba
+datos ausentes cuando se preguntó. Ambos ajustes se hicieron localmente; pruebas
+focalizadas 11/11. Falta publicarlos y repetir ambas preguntas en producción.
+AG-09 sigue pendiente de prueba con una cuenta de administración de plataforma.
