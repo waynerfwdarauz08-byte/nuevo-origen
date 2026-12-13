@@ -320,7 +320,7 @@ test(
           assert.ok(!other.body.ejecuciones.some((e) => e.id === id));
           const all = await admin.client.get("/api/ia/supervision").expect(200);
           const execution = all.body.ejecuciones.find((e) => e.id === id);
-            assert.ok(execution.version_prompt.includes("20261203.3"));
+            assert.ok(execution.version_prompt.includes("20261213.1"));
           assert.equal(execution.costo_estimado, null);
           for (const response of [own, all]) {
             const value = JSON.stringify(response.body);

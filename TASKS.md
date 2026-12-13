@@ -6,19 +6,28 @@ Esta sección reúne el estado actual. Los bloques fechados más abajo se
 conservan como evidencia histórica; una casilla pendiente antigua no invalida
 una verificación posterior descrita aquí.
 
-- **n8n productivo:** el responsable reportó que un nuevo aviso de inicio de
-  sesión desde el sitio publicado produjo una ejecución verde en su instancia
-  n8n y recibió el correo. Falta evidencia manual equivalente para bienvenida
-  e invitación aceptada en esa instancia. Las exportaciones JSON del repositorio
-  siguen siendo plantillas locales y no se deben importar a n8n Cloud sin
-  cambiar el callback `127.0.0.1`.
-- **Invitación inicial por correo:** producción respondía que solo permitía
-  entrega manual en desarrollo. Se implementó el uso de Gmail API ya configurado
-  para mandar el enlace privado, ocultar el token de la respuesta y revocar la
-  invitación si el proveedor rechaza el correo. Cambio sin migración; compilación
-  frontend y suite general aprobadas. Pendiente desplegar y probar con una cuenta
-  controlada en Vercel; la prueba SQL específica no corrió porque PostgreSQL local
-  exclusivo estaba detenido.
+- **n8n:** el responsable reportó que los tres workflows que pidió el profesor
+  (bienvenida, inicio de sesión e invitación aceptada) están publicados, reciben
+  eventos del sitio, terminan en verde y entregan sus correos. Esta es evidencia
+  manual reportada por el responsable; satisface los tres workflows acordados.
+- **Invitaciones por correo:** se habilitó el envío productivo mediante Gmail API
+  ya configurada; el token no se devuelve al navegador y se revoca la invitación
+  si el proveedor rechaza el mensaje. El cambio quedó en `b6fef82`; el responsable
+  después confirmó manualmente que la invitación llegó y la ejecución n8n quedó
+  verde. Sin migración de base de datos.
+- **RAG con Drive:** el responsable reportó configuración de cuenta de servicio,
+  sincronización y aprobación de documentos ficticios, citas de Nori, detección
+  de cambios/retiros e aislamiento de documentos entre empresas. Es evidencia
+  manual; registrar el entorno exacto y repetir controles de ámbito en la revisión
+  integral final. No reimportar los documentos ficticios retirados.
+- **Agentes IA:** el código expone ocho agentes activos conforme a ADR 0036:
+  AG-01/02/05/06/08/09/10/11. Se actualizaron las guías de Nori/RAG y se creó
+  `docs/agentes/evaluacion-40-casos.md`. La revisión semántica de los 40 casos
+  sigue pendiente; no afirmar calidad académica por pruebas de permisos o una
+  respuesta correcta aislada. En AG-02 se observó una respuesta que recomendó
+  análisis/mediciones/normativa sin respaldo. Prompt y guard backend corregidos
+  localmente; `tests/technical-claims.test.js` pasó 4/4. Falta repetir en la
+  aplicación con este cambio desplegado; no se publicó desde esta corrección.
 
 - **n8n local verificado (evidencia del 2026-12-12):** los tres flujos elegidos —bienvenida, inicio de
   sesión e invitación aceptada— están publicados en la instancia local del
@@ -33,21 +42,12 @@ una verificación posterior descrita aquí.
 - `npm run workflows:pending` lista IDs/tipos sin datos de destinatarios y
   `--event-id=<ID>` permite procesar un evento elegido manualmente. La suite SQL
   automatizada de n8n no se ejecutó en esta sesión; no se apuntó a otra base.
-- **Diferencia académica pendiente:** el anteproyecto enumera coincidencias,
-  seguimiento de solicitudes e informe de aprovechamiento. Los tres flujos
-  anteriores fueron elegidos después para la demostración; falta confirmar con
-  el profesor que satisfacen el requisito académico o añadir los flujos exigidos.
-- **Drive/RAG:** la cuenta de servicio y la carpeta global productiva fueron
-  configuradas según el responsable. Se sincronizaron archivos ficticios; uno
-  fue retirado durante las pruebas. No reimportar ni aprobar los documentos de
-  prueba. El corpus final y las carpetas privadas productivas se posponen hasta
-  la etapa de RAG indicada por el responsable.
-- **Siguiente orden acordado:** terminar la integración n8n; luego RAG, agentes,
-  políticas, API y tipo de cambio; al final, pruebas integrales de producción y
-  accesibilidad. Las empresas y documentos de prueba se revisarán al cerrar RAG.
-- No declarar completos los envíos reales de correo, hospedaje productivo de
-  n8n, corpus final, evaluación de agentes, revisión final de políticas,
-  integración real del tipo de cambio, pruebas integrales ni accesibilidad.
+- **Siguiente orden acordado:** evaluar los agentes; después revisar políticas,
+  API y tipo de cambio; al final realizar pruebas integrales de producción y
+  accesibilidad. Las empresas y documentos ficticios se revisan en esa etapa.
+- No declarar completa la evaluación de agentes, la revisión final de políticas,
+  integración real del tipo de cambio, ni las pruebas integrales y accesibilidad
+  hasta contar con evidencia correspondiente.
 
 ## Drive como origen del RAG — cuenta de servicio, ADR 0039
 
@@ -2275,3 +2275,24 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [ ] Decidir el manejo de eventos antiguos. Después de las pruebas quedan
   pendientes los eventos 1–18 y un evento de inicio de sesión (`21`); no
   procesarlos ni eliminarlos por suposición.
+
+## Corrección de clasificación de memoria conversacional — 2026-12-13
+
+- [x] El responsable reportó que «¿Qué te pregunté justo antes?» repitió la
+  respuesta anterior de comparación en vez de recuperar el turno previo.
+- [x] Ampliada la clasificación de AG-01 para preguntas sobre lo hablado,
+  dicho o preguntado anteriormente; se actualizó la versión del prompt/ruta.
+- [x] La pregunta «¿Qué te pregunté justo antes?» devuelve directamente la
+  última pregunta completada del mismo chat; no depende de la memoria generativa
+  del proveedor.
+- [x] Verificación directa del clasificador para «¿Qué te pregunté justo
+  antes?», «¿Qué hablamos antes?» y «¿Qué me preguntaste antes?»: las tres
+  seleccionan AG-01.
+- [x] Añadidas pruebas unitarias de clasificación para memoria, revisión de
+  materiales, caracterización y comparación.
+- [x] `node --test tests/technical-claims.test.js`: 4/4 aprobadas.
+- [ ] `tests/nori.test.js` se omitió porque requiere `RUN_SQL_TESTS=1` y su
+  base aislada; falta ejecutar la prueba conversacional integrada y repetir
+  manualmente tras desplegar.
+- [ ] No se desplegó este cambio. La página pública seguirá con la versión
+  anterior hasta la publicación autorizada.

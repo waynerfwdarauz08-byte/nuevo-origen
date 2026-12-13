@@ -1,6 +1,9 @@
 const { test } = require("node:test"),
   assert = require("node:assert/strict");
-const { valid } = require("../src/services/agents/technical-claims");
+const {
+  valid,
+  validMaterialRecommendations,
+} = require("../src/services/agents/technical-claims");
 const sources = [
   {
     id: "fragmento:1",
@@ -46,5 +49,52 @@ test("Una obligación técnica solo se admite como texto exacto de una fuente re
   assert.equal(
     valid(text, [{ id: "oferta:1", datos: { texto: text } }]),
     false,
+  );
+});
+
+test("AG-02 rechaza pasos técnicos no presentes en las fuentes", () => {
+  const offer = [
+    {
+      id: "oferta:3",
+      datos: {
+        titulo: "Plastico 4K",
+        composicion: "dnjnd kefnenf",
+        unidad: "kg",
+      },
+    },
+    {
+      id: "catalogos",
+      datos: { propiedades: ["longitud", "ancho", "espesor"] },
+    },
+  ];
+  const output = [
+    "Si la composición es crítica, será necesario realizar un análisis de laboratorio (espectroscopía FT-IR, cromatografía).",
+    "Utiliza una regla o calibre para anotar longitud, ancho y espesor.",
+    "No hay datos de resistencia ni flexibilidad; deberás medirlas o solicitar al proveedor.",
+    "Verifica con normativa local si vas a reutilizar o reciclar el material.",
+  ].join(" ");
+  assert.equal(validMaterialRecommendations(output, offer), false);
+  assert.equal(
+    validMaterialRecommendations(
+      "La composición aparece como un texto declarado y no puedo confirmar qué polímero es.",
+      offer,
+    ),
+    true,
+  );
+});
+
+test("AG-02 permite una instrucción técnica solo si la fuente autorizada la contiene", () => {
+  const sentence = "Se recomienda realizar un análisis de laboratorio FT-IR.";
+  assert.equal(
+    validMaterialRecommendations(sentence, [
+      { id: "oferta:3", datos: { composicion: "desconocida" } },
+    ]),
+    false,
+  );
+  assert.equal(
+    validMaterialRecommendations(sentence, [
+      { id: "fragmento:1", datos: { texto: sentence } },
+    ]),
+    true,
   );
 });

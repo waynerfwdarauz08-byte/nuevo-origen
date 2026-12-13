@@ -1,34 +1,37 @@
 # PLAN.md — Plan de implementación
 
-## Estado vigente y orden de cierre — 2026-12-11
+## Estado vigente y orden de cierre — 2026-12-13
 
 Esta sección prevalece sobre las notas fechadas anteriores, que se conservan
 como historial y evidencia del estado de cada fecha.
 
-- **n8n:** los tres webhooks respondieron 200 en la prueba aislada con receptor
-  ficticio. Después, el responsable reportó publicados los tres workflows en su
-  instancia local. Se procesaron de forma dirigida eventos nuevos de bienvenida
-  (`19`), inicio de sesión (`20`) e invitación aceptada (`22`); el responsable
-  confirmó manualmente la recepción de los tres correos. Permanecen sin
-  procesar los eventos históricos `1` a `18` y el evento `21`; decidir su destino
-  antes de cualquier ejecución. Se añadió un despachador automático local al
-  backend, que excluye esos IDs al fijar el límite de inicio. El responsable
-  confirmó manualmente los correos y que las ejecuciones aparecen en **Executions**;
-  la ruta local desde la página está verificada. n8n productivo y la equivalencia
-  de estos flujos con los procesos requeridos por el anteproyecto siguen pendientes.
-- **Diferencia con el anteproyecto:** este exige coincidencias, seguimiento de
-  solicitudes e informe de aprovechamiento. Los flujos de bienvenida, acceso e
-  invitación son la selección posterior del responsable para la demostración;
-  su equivalencia académica requiere confirmación del profesor.
-- **Drive/RAG:** se reportó configuración de cuenta de servicio y carpeta global
-  productiva, sincronización de archivos ficticios y retiro de uno de ellos.
-  No reimportar ni aprobar pruebas. El corpus definitivo y carpetas privadas
-  productivas se completarán en la etapa posterior de RAG.
-- **Orden acordado:** (1) cerrar n8n; (2) RAG; (3) agentes; (4) políticas;
-  (5) API y tipo de cambio; (6) pruebas integrales de producción y accesibilidad.
-  La revisión final de empresas y documentos de prueba se hará al cerrar RAG.
-- No afirmar que las etapas futuras estén completas por constar en un ADR o
-  contar con una prueba aislada.
+- **n8n:** el responsable confirmó que el profesor pidió precisamente los tres
+  workflows de bienvenida, inicio de sesión e invitación aceptada. Reportó que
+  los tres están publicados, reciben eventos del sitio, muestran ejecuciones
+  verdes y entregan los correos. Se consideran verificados para esa consigna,
+  como evidencia manual reportada por el responsable.
+- **Drive/RAG:** el responsable reportó sincronización/aprobación de documentos
+  ficticios, citas de Nori, invalidación de versiones retiradas y aislamiento
+  entre empresas. Registrar el entorno exacto al cerrar las pruebas integrales;
+  no reimportar documentos ficticios retirados.
+- **Agentes:** están definidos ocho agentes activos según ADR 0036. La guía
+  anterior de Nori/RAG se actualizó y la matriz de 40 casos está preparada en
+  `docs/agentes/evaluacion-40-casos.md`. La evaluación semántica manual y el
+  umbral del anteproyecto siguen pendientes. Una prueba manual de AG-02 encontró
+  consejos técnicos no respaldados; el prompt y un bloqueo backend se corrigieron
+  localmente y su prueba unitaria pasó 4/4. Falta repetir el caso con el cambio
+  desplegado; no se actualizó producción. La pregunta «¿Qué te pregunté justo
+  antes?» también heredó por error la respuesta de AG-10; se corrigió localmente
+  la clasificación y el recuerdo de la última pregunta ahora se responde desde
+  el turno anterior del mismo chat. Falta prueba integrada y verificación tras
+  desplegar. La frase «revisa uno de mis materiales» tampoco
+  abría la selección de ofertas; se amplió localmente su enrutamiento a AG-02.
+  Ambas correcciones requieren repetición manual tras desplegar.
+- **Orden acordado:** (1) evaluar agentes; (2) revisar políticas; (3) cerrar API
+  y tipo de cambio; (4) realizar pruebas integrales de producción y accesibilidad.
+  La revisión final de empresas y documentos ficticios queda para esa última etapa.
+- No afirmar que la evaluación de agentes, políticas, tipo de cambio o pruebas
+  integrales estén completas hasta contar con evidencia correspondiente.
 
 Actualización 2026-12-11, ADR 0039: se reemplaza OAuth de usuario de ADR 0038
 por cuenta de servicio con clave JSON privada en backend. El código incorpora

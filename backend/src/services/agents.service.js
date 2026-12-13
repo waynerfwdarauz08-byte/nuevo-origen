@@ -206,7 +206,7 @@ function createAgentsService(
             empresa_id: auth.company?.id || null,
             modelo: provider.status().modelo,
             version_prompt:
-              agent.version_prompt + "+20261203.3" + (chat ? "+nori-1" : ""),
+              agent.version_prompt + "+20261213.3" + (chat ? "+nori-1" : ""),
             clave_cliente,
             entrada_hash: ih,
             contexto_hash: ch,
@@ -346,6 +346,14 @@ function createAgentsService(
         if (
           (prepared.selected === "AG-05" || prepared.extra.recuperacion) &&
           !require("./agents/technical-claims").valid(
+            result.respuesta + "\n" + result.limitaciones.join("\n"),
+            prepared.sources,
+          )
+        )
+          throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
+        if (
+          prepared.selected === "AG-02" &&
+          !require("./agents/technical-claims").validMaterialRecommendations(
             result.respuesta + "\n" + result.limitaciones.join("\n"),
             prepared.sources,
           )

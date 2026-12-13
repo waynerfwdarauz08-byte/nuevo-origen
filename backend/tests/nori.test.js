@@ -437,6 +437,18 @@ test(
             "Tengo un problema al publicar una oferta. ¿Cómo puedo pedir ayuda?",
           ],
         );
+        const recallExact = await send(a.a, id, "¿Qué te pregunté justo antes?");
+        assert.equal(recallExact.status, 201, JSON.stringify(recallExact.body));
+        assert.equal(recallExact.body.turno.especialista, "AG-01");
+        assert.equal(
+          captured.at(-1).context.conversacion_previa.at(-1).usuario,
+          "¿Qué hablamos antes?",
+        );
+        assert.match(
+          recallExact.body.turno.respuesta.respuesta,
+          /Justo antes me preguntaste: «¿Qué hablamos antes\?»/,
+        );
+        assert.equal(recallExact.body.turno.respuesta.origen, "orquestador");
       });
       await t.test(
         "saludo tras impacto vuelve al orquestador con memoria autorizada",

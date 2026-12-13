@@ -1,14 +1,18 @@
 # Catálogo de agentes tras ADR 0036
 
-Estado: implementación local en verificación. No equivale a la evaluación humana
-de calidad de cuarenta casos del parcial. Proveedor autorizado: Groq; modelo
+Estado: catálogo vigente conforme a ADR 0036, actualizado 2026-12-13. La
+implementación y sus controles automatizados están en el código; esto no equivale
+a la evaluación humana de calidad de cuarenta casos del parcial. Proveedor autorizado: Groq; modelo
 `openai/gpt-oss-120b`. Los ocho agentes llaman al proveedor desde backend,
 con sesión vigente, permisos, cuotas, esquema de respuesta y fuentes validadas.
 Las preguntas de Nori persisten solo en el historial SQL del titular; las
 ejecuciones registran metadatos y hashes, sin prompts completos en auditoría.
 ZDR debe mantenerse configurado en la cuenta de Groq antes de enviar datos
-privados. Todos generan respuestas o borradores; ninguno ejecuta acciones de
-negocio ni SQL arbitrario.
+privados. Las consultas generativas registran su uso y metadatos en PostgreSQL;
+las aclaraciones deterministas de Nori quedan como turnos y eventos de
+orquestación. Todos generan respuestas o borradores; ninguno ejecuta acciones
+de negocio ni SQL arbitrario. La matriz pendiente de evaluación semántica está
+en [evaluacion-40-casos.md](evaluacion-40-casos.md).
 
 ## AG-01 — Nori, orquestador
 
@@ -28,7 +32,9 @@ permisos; el backend vuelve a verificar la identidad antes de la respuesta.
 **Salida:** caracterización, candidatos filtrados o ideas basadas en guías.
 **Fuentes y protección:** fichas propias y ofertas publicadas; las ideas de
 aprovechamiento requieren guías vigentes autorizadas en RAG. Desconocidos se
-explican; no certifica seguridad, composición ni aptitud.
+explican; no certifica seguridad, composición ni aptitud. El backend rechaza
+recomendaciones de medición, análisis, certificación, normativa o conversión
+técnica que no estén expresamente respaldadas por una fuente autorizada.
 
 ## AG-05 — Asistente documental RAG
 

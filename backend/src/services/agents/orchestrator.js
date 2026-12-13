@@ -9,7 +9,10 @@ const clean = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 const rules = [
-  ["AG-01", /que (hablamos|dijiste|te dije) antes|recuerdas.*(hablamos|dije)|acuerdas.*(hablamos|dije)|resum.*(conversacion|chat)/],
+  [
+    "AG-01",
+    /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
+  ],
   ["AG-01", /en que podes ayudarme|que podes hacer/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
   ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)/],
@@ -27,7 +30,7 @@ const rules = [
   ["AG-08", /revis.*(publicaci|oferta|borrador)|publicar|revisor/],
   [
     "AG-02",
-    /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material/,
+    /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material|revis.*(mis? )?(material|oferta)|analiz.*material/,
   ],
   [
     "AG-02",
@@ -136,6 +139,16 @@ function createOrchestrator(m) {
         );
       await require("../ai-administration.service").enabled(m, agent);
       const normalized = clean(data.pregunta).trim().replace(/^[¿¡\s]+|[?!.\s]+$/g, "");
+      if (
+        agent === "AG-01" &&
+        /^(que te pregunte justo antes|que te pregunte antes|que te habia preguntado|que hablamos antes|que dije antes|que me preguntaste antes)$/.test(normalized)
+      )
+        return clarification(
+          "AG-01",
+          previous?.pregunta
+            ? `Justo antes me preguntaste: «${String(previous.pregunta).slice(0, 500)}»`
+            : "Esta es la primera pregunta de este chat, así que todavía no hay una pregunta anterior que recordar.",
+        );
       if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
         return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
       if (agent === "AG-11" && /como.*(pedir|solicitar|obtener).*ayuda|como.*(pedir|solicitar|contactar).*soporte|problema.*como.*ayuda/.test(normalized))

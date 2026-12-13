@@ -38,4 +38,22 @@ function valid(text, sources) {
   }
   return true;
 }
-module.exports = { valid };
+// AG-02 may report fields and unknowns, but must not invent technical next
+// steps. Allow such a recommendation only when the full normalized sentence is
+// explicitly present in one of the authorized source values.
+function validMaterialRecommendations(text, sources) {
+  const normalized = normalize(text);
+  const sourceText = sources
+    .map((s) => normalize(JSON.stringify(s.datos ?? {})))
+    .join(" ");
+  const riskTerms =
+    /\b(?:analisis|laboratorio|espectroscop|cromatograf|ft[\s-]?ir|ensayo|prueba|certific\w*|normativa|normas? locales?|regulacion|medir\w*|medicion|regla|calibre|conversion|convertir|propiedades? mecanic\w*|resistencia|flexibilidad)\b/;
+  const action =
+    /\b(?:debe|deberia|deberas|necesita|necesario|requiere|recomiend\w*|sugier\w*|realiz\w*|solicit\w*|mide\w*|medir\w*|utiliza\w*|usa\w*|consulta\w*|verifica\w*|convierte\w*|documenta\w*|registra\w*)\b/;
+  return normalized.split(/[.!?\n]+/).every((sentence) => {
+    const claim = sentence.trim();
+    if (!claim || !riskTerms.test(claim) || !action.test(claim)) return true;
+    return sourceText.includes(claim);
+  });
+}
+module.exports = { valid, validMaterialRecommendations };
