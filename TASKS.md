@@ -1,12 +1,26 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
-## Estado consolidado y orden vigente — 2026-12-11
+## Estado consolidado y orden vigente — 2026-12-13
 
 Esta sección reúne el estado actual. Los bloques fechados más abajo se
 conservan como evidencia histórica; una casilla pendiente antigua no invalida
 una verificación posterior descrita aquí.
 
-- **n8n local verificado:** los tres flujos elegidos —bienvenida, inicio de
+- **n8n productivo:** el responsable reportó que un nuevo aviso de inicio de
+  sesión desde el sitio publicado produjo una ejecución verde en su instancia
+  n8n y recibió el correo. Falta evidencia manual equivalente para bienvenida
+  e invitación aceptada en esa instancia. Las exportaciones JSON del repositorio
+  siguen siendo plantillas locales y no se deben importar a n8n Cloud sin
+  cambiar el callback `127.0.0.1`.
+- **Invitación inicial por correo:** producción respondía que solo permitía
+  entrega manual en desarrollo. Se implementó el uso de Gmail API ya configurado
+  para mandar el enlace privado, ocultar el token de la respuesta y revocar la
+  invitación si el proveedor rechaza el correo. Cambio sin migración; compilación
+  frontend y suite general aprobadas. Pendiente desplegar y probar con una cuenta
+  controlada en Vercel; la prueba SQL específica no corrió porque PostgreSQL local
+  exclusivo estaba detenido.
+
+- **n8n local verificado (evidencia del 2026-12-12):** los tres flujos elegidos —bienvenida, inicio de
   sesión e invitación aceptada— están publicados en la instancia local del
   responsable. El backend inicia un despachador que envía a n8n solo eventos
   nuevos posteriores al máximo ID que existía al arrancar. El responsable

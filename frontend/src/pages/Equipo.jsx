@@ -233,7 +233,7 @@ export default function Equipo() {
         body,
       });
       if (result.entrega) setDelivery(result.entrega);
-      setNotice("Cambio guardado.");
+      setNotice(result.entrega?.correo_enviado ? "" : "Cambio guardado.");
       retry((v) => v + 1);
       await refresh();
     } catch (e) {
@@ -300,23 +300,29 @@ export default function Equipo() {
           {notice && <p role="status">{uiText(notice)}</p>}
           {delivery && (
             <div className="draft-notice identity-form">
-              <strong>{uiText("No se envi\xF3 correo.")}</strong>
-              <p>
+              <strong>
                 {uiText(
-                  "Copi\xE1 el enlace y compartilo de forma privada con la persona invitada. Vence en una hora; no volver\xE1 a mostrarse.",
+                  delivery.correo_enviado
+                    ? "Invitación enviada."
+                    : "No se envió correo.",
                 )}
-              </p>
-              <label>
-                {uiText("Enlace privado de un solo uso")}
-                <input
-                  readOnly
-                  value={delivery.enlace}
-                  onFocus={(e) => e.target.select()}
-                />
-              </label>
-              <button onClick={() => setDelivery(null)}>
-                {uiText("Ocultar enlace")}
-              </button>
+              </strong>
+              <p>{uiText(delivery.aviso)}</p>
+              {delivery.enlace && (
+                <>
+                  <label>
+                    {uiText("Enlace privado de un solo uso")}
+                    <input
+                      readOnly
+                      value={delivery.enlace}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </label>
+                  <button onClick={() => setDelivery(null)}>
+                    {uiText("Ocultar enlace")}
+                  </button>
+                </>
+              )}
             </div>
           )}
           {tab === "invitaciones" && (
@@ -333,7 +339,7 @@ export default function Equipo() {
               <h2>{uiText("Invitar integrante")}</h2>
               <p>
                 {uiText(
-                  "Compart\xED el enlace de invitaci\xF3n directamente con la persona. Por ahora no se env\xEDan invitaciones por correo.",
+                  "La persona recibirá un correo con un enlace privado de un solo uso, válido durante una hora. En desarrollo local se muestra el enlace para compartirlo manualmente.",
                 )}
               </p>
               <label>
@@ -346,7 +352,7 @@ export default function Equipo() {
                 disabled={busy}
               />
               <button className="button" disabled={busy || !selected.length}>
-                {uiText("Crear enlace de invitaci\xF3n")}
+                {uiText("Enviar invitación")}
               </button>
             </form>
           )}

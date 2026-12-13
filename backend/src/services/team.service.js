@@ -21,6 +21,34 @@ const invalid = () =>
   );
 const notFound = () => fail(404, "NOT_FOUND", "No encontramos este recurso.");
 function createTeamService(m, identity, config) {
+  let mailSender;
+  function getMailSender() {
+    if (config.mailTransport) return config.mailTransport;
+    const mail = config.mail;
+    if (!mail?.enabled) return null;
+    if (mailSender) return mailSender;
+    if (mail.transport === "gmail_api") {
+      mailSender = require("./gmail-mail-transport").createGmailMailTransport(mail);
+      return mailSender;
+    }
+    if (config.production) return null;
+    mailSender = require("nodemailer").createTransport({
+      host: mail.host,
+      port: mail.port,
+      secure: mail.port === 465,
+      requireTLS: true,
+      auth: { user: mail.user, pass: mail.password },
+      tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
+      logger: false,
+      debug: false,
+      disableFileAccess: true,
+      disableUrlAccess: true,
+    });
+    return mailSender;
+  }
   const roleInclude = {
     model: m.Rol,
     as: "roles",
@@ -53,7 +81,6 @@ function createTeamService(m, identity, config) {
           : "pendiente",
     vence_en: i.token.vence_en,
     creada_en: i.created_at,
-    correo_enviado: false,
   });
   const assertAdmin = (auth) => {
     if (
@@ -302,13 +329,14 @@ function createTeamService(m, identity, config) {
     },
     async create(auth, data, requestId) {
       assertAdmin(auth);
-      if (!config.manualInvitations)
+      const sender = getMailSender();
+      if (!sender && !config.manualInvitations)
         fail(
           503,
           "INVITATION_DELIVERY_UNAVAILABLE",
-          "El correo no está configurado. La entrega manual solo está habilitada en desarrollo.",
+          "El correo de invitaciones no está configurado. Contactá a la administración.",
         );
-      return manage(auth, async (transaction) => {
+      const created = await manage(auth, async (transaction) => {
         if (
           await m.Usuario.findOne({
             where: { correo: data.correo },
@@ -376,7 +404,9 @@ function createTeamService(m, identity, config) {
           "invitacion",
           invitation.id,
           requestId,
-          "Invitación creada con entrega manual de desarrollo",
+          sender
+            ? "Invitación creada para entrega por correo"
+            : "Invitación creada con entrega manual de desarrollo",
           { funciones: data.funciones },
           transaction,
         );
@@ -387,16 +417,99 @@ function createTeamService(m, identity, config) {
               transaction,
             }),
           ),
+          token,
+        };
+      });
+      if (!sender)
+        return {
+          invitacion: created.invitacion,
           entrega: {
             modo: "manual_desarrollo",
             correo_enviado: false,
             aviso:
               "No se envió correo. Compartí este enlace de forma privada; solo se muestra ahora.",
             enlace:
-              config.invitationOrigin + "/aceptar-invitacion#token=" + token,
+              config.invitationOrigin + "/aceptar-invitacion#token=" + created.token,
           },
         };
-      });
+
+      const invitationLink =
+        config.invitationOrigin +
+        "/aceptar-invitacion#token=" +
+        created.token;
+      try {
+        const result = await sender.sendMail({
+          from: { name: "Nuevo Origen", address: config.mail.from },
+          to: created.invitacion.correo,
+          subject: `Invitación a ${auth.company.nombre} en Nuevo Origen`,
+          messageId: `<invitacion-${created.invitacion.id}@${config.mail.from.split("@")[1]}>`,
+          text: [
+            `Te invitaron a colaborar con ${auth.company.nombre} en Nuevo Origen.`,
+            "",
+            `Funciones asignadas: ${created.invitacion.funciones.join(", ")}.`,
+            "",
+            "Aceptá la invitación desde este enlace privado. Es de un solo uso y vence en una hora:",
+            invitationLink,
+            "",
+            "Si no esperabas esta invitación, ignorá este mensaje.",
+          ].join("\n"),
+        });
+        if (
+          !result.accepted?.some(
+            (value) =>
+              String(value).toLowerCase() ===
+              created.invitacion.correo.toLowerCase(),
+          )
+        )
+          throw new Error("INVITATION_EMAIL_NOT_ACCEPTED");
+      } catch {
+        await m.sequelize.transaction(async (transaction) => {
+          const invite = await m.Invitacion.findOne({
+            where: {
+              id: created.invitacion.id,
+              empresa_id: auth.company.id,
+              estado: "pendiente",
+            },
+            transaction,
+            lock: transaction.LOCK.UPDATE,
+          });
+          if (!invite) return;
+          await m.TokenAccion.update(
+            { revocado_en: new Date() },
+            {
+              where: { id: invite.token_accion_id, usado_en: null },
+              transaction,
+            },
+          );
+          await invite.update({ estado: "revocada" }, { transaction });
+          await audit(
+            auth.user.id,
+            auth.company.id,
+            "invitacion.correo_fallido",
+            "invitacion",
+            invite.id,
+            requestId,
+            "No se pudo entregar el correo de invitación",
+            {},
+            transaction,
+          );
+        });
+        fail(
+          503,
+          "INVITATION_DELIVERY_FAILED",
+          "No pudimos enviar la invitación. No se activó; revisá el correo e intentá de nuevo.",
+        );
+      }
+
+      return {
+        invitacion: created.invitacion,
+        entrega: {
+          modo: "correo",
+          correo_enviado: true,
+          aviso:
+            "Invitación enviada. La persona recibirá un enlace privado válido durante una hora.",
+        },
+      };
     },
     async revoke(auth, id, data, requestId) {
       return manage(auth, async (transaction) => {
@@ -556,7 +669,7 @@ function createTeamService(m, identity, config) {
         correo: invite.correo,
         funciones: invite.funciones.map((r) => r.codigo),
         aviso:
-          "No se envió correo. Invitación entregada manualmente en desarrollo.",
+          "El enlace es privado, de un solo uso y vence en una hora.",
       };
     },
     async accept(data, requestId) {

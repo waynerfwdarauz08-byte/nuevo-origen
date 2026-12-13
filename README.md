@@ -1,23 +1,24 @@
 # Nuevo Origen
 
-## Estado de cierre — 2026-12-11
+## Estado de cierre — actualización 2026-12-13
 
 Orden acordado: terminar n8n, después RAG, agentes, políticas, API y tipo de
 cambio; al final, pruebas integrales de producción y accesibilidad. Las secciones
 con fechas anteriores describen el estado de esas fechas, no sustituyen la
 evidencia consolidada de [TASKS.md](TASKS.md).
 
-En una prueba aislada inicial, los tres webhooks n8n respondieron 200 al
-receptor ficticio. Después se verificó localmente la ruta real página → backend
-→ ejecución visible en n8n → correo para bienvenida, inicio de sesión e
-invitación aceptada. La integración productiva sigue pendiente. Los flujos
-elegidos para la demo difieren de los procesos del anteproyecto; la equivalencia
-académica aún debe confirmarse con el profesor. Ver
-[workflows/README.md](workflows/README.md).
+El responsable reportó que el workflow productivo de inicio de sesión aparece
+verde en n8n y que recibió el correo. Falta confirmar en la instancia publicada
+los flujos de bienvenida e invitación aceptada. Los archivos de
+`workflows/*.json` son plantillas locales: apuntan a `127.0.0.1` y no se deben
+importar directamente a n8n Cloud. La invitación inicial por correo es una ruta
+separada que ahora se conecta a Gmail API; requiere despliegue y comprobación
+desde Vercel. Los flujos elegidos para la demo difieren de los procesos del
+anteproyecto; su equivalencia académica aún debe confirmarse con el profesor.
+Ver [workflows/README.md](workflows/README.md).
 
-Actualización local del 2026-12-12: se procesaron los eventos 19, 20 y 22
-durante las pruebas; los antiguos 1–18 y el evento 21 siguen pendientes y no
-se procesaron. n8n no está desplegado para producción.
+Los eventos locales antiguos 1–18 y el evento 21 siguen pendientes; no se
+procesaron. No representan fallos actuales de la instancia productiva.
 
 ## Google Drive para RAG — estado actual
 

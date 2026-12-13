@@ -7,9 +7,10 @@ info:
     Antes de cada mutación obtener /api/auth/csrf con cookies y enviar el token
     recibido en X-CSRF-Token, Content-Type application/json y Origin autorizado.
     El token CSRF queda ligado a la sesión y cambia al iniciar/cerrar sesión.
-    Campos extra rechazados. Invitaciones con entrega manual solo en desarrollo;
-    no se envía correo. Recuperación por correo pendiente. Todas las rutas de
-    equipo exigen administrador_empresa y equipo.gestionar de la sesión actual.
+    Campos extra rechazados. Las invitaciones usan el transporte de correo
+    configurado en producción y solo muestran enlaces manuales en desarrollo.
+    Todas las rutas de equipo exigen administrador_empresa y equipo.gestionar
+    de la sesión actual.
 servers:
   - url: http://127.0.0.1:3001
 paths:
@@ -439,12 +440,12 @@ paths:
       responses:
         "200":
           {
-            description: "invitaciones con id/correo/funciones/estado/vence_en/creada_en/correo_enviado false; pagina/total/paginas.",
+            description: "Invitaciones propias con id/correo/funciones/estado/vence_en/creada_en; sin tokens ni enlaces. Incluye pagina/total/paginas.",
           }
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { $ref: "#/components/responses/Denied" }
     post:
-      summary: Crear invitación con entrega manual exclusiva de desarrollo y vigencia de una hora
+      summary: Crear invitación y entregar el enlace por correo en producción o manualmente en desarrollo
       parameters: [{ $ref: "#/components/parameters/Origin" }]
       security: [{ SessionCookie: [], CsrfToken: [] }]
       requestBody:
@@ -462,7 +463,7 @@ paths:
                   minItems: 1
       responses:
         "201":
-          description: "invitacion segura y entrega con modo manual_desarrollo/correo_enviado false/aviso/enlace. Enlace solo en esta respuesta Cache-Control no-store; no se envió correo. Fragmento #token= secreto; no registrar ni incluir en listados."
+          description: "Invitación segura. Producción devuelve modo correo, correo_enviado true y aviso; no expone el enlace. Desarrollo sin correo devuelve modo manual_desarrollo, correo_enviado false, aviso y enlace de un solo uso en esta respuesta no-cache. El token nunca se incluye en listados ni logs."
         "400": { $ref: "#/components/responses/Invalid" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
         "403": { $ref: "#/components/responses/Denied" }
@@ -473,7 +474,7 @@ paths:
         "429": { $ref: "#/components/responses/Limited" }
         "503":
           {
-            description: Entrega manual deshabilitada fuera de desarrollo; no crea invitación ni simula correo.,
+            description: Correo productivo no configurado o el proveedor rechazó el envío. Si falló la entrega, el token se revoca y la invitación no queda activa.,
           }
   /api/equipo/invitaciones/{id}/revocar:
     parameters: [{ $ref: "#/components/parameters/Id" }]

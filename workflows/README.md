@@ -73,20 +73,24 @@ el responsable para la demostración. No se deben marcar como equivalentes a
 los requisitos académicos sin confirmación del profesor; pueden requerirse los
 flujos originales además de estos avisos.
 
-## Pendiente antes de producción
+## Estado productivo y siguientes comprobaciones — 2026-12-13
 
-- Determinar el destino de los eventos pendientes antiguos sin enviarlos por
-  accidente.
-- Verificar el despachador automático local observando una ejecución nueva en
-  la interfaz de n8n, sin invocar el worker desde PowerShell.
-- Mantener la prueba local de extremo a extremo documentada; el responsable ya
-  confirmó la recepción controlada de bienvenida, inicio de sesión e invitación.
-- Decidir el alojamiento productivo de n8n y configurar sus secretos/origen
-  HTTPS sin compartirlos con el frontend.
-- Confirmar qué tres workflows satisfacen la consigna académica y describir
-  disparador, pasos y problema de negocio de cada uno.
-- Probar fallos HTTP, timeout, reintentos e idempotencia sin duplicar mensajes.
-
-No se ha elegido un proveedor de alojamiento para n8n ni se han habilitado
-estos workflows en producción. Las exportaciones fuente están en esta carpeta;
-las copias de prueba y el estado local se mantienen fuera de Git en `.local/`.
+- El responsable reportó una ejecución productiva verde del workflow de inicio
+  de sesión y confirmó que recibió el correo. Aún falta observar en la instancia
+  publicada ejecuciones verdes de bienvenida e invitación aceptada.
+- El backend productivo manda a n8n eventos posteriores al inicio del worker;
+  los eventos locales antiguos 1–18 y 21 no deben enviarse en bloque.
+- El correo de invitación inicial es una operación distinta del workflow
+  `invitacion_aceptada`: el primer correo entrega el enlace para registrarse; el
+  segundo avisa después de que la persona acepta. El código para enviar el
+  primero mediante Gmail API está implementado, pendiente de despliegue y prueba
+  controlada en Vercel.
+- `bienvenida.json`, `inicio_sesion.json` e `invitacion_aceptada.json` son
+  exportaciones para desarrollo local: tienen `active: false` y el callback
+  `http://127.0.0.1:3001/api/workflows/entregar`. No importarlas directamente
+  en n8n Cloud; la copia productiva requiere la URL pública de Vercel.
+- Falta confirmar con el profesor si los avisos transaccionales elegidos
+  satisfacen la consigna académica de coincidencias, seguimiento de solicitudes
+  e informe de aprovechamiento. Mantener registrada esta diferencia.
+- Las pruebas productivas de fallos, timeout y reintentos quedan para después
+  de confirmar los tres flujos sin duplicar correos.

@@ -20,10 +20,18 @@ test(
         stdio: "pipe",
       });
     const m = require("../src/models");
+    const invitationEmails = [];
     const security = {
       ...require("../src/config/security").readSecurity({
         JWT_SECRET: randomBytes(48).toString("hex"),
       }),
+      mail: { enabled: true, transport: "gmail_api", from: "no-reply@example.test" },
+      mailTransport: {
+        async sendMail(message) {
+          invitationEmails.push(message);
+          return { accepted: [message.to] };
+        },
+      },
       registerLimit: 200,
       inviteLimit: 500,
       loginLimit: 200,
@@ -77,10 +85,12 @@ test(
           funciones,
         });
       assert.equal(r.status, 201);
+      const message = invitationEmails.at(-1);
+      const link = message.text.match(/https?:\/\/[^\s]+/)[0];
       return {
         correo,
         id: r.body.invitacion.id,
-        token: new URL(r.body.entrega.enlace).hash.slice(7),
+        token: new URL(link).hash.slice(7),
         response: r.body,
       };
     }
@@ -117,7 +127,9 @@ test(
         async () => {
           const i = await invite(a, ["gestor_materiales", "analista_impacto"]);
           assert.equal(i.token.length, 64);
-          assert.equal(i.response.entrega.correo_enviado, false);
+          assert.equal(i.response.entrega.correo_enviado, true);
+          assert.equal(i.response.entrega.enlace, undefined);
+          assert.equal(invitationEmails.at(-1).to, i.correo);
           const row = await m.TokenAccion.unscoped().findOne({
             where: {
               token_hash: createHash("sha256").update(i.token).digest("hex"),

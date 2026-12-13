@@ -271,6 +271,15 @@ export default {
   "Chat con Nori": "Chat with Nori",
   "Compartí el enlace de invitación directamente con la persona. Por ahora no se envían invitaciones por correo.":
     "Share the invitation link directly with the person. Invitations are not sent by email yet.",
+  "La persona recibirá un correo con un enlace privado de un solo uso, válido durante una hora. En desarrollo local se muestra el enlace para compartirlo manualmente.":
+    "The person will receive an email with a private, single-use link that expires in one hour. In local development, the link is shown for manual sharing.",
+  "Invitación enviada.": "Invitation sent.",
+  "Invitación enviada. La persona recibirá un enlace privado válido durante una hora.":
+    "Invitation sent. The person will receive a private link valid for one hour.",
+  "El correo de invitaciones no está configurado. Contactá a la administración.":
+    "Invitation email is not configured. Contact the platform administrator.",
+  "No pudimos enviar la invitación. No se activó; revisá el correo e intentá de nuevo.":
+    "We could not send the invitation. It was not activated; check the email address and try again.",
   "Composición conocida": "Known composition",
   "Composición de la ficha revisada:": "Composition of the reviewed material:",
   "Composición declarada": "Declared composition",
@@ -430,6 +439,7 @@ export default {
   Enviada: "Sent",
   "Enviando…": "Sending…",
   "Enviar mensaje": "Send message",
+  "Enviar invitación": "Send invitation",
   "Enviar mensaje a Nori": "Send message to Nori",
   "Enviar reporte": "Send report",
   "Enviar respuesta": "Send reply",
