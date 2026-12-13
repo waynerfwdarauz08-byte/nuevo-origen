@@ -206,7 +206,7 @@ function createAgentsService(
             empresa_id: auth.company?.id || null,
             modelo: provider.status().modelo,
             version_prompt:
-              agent.version_prompt + "+20261213.4" + (chat ? "+nori-1" : ""),
+              agent.version_prompt + "+20261213.5" + (chat ? "+nori-1" : ""),
             clave_cliente,
             entrada_hash: ih,
             contexto_hash: ch,

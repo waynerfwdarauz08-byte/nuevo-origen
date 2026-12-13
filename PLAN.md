@@ -28,7 +28,12 @@ como historial y evidencia del estado de cada fecha.
   abría la selección de ofertas; se amplió localmente su enrutamiento a AG-02.
   «Revisar los datos de mi oferta Plastico 4K» se había enviado a AG-08, que
   solo consulta borradores; se estrechó esa regla para distinguirla de AG-02.
-  Las correcciones locales requieren repetición manual tras desplegar.
+  Al seleccionar la oferta, la respuesta generativa falló con un error general
+  de validación; se añadió un resumen determinista de ficha con los campos
+  autorizados y cita. «¿Para qué sirve la sección Materiales?» también se
+  orienta ahora directamente a AG-01. Las correcciones locales requieren
+  repetición manual tras desplegar; el mensaje general no identifica la causa
+  interna exacta del rechazo anterior.
 - **Orden acordado:** (1) evaluar agentes; (2) revisar políticas; (3) cerrar API
   y tipo de cambio; (4) realizar pruebas integrales de producción y accesibilidad.
   La revisión final de empresas y documentos ficticios queda para esa última etapa.

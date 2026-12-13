@@ -2293,6 +2293,12 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] La frase «revisar los datos de mi oferta» ya no se confunde con la revisión
   de un borrador/publicación de AG-08; se mantiene en AG-02 y lista ofertas
   propias. Pruebas de distinción AG-02/AG-08 añadidas.
+- [x] Para consultas de revisión de ficha, AG-02 ahora puede devolver un resumen
+  determinista limitado a campos de la oferta autorizada, con cita de esa oferta.
+- [x] «¿Para qué sirve la sección Materiales?» responde con orientación breve
+  desde AG-01 y no abre selección de ofertas ni depende de documentos RAG.
+- [ ] Repetir manualmente ambos recorridos tras publicar; el mensaje de error
+  general anterior no permite identificar la causa interna exacta.
 - [x] `node --test tests/technical-claims.test.js`: 4/4 aprobadas.
 - [ ] `tests/nori.test.js` se omitió porque requiere `RUN_SQL_TESTS=1` y su
   base aislada; falta ejecutar la prueba conversacional integrada y repetir

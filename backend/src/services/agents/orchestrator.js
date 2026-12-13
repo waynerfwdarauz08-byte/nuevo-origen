@@ -13,7 +13,7 @@ const rules = [
     "AG-01",
     /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
   ],
-  ["AG-01", /en que podes ayudarme|que podes hacer/],
+  ["AG-01", /en que podes ayudarme|que podes hacer|para que sirve (la )?(seccion|modulo) materiales/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
   ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)/],
   ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
@@ -47,6 +47,48 @@ function classify(question) {
   const intent = rules.find(([, pattern]) => pattern.test(text))?.[0];
   if (intent) return intent;
   return isGreeting(question) ? "AG-01" : null;
+}
+function materialFactsReply(sources) {
+  const offer = sources.find((s) => s.id.startsWith("oferta:"));
+  if (!offer) return null;
+  const data = offer.datos || {};
+  const safeText = (value) =>
+    typeof value === "string"
+      ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)
+      : value == null
+        ? ""
+        : String(value);
+  const fields = [
+    ["Categoría", data.categoria?.nombre],
+    ["Composición declarada", data.composicion],
+    ["Estado declarado del material", data.estado_material],
+    ["Cantidad disponible", [data.cantidad_disponible, data.unidad?.nombre].filter(Boolean).join(" ")],
+    ["Modalidad", data.modalidad],
+    ["Precio unitario declarado", data.precio_unitario == null ? "" : [data.moneda, data.precio_unitario, data.unidad?.nombre ? `/ ${data.unidad.nombre}` : ""].filter(Boolean).join(" ")],
+    ["Ubicación indicada", data.ubicacion],
+  ].filter(([, value]) => value !== "" && value != null);
+  const propertyNames = new Map(
+    (sources.find((s) => s.id === "catalogos")?.datos?.propiedades || []).map((p) => [String(p.id), p.nombre]),
+  );
+  for (const property of data.propiedades || []) {
+    const name = propertyNames.get(String(property.propiedad_id));
+    const value = property.valor_texto ?? property.valor_numero;
+    if (name && value != null) fields.push([name, value]);
+  }
+  if (!fields.length) return null;
+  return {
+    respuesta: [
+      `Datos registrados para «${safeText(offer.titulo)}»:`,
+      ...fields.map(([label, value]) => `- ${safeText(label)}: ${safeText(value)}`),
+      "Estos datos corresponden a lo declarado en la ficha; no son una certificación técnica.",
+    ].join("\n"),
+    fuentes: [{ id: offer.id, titulo: offer.titulo, ruta: offer.ruta }],
+    limitaciones: ["La ficha no verifica por sí sola la composición, seguridad ni aptitud del material."],
+    agentes_usados: ["AG-01", "AG-02"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
 }
 function createOrchestrator(m) {
   const clarification = (agent, text, actions = [], pending = {}) => ({
@@ -149,6 +191,8 @@ function createOrchestrator(m) {
             ? `Justo antes me preguntaste: «${String(previous.pregunta).slice(0, 500)}»`
             : "Esta es la primera pregunta de este chat, así que todavía no hay una pregunta anterior que recordar.",
         );
+      if (agent === "AG-01" && /^para que sirve (la )?(seccion|modulo) materiales$/.test(normalized))
+        return clarification("AG-01", "Materiales te permite consultar las ofertas publicadas por empresas. Para registrar o administrar lo que ofrece tu empresa, entrá a Ofertas en tu espacio privado.");
       if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
         return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
       if (agent === "AG-11" && /como.*(pedir|solicitar|obtener).*ayuda|como.*(pedir|solicitar|contactar).*soporte|problema.*como.*ayuda/.test(normalized))
@@ -198,9 +242,23 @@ function createOrchestrator(m) {
         }
       }
       const question = selected ? previous.pregunta : data.pregunta;
-      await require("./tools")
+      const prepared = await require("./tools")
         .createTools(m)
         .prepare(auth, { ...ctx, pregunta: question });
+      if (
+        agent === "AG-02" &&
+        /revis.*(datos|ficha|oferta|material)/.test(clean(question))
+      ) {
+        const response = materialFactsReply(prepared.sources);
+        if (response)
+          return {
+            agente: agent,
+            contexto: ctx,
+            acciones: [],
+            pendiente: {},
+            respuesta: response,
+          };
+      }
       return {
         contexto: ctx,
         agente: agent,
@@ -209,4 +267,4 @@ function createOrchestrator(m) {
     },
   };
 }
-module.exports = { classify, createOrchestrator, isGreeting };
+module.exports = { classify, createOrchestrator, isGreeting, materialFactsReply };
