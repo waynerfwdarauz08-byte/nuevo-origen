@@ -16,6 +16,7 @@ module.exports = async (m, tools, auth, input) => {
         ...(data.cantidad_suficiente ? ["Cantidad declarada suficiente."] : []),
       ],
       limitaciones: [
+        "El puntaje no incluye precio total, logística ni calidad técnica.",
         ...(!data.cantidad_suficiente ? ["Cantidad declarada insuficiente."] : []),
         ...(unknown.length ? ["Hay propiedades sin verificar."] : []),
       ],

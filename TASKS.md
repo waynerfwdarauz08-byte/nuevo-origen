@@ -2305,3 +2305,35 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
   manualmente tras desplegar.
 - [ ] No se desplegó este cambio. La página pública seguirá con la versión
   anterior hasta la publicación autorizada.
+
+### Pruebas adicionales de Nori en Vercel — 2026-12-13
+
+- [x] AG-06: solicitud #2 fue localizada y su estado persistido «enviada» fue
+  citado con enlace. Se retiraron de la nueva respuesta sugerencias especulativas
+  sobre un especialista o tareas que no constan en la base.
+- [x] AG-08: se detectó mensaje genérico al pedir revisar una oferta ya publicada.
+  El backend local ahora explica que el revisor solo acepta borradores y que la
+  oferta ya está visible; no cambia estados ni modifica la ficha.
+- [x] AG-01: consulta sobre categorías y funcionamiento falló en Vercel. Se agregó
+  orientación determinista basada en el recorrido del proyecto, sin inventar el
+  catálogo vigente.
+- [x] AG-02: se extendió el resumen factual de una ficha autorizada a solicitudes
+  de caracterización/clasificación, evitando recomendaciones técnicas sin fuente.
+- [x] AG-05: consulta a documentos privados sin archivos aprobados se abstuvo como
+  corresponde. AG-11 dirigió correctamente a Soporte.
+- [x] `node --test tests/agent-routing.test.js`: 8/8 aprobadas.
+- [x] `npm test`: 128 aprobadas, 18 omitidas porque requieren PostgreSQL de
+  pruebas, 0 fallidas.
+- [ ] Repetir en producción después de desplegar las correcciones; no se publicó
+  durante esta revisión.
+- [ ] AG-09 requiere una cuenta de administración de plataforma para probarse;
+  esta sesión fue con una cuenta empresarial y no se intentó elevar permisos.
+
+## Evaluacion manual de Nori — 2026-12-13
+
+- En Vercel, la pregunta «¿Para qué sirve la sección Materiales?» devolvió una explicación correcta del módulo.
+- La revisión de la oferta propia «Plastico 4K» mostró categoría, composición declarada, cantidad, modalidad, precio, ubicación y enlace a la oferta; aclaró que son declaraciones, no certificación técnica.
+- Falló «¿Qué me acabás de preguntar?» después de una respuesta de AG-02: la frase no se clasificaba como memoria y heredaba el agente anterior. Se corrigió localmente la clasificación y se añadieron pruebas; `node --test tests/agent-routing.test.js` pasó 5/5.
+- Esta corrección aún no está desplegada. Repetir la pregunta de memoria tras publicar. Evaluación integral de agentes sigue pendiente.
+
+- Durante la prueba manual de AG-10 en Vercel, se encontró que Groq redactó los pesos al revés (60/40) y añadió afirmaciones de seguridad que el resultado no había calculado. Se reemplazó localmente la redacción final por una explicación derivada del resultado determinista, con limitaciones para el panel de opciones y sin puntuación cuando faltan propiedades. La respuesta incluye el precio declarado solo como dato, fuera del puntaje. `node --test tests/ag10-reply.test.js tests/agent-routing.test.js`: 7/7. Regresión backend completa: 125 aprobadas, 18 omitidas por requerir PostgreSQL, 0 fallidas. No está desplegado; el recorrido manual de AG-10 debe repetirse tras publicar.

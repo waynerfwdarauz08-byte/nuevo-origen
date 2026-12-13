@@ -368,11 +368,22 @@ function createAgentsService(
             "AI_CONTEXT_CHANGED",
             "Los datos cambiaron durante el análisis. Iniciá una consulta nueva.",
           );
+        const comparisonReply =
+          prepared.selected === "AG-10"
+            ? require("./agents/ag10-reply").comparisonReply(
+                prepared.sources,
+                prepared.extra,
+              )
+            : null;
         const response = {
           ...parsed.data,
-          fuentes: prepared.sources
-            .filter((s) => result.fuentes.includes(s.id))
-            .map(({ datos, ...s }) => s),
+          ...(comparisonReply || {}),
+          fuentes: (comparisonReply
+            ? prepared.sources.filter(
+                (s) => s.id.startsWith("necesidad:") || s.id.startsWith("oferta:"),
+              )
+            : prepared.sources.filter((s) => result.fuentes.includes(s.id))
+          ).map(({ datos, ...s }) => s),
           agentes_usados:
             input.agente === prepared.selected
               ? [prepared.selected]

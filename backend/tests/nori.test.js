@@ -373,6 +373,15 @@ test(
             "AG-02",
           ]);
           assert.equal(calls, before + 1);
+          const recall = await send(a.a, id, "¿Qué me acabás de preguntar?");
+          assert.equal(recall.status, 201, JSON.stringify(recall.body));
+          assert.equal(recall.body.turno.especialista, "AG-01");
+          assert.match(
+            recall.body.turno.respuesta.respuesta,
+            /Justo antes me preguntaste:/,
+          );
+          assert.equal(recall.body.turno.respuesta.origen, "orquestador");
+          assert.equal(calls, before + 1, "recordar no debe llamar al proveedor");
           const replay = await post(
             a.a,
             `/ia/conversaciones/${id}/mensajes`,

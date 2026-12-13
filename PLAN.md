@@ -495,3 +495,22 @@ Unificar variantes de botones y contraste/foco en claro/oscuro, conservando marc
 y módulos. Preparar recuperación con SMTP configurable y cola cifrada; proveedor,
 remitente y entrega real pendientes. No habilitar envíos por suposición ni cambiar
 Google/Groq. Ver TASKS.md para pruebas y revisión humana pendiente.
+
+Actualización 2026-12-13: la revisión manual de Nori en Vercel confirmó orientación del módulo Materiales y resumen citado de la oferta Plastico 4K. Se encontró una falla en la variante «¿Qué me acabás de preguntar?» tras una respuesta del especialista de materiales; el clasificador local ya la envía a memoria de AG-01 y una prueba asegura que responda usando el turno anterior sin llamar al proveedor. Verificación local focalizada: 5/5. No publicar hasta completar la revisión actual y volver a probar esta corrección desplegada.
+
+Actualización de la revisión de AG-10 — 2026-12-13: la comparación real de cartón encontró una oferta autorizada para una necesidad activa, con enlaces a ambas fichas. La redacción generativa invirtió el peso de cantidad y coincidencias y afirmó condiciones de seguridad que no estaban calculadas. El backend ahora devuelve un resumen determinista desde la comparación, muestra las limitaciones y no calcula porcentaje si hay propiedades explícitas desconocidas. Pruebas focalizadas 7/7; regresión backend 125 aprobadas, 18 omitidas por exigir PostgreSQL. Corrección local sin publicar.
+
+Actualización de revisión manual adicional de Nori — 2026-12-13: en Vercel,
+AG-06 informó correctamente que la solicitud propia #2 estaba «enviada», pero
+añadió próximos pasos no respaldados (como contactar a un especialista asignado).
+AG-08 devolvió «no encontré registros» al intentar revisar Plastico 4K, aunque
+esa oferta existe y ya está publicada; el mensaje no explicó que el revisor solo
+acepta borradores. Una consulta general de materiales y funcionamiento también
+terminó con el error genérico. La pregunta sobre documentos privados se abstuvo
+porque esta empresa no tenía documentos aprobados, resultado esperado. Se
+corrigió localmente AG-01 con orientación breve, AG-02 con resumen factual para
+caracterización, AG-06 con resumen de estados persistidos y AG-08 con una
+explicación explícita para una publicación ya activa. `node --test
+tests/agent-routing.test.js`: 8/8 aprobadas. `npm test`: 128 aprobadas,
+18 omitidas por requerir PostgreSQL, 0 fallidas. Pendiente repetición manual
+tras desplegar; no se publicó.

@@ -8,12 +8,15 @@ const clean = (s) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+const isExactRecall = (normalized) =>
+  /^(que te pregunte justo antes|que te pregunte antes|que te habia preguntado|que hablamos antes|que dije antes|que me preguntaste antes|que me acabas de preguntar|que me acabas de decir|que acabas de preguntarme|que acabas de decirme)$/.test(normalized);
 const rules = [
   [
     "AG-01",
-    /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
+    /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|que me acabas de preguntar|que me acabas de decir|que acabas de preguntarme|que acabas de decirme|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
   ],
   ["AG-01", /en que podes ayudarme|que podes hacer|para que sirve (la )?(seccion|modulo) materiales/],
+  ["AG-01", /que tipos? de materiales? (puedo|se puede) ofrecer|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
   ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)/],
   ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
@@ -85,6 +88,68 @@ function materialFactsReply(sources) {
     fuentes: [{ id: offer.id, titulo: offer.titulo, ruta: offer.ruta }],
     limitaciones: ["La ficha no verifica por sí sola la composición, seguridad ni aptitud del material."],
     agentes_usados: ["AG-01", "AG-02"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
+function isMaterialFactsQuestion(question) {
+  return /(revis.*(datos|ficha|oferta|material)|caracteriz.*(material|oferta|ficha)|clasific.*(material|sobrante))/.test(
+    clean(question),
+  );
+}
+function platformOverviewReply() {
+  return {
+    respuesta:
+      "Nuevo Origen conecta empresas que ofrecen materiales sobrantes aprovechables con empresas que los necesitan. Podés publicar una oferta usando las categorías disponibles en el formulario y describir composición, cantidad, unidad, estado y ubicación. También podés registrar una necesidad para encontrar ofertas compatibles. Si hay interés, las empresas conversan, acuerdan condiciones y registran la entrega; Nori ayuda a consultar datos y documentos autorizados, pero no certifica materiales ni cierra acuerdos. Para empezar, abrí Ofertas en tu espacio privado.",
+    fuentes: [],
+    limitaciones: [
+      "Las categorías exactas disponibles se muestran en el formulario de Ofertas y pueden cambiar según el catálogo.",
+      "La plataforma no verifica por sí sola la composición, seguridad ni aptitud técnica del material.",
+    ],
+    agentes_usados: ["AG-01"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
+function isPlatformOverviewQuestion(normalized) {
+  return /^(que tipos? de materiales? (puedo|se puede) ofrecer(?: en nuevo origen)?(?: y como funciona la plataforma)?|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen)$/.test(
+    normalized,
+  );
+}
+function followUpReply(sources, question = "") {
+  if (!/(como va|estado|situacion|pendiente|revis.*(solicitud|acuerdo|entrega)|seguimiento.*(solicitud|acuerdo|entrega))/.test(clean(question)))
+    return null;
+  const request = sources.find((s) => s.id.startsWith("solicitud:"));
+  if (!request) return null;
+  const details = request.datos || {};
+  const agreement = sources.find((s) => s.id.startsWith("acuerdo:"));
+  const lines = [
+    `La solicitud #${details.id} está en estado «${details.estado}».`,
+  ];
+  if (agreement) {
+    lines.push(
+      `El acuerdo #${agreement.datos.id} está en estado «${agreement.datos.estado}».`,
+    );
+    const deliveries = agreement.datos.entregas || [];
+    if (deliveries.length)
+      lines.push(
+        `Entregas registradas: ${deliveries.map((d) => `#${d.id} (${d.estado})`).join(", ")}.`,
+      );
+  } else {
+    lines.push("En los datos consultados no aparece un acuerdo vinculado todavía.");
+  }
+  lines.push(
+    "No veo un plazo ni una acción pendiente registrados en esta consulta. Abrí la ficha de la solicitud para revisar sus cambios; Nori no modifica estados ni contacta a la otra empresa.",
+  );
+  return {
+    respuesta: lines.join("\n"),
+    fuentes: sources.map(({ id, titulo, ruta }) => ({ id, titulo, ruta })),
+    limitaciones: [
+      "El estado refleja los datos guardados en la plataforma al momento de la consulta.",
+    ],
+    agentes_usados: ["AG-06"],
     datos_verificados: {},
     borrador: true,
     origen: "orquestador",
@@ -183,7 +248,7 @@ function createOrchestrator(m) {
       const normalized = clean(data.pregunta).trim().replace(/^[¿¡\s]+|[?!.\s]+$/g, "");
       if (
         agent === "AG-01" &&
-        /^(que te pregunte justo antes|que te pregunte antes|que te habia preguntado|que hablamos antes|que dije antes|que me preguntaste antes)$/.test(normalized)
+        isExactRecall(normalized)
       )
         return clarification(
           "AG-01",
@@ -195,6 +260,8 @@ function createOrchestrator(m) {
         return clarification("AG-01", "Materiales te permite consultar las ofertas publicadas por empresas. Para registrar o administrar lo que ofrece tu empresa, entrá a Ofertas en tu espacio privado.");
       if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
         return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
+      if (agent === "AG-01" && isPlatformOverviewQuestion(normalized))
+        return { agente: "AG-01", contexto: { agente: "AG-01" }, acciones: [], pendiente: {}, respuesta: platformOverviewReply() };
       if (agent === "AG-11" && /como.*(pedir|solicitar|obtener).*ayuda|como.*(pedir|solicitar|contactar).*soporte|problema.*como.*ayuda/.test(normalized))
         return clarification("AG-11", "Abrí Soporte en tu espacio privado y creá un caso con el problema y los pasos para reproducirlo. Podrás seguir allí las respuestas de la administración. No incluyas contraseñas ni claves.");
       if (agent === "AG-02" && /mis ofertas?.*necesidad|ofertas? de mi empresa.*necesidad/.test(normalized))
@@ -226,7 +293,22 @@ function createOrchestrator(m) {
           );
           if (matches.length === 1)
             ctx = { agente: agent, [matches[0].tipo + "_id"]: matches[0].id };
-          else
+          else {
+            if (agent === "AG-08" && auth.company && !choices.length) {
+              const ownOffers = await require("../materials.service")
+                .createMaterialsService(m)
+                .list(auth, "oferta", { pagina: 1 });
+              const namedPublished = ownOffers.registros.filter(
+                (r) =>
+                  r.estado === "publicada" &&
+                  text.includes(clean(r.titulo)),
+              );
+              if (namedPublished.length === 1)
+                return clarification(
+                  "AG-08",
+                  `La oferta «${namedPublished[0].titulo}» ya está publicada. El revisor solo analiza borradores, así que esta ficha ya no se puede revisar como borrador antes de mostrarla. Podés abrir la oferta para consultar lo publicado o preparar una nueva versión en borrador para revisarla antes de publicarla.`,
+                );
+            }
             return clarification(
               agent,
               choices.length
@@ -235,10 +317,13 @@ function createOrchestrator(m) {
                   ? "Para comparar opciones necesitás una necesidad activa de tu empresa. Creala o activala en Necesidades y volvé a preguntar; el porcentaje se calculará solo con candidatos reales y datos suficientes."
                   : agent === "AG-06"
                     ? "No encontré solicitudes tuyas para revisar. Abrí Solicitudes y elegí una existente antes de consultar su estado."
+                    : agent === "AG-08" && auth.company
+                      ? "El revisor solo puede analizar ofertas propias que estén en borrador. Abrí Ofertas y seleccioná un borrador; las publicaciones activas ya están visibles y no se revisan mediante este flujo."
                     : "No encontré registros elegibles en la primera página de tus datos. Creá o activá el registro necesario y volvé a consultar. Podés indicar su número como #123.",
               choices,
               { campo: "recurso", busqueda_acotada: true },
             );
+          }
         }
       }
       const question = selected ? previous.pregunta : data.pregunta;
@@ -247,9 +332,20 @@ function createOrchestrator(m) {
         .prepare(auth, { ...ctx, pregunta: question });
       if (
         agent === "AG-02" &&
-        /revis.*(datos|ficha|oferta|material)/.test(clean(question))
+        isMaterialFactsQuestion(question)
       ) {
         const response = materialFactsReply(prepared.sources);
+        if (response)
+          return {
+            agente: agent,
+            contexto: ctx,
+            acciones: [],
+            pendiente: {},
+            respuesta: response,
+          };
+      }
+      if (agent === "AG-06") {
+        const response = followUpReply(prepared.sources, question);
         if (response)
           return {
             agente: agent,
@@ -267,4 +363,4 @@ function createOrchestrator(m) {
     },
   };
 }
-module.exports = { classify, createOrchestrator, isGreeting, materialFactsReply };
+module.exports = { classify, createOrchestrator, isGreeting, isExactRecall, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply };
