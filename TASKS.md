@@ -2340,12 +2340,14 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 
 ### Revalidación de Nori en producción — 2026-12-13
 
-- [x] Commit `be6a9c9`: orientación general respondió correctamente.
-- [x] AG-02: ficha propia resumida y enlazada; corrección local para enumerar explícitamente propiedades adicionales ausentes.
+- [x] Commit `bff1af2` desplegado: orientación general respondió correctamente.
+- [x] AG-02: ficha propia resumida y enlazada; la respuesta enumera que no hay propiedades adicionales registradas.
 - [x] Memoria inmediata: recordó la pregunta anterior después de la respuesta de AG-08.
 - [x] AG-06: solicitud #2 «enviada», sin plazo ni acción inventados.
 - [x] AG-08: explicó que Plastico 4K ya estaba publicada y que ese revisor trabaja con borradores.
-- [x] AG-10: respuesta 100%, cálculo correcto 40 puntos por coincidencia más 60 por cantidad; se detectó y corrigió localmente la tarjeta que aún mostraba los pesos invertidos.
+- [x] AG-10: respuesta y tarjeta muestran el cálculo 40 puntos por coincidencia más 60 por cantidad; total orientativo 100% en la oferta de prueba.
 - [x] Pruebas focalizadas después de esas dos correcciones: 11 aprobadas, 0 fallidas.
-- [ ] Publicar los ajustes posteriores a `be6a9c9` y repetir AG-02/AG-10 en Vercel.
+- [x] Render muestra el commit `bff1af2` como Live y Vercel reportó el despliegue exitoso.
+- [x] AG-11: la consulta de ayuda orientó a crear un caso en Soporte.
+- [x] AG-05: sin documentos privados aprobados, Nori informó que no había evidencia disponible.
 - [ ] AG-09 requiere una cuenta de administración de plataforma; no se elevó el permiso de la cuenta empresarial.

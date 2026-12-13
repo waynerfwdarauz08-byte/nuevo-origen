@@ -524,3 +524,11 @@ La tarjeta comparativa aún mostraba los pesos invertidos y AG-02 no enumeraba
 datos ausentes cuando se preguntó. Ambos ajustes se hicieron localmente; pruebas
 focalizadas 11/11. Falta publicarlos y repetir ambas preguntas en producción.
 AG-09 sigue pendiente de prueba con una cuenta de administración de plataforma.
+
+Despliegue y repetición — 2026-12-13: el commit `bff1af2` aparece Live en
+Render y exitoso en Vercel. Se generaron respuestas nuevas en la cuenta
+empresarial y se confirmó la fórmula 40/60 tanto en el texto como en la tarjeta,
+la enumeración de propiedades adicionales ausentes, la memoria inmediata, el
+estado de solicitud, la explicación de una oferta ya publicada, la orientación
+general, Soporte y la abstención del RAG privado sin documentos aprobados. AG-09
+continúa sin prueba manual porque se necesitaría una cuenta de plataforma.
