@@ -2290,6 +2290,9 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
   seleccionan AG-01.
 - [x] Añadidas pruebas unitarias de clasificación para memoria, revisión de
   materiales, caracterización y comparación.
+- [x] La frase «revisar los datos de mi oferta» ya no se confunde con la revisión
+  de un borrador/publicación de AG-08; se mantiene en AG-02 y lista ofertas
+  propias. Pruebas de distinción AG-02/AG-08 añadidas.
 - [x] `node --test tests/technical-claims.test.js`: 4/4 aprobadas.
 - [ ] `tests/nori.test.js` se omitió porque requiere `RUN_SQL_TESTS=1` y su
   base aislada; falta ejecutar la prueba conversacional integrada y repetir

@@ -26,7 +26,9 @@ como historial y evidencia del estado de cada fecha.
   el turno anterior del mismo chat. Falta prueba integrada y verificación tras
   desplegar. La frase «revisa uno de mis materiales» tampoco
   abría la selección de ofertas; se amplió localmente su enrutamiento a AG-02.
-  Ambas correcciones requieren repetición manual tras desplegar.
+  «Revisar los datos de mi oferta Plastico 4K» se había enviado a AG-08, que
+  solo consulta borradores; se estrechó esa regla para distinguirla de AG-02.
+  Las correcciones locales requieren repetición manual tras desplegar.
 - **Orden acordado:** (1) evaluar agentes; (2) revisar políticas; (3) cerrar API
   y tipo de cambio; (4) realizar pruebas integrales de producción y accesibilidad.
   La revisión final de empresas y documentos ficticios queda para esa última etapa.

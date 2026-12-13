@@ -14,6 +14,9 @@ test("Nori routes recall prompts to AG-01 instead of inheriting the last agent",
 
 test("requests to review a company's material route to AG-02", () => {
   assert.equal(classify("Quiero que revises uno de mis materiales"), "AG-02");
+  assert.equal(classify("Quiero revisar los datos de mi oferta Plastico 4K"), "AG-02");
   assert.equal(classify("Quiero caracterizar un material"), "AG-02");
   assert.equal(classify("Quiero comparar materiales"), "AG-10");
+  assert.equal(classify("Revisar una oferta antes de mostrarla"), "AG-08");
+  assert.equal(classify("Revisar mi publicación"), "AG-08");
 });

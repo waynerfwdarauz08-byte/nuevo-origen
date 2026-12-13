@@ -27,7 +27,7 @@ const rules = [
     "AG-02",
     /compatib|coincid|empresa.*necesit|quien.*necesit|oferta.*necesidad|necesidad.*oferta|busc.*(oferta|material)|encontr.*(oferta|material)/,
   ],
-  ["AG-08", /revis.*(publicaci|oferta|borrador)|publicar|revisor/],
+  ["AG-08", /revis.*(publicaci|borrador)|revis.*oferta.*antes.*(publicar|mostrar)|publicar|revisor/],
   [
     "AG-02",
     /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material|revis.*(mis? )?(material|oferta)|analiz.*material/,
