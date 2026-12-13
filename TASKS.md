@@ -2350,4 +2350,5 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Render muestra el commit `bff1af2` como Live y Vercel reportó el despliegue exitoso.
 - [x] AG-11: la consulta de ayuda orientó a crear un caso en Soporte.
 - [x] AG-05: sin documentos privados aprobados, Nori informó que no había evidencia disponible.
-- [ ] AG-09 requiere una cuenta de administración de plataforma; no se elevó el permiso de la cuenta empresarial.
+- [x] AG-09 probado en producción con la cuenta de administración de plataforma: informó 6 empresas activas, 10 usuarios activos, 4 ofertas publicadas, 2 solicitudes y 2 casos de soporte abiertos. Una consulta adicional devolvió 10 usuarios activos; las cifras coinciden y ambas respuestas citaron el resumen de plataforma.
+- [x] Se preguntó por los límites de acceso a documentos privados. Sin documentos aprobados para responder, Nori se abstuvo y no reveló contenido privado. Pendiente mejorar/verificar una respuesta explicativa sobre la regla de acceso con documentación global aprobada.

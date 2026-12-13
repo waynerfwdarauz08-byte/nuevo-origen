@@ -523,7 +523,14 @@ publicada; AG-10 devolvió un ajuste 100% con fórmula correcta en la respuesta.
 La tarjeta comparativa aún mostraba los pesos invertidos y AG-02 no enumeraba
 datos ausentes cuando se preguntó. Ambos ajustes se hicieron localmente; pruebas
 focalizadas 11/11. Falta publicarlos y repetir ambas preguntas en producción.
-AG-09 sigue pendiente de prueba con una cuenta de administración de plataforma.
+AG-09 se probó en producción con una cuenta de administración de plataforma:
+informó 6 empresas activas, 10 usuarios activos, 4 ofertas publicadas,
+2 solicitudes y 2 casos de soporte abiertos. Una segunda consulta confirmó los
+10 usuarios activos; ambas respuestas citaron el resumen agregado de plataforma.
+Al preguntar por los límites de acceso a documentos privados, Nori se abstuvo
+porque no había documentos aprobados y no expuso contenido empresarial. Queda
+por verificar que explique claramente la regla cuando disponga de documentación
+global aprobada.
 
 Despliegue y repetición — 2026-12-13: el commit `bff1af2` aparece Live en
 Render y exitoso en Vercel. Se generaron respuestas nuevas en la cuenta
@@ -531,4 +538,8 @@ empresarial y se confirmó la fórmula 40/60 tanto en el texto como en la tarjet
 la enumeración de propiedades adicionales ausentes, la memoria inmediata, el
 estado de solicitud, la explicación de una oferta ya publicada, la orientación
 general, Soporte y la abstención del RAG privado sin documentos aprobados. AG-09
-continúa sin prueba manual porque se necesitaría una cuenta de plataforma.
+se probó en producción desde la cuenta administrativa: las estadísticas
+agregadas coincidieron en dos consultas y citaron el resumen de plataforma. La
+pregunta sobre límites de documentos privados recibió una abstención segura por
+falta de documentos aprobados; queda pendiente una explicación directa usando
+documentación global aprobada.
