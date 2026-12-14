@@ -1,6 +1,55 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Cierre de políticas y Hacienda — 2026-12-14
+
+- [x] Ampliados los ocho textos académicos conforme a las extensiones pedidas:
+  términos 5.223; privacidad 3.355; cookies 1.625; uso aceptable 2.022;
+  inteligencia artificial 2.338; seguridad 1.565; acuerdos 2.121; publicación
+  de materiales 1.776 palabras (conteo aproximado por bloques de texto).
+- [x] Añadidas reglas de operación coherentes con el sistema actual: ámbitos y
+  permisos del RAG, revisión humana, reservas, versiones de acuerdos, límites
+  de las declaraciones de materiales, privacidad y respuesta a incidentes.
+- [x] Actualizados los identificadores de demostración: términos y privacidad
+  `demo-20261214-v4`; seis políticas informativas `demo-20261214-v2`.
+  Se conservan las aceptaciones anteriores; la nueva migración agrega las
+  versiones vigentes sin borrar registros históricos.
+- [x] En navegador local, un 503 simulado mostró el aviso dentro de `role=alert`
+  y no mostró una conversión; la página de ensayo y el mock ya se retiraron.
+- [x] Suite Hacienda: 6 casos pasaron. Compilación de Vite: pasó.
+- [ ] Aplicar la migración de términos y privacidad en Supabase antes del
+  despliegue para que registro e invitaciones pidan aceptar v4.
+- [ ] Verificar en Render y Vercel las ocho ventanas y etiquetas de versión.
+- [ ] El último `production:check --connect` reportó configuración productiva
+  pendiente en este entorno; resolverla antes de ejecutar la migración.
+- [ ] Publicar el commit autorizado después de migrar y confirmar las nuevas
+  versiones en Render/Vercel.
+- [ ] Los textos siguen siendo académicos, con entidades ficticias y sin
+  revisión jurídica profesional; deben revisarse antes de usarlos con datos u
+  operaciones reales.
+
 ## Estado consolidado y orden vigente — 2026-12-13
+
+### Revisión de políticas y Hacienda — 2026-12-14
+
+- [x] Vercel muestra las ocho políticas del paquete académico y sus ubicaciones
+  previstas. La versión de términos y privacidad es `demo-20261210-v3`; las otras
+  seis usan `demo-20261210`. El backend ahora entrega cada versión real y el
+  Centro Legal la muestra en las tarjetas.
+- [x] Aceptación persistida: solo términos y privacidad, registrada durante
+  registro/aceptación de invitación con versión y fecha. Las otras seis son
+  documentos informativos; sus ventanas ya no muestran un botón “Acepto” que
+  aparentara registrar aceptación.
+- [ ] Los ocho documentos siguen siendo demostraciones académicas y no han
+  recibido revisión jurídica. Términos (aprox. 1.080 palabras) y privacidad
+  (aprox. 750) continúan bajo la extensión solicitada previamente; las otras
+  seis también requieren una revisión de extensión y contenido antes del cierre.
+- [x] Oferta USD verificada manualmente en Vercel el 2026-12-14: USD 15,00/m
+  mostró compra ₡439,93 y venta ₡445,67, ambas fechadas 2026-12-14; equivalente
+  informativo a la tasa de venta: ₡6.685,05/m.
+- [x] Código de fallo de Hacienda revisado: HTTP no disponible, timeout y
+  respuesta inválida producen error visible, sin conversión con una cotización
+  supuesta ni uso silencioso de tasa vencida. Pendiente ejecutar suite y compilar
+  los cambios locales de presentación/versionado; no desplegado.
 
 Esta sección reúne el estado actual. Los bloques fechados más abajo se
 conservan como evidencia histórica; una casilla pendiente antigua no invalida

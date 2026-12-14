@@ -18,7 +18,7 @@ module.exports = (service, config) => {
       res.json({
         politicas: await service.getPolicies(),
         aviso:
-          "BORRADORES LOCALES PARA PRUEBAS. No son documentos definitivos.",
+          "Versiones de demostración académica. No constituyen asesoría legal ni políticas definitivas para uso productivo.",
       }),
     logout: async (req, res) => {
       await service.logout(req.auth);

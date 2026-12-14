@@ -4,7 +4,7 @@ import { uiText } from "../services/i18n.js";
 
 export default function ExchangeRateNotice({ amountUsd = null, unit = "USD" }) {
   const [rate, setRate] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  async function consult() { setBusy(true); setError(""); try { setRate(await api("/tipo-cambio/usd")); } catch (e) { setError(e.status ? e.message : uiText("No pudimos consultar Hacienda en este momento.")); } finally { setBusy(false); } }
+  async function consult() { setBusy(true); setError(""); setRate(null); try { setRate(await api("/tipo-cambio/usd")); } catch (e) { setError(e.status && e.message ? e.message : uiText("No pudimos consultar Hacienda en este momento.")); } finally { setBusy(false); } }
   const total = rate && Number.isFinite(Number(amountUsd)) ? (Number(amountUsd) * Number(rate.venta.crc_por_usd)).toLocaleString("es-CR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
   return <aside className="exchange-notice" aria-label={uiText("Tipo de cambio de referencia")}>
     <h3>{uiText("Venta en dólares")}</h3>

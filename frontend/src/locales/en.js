@@ -1426,6 +1426,8 @@ export default {
   "Versión:": "Version:",
   "Cerrar documento": "Close document",
   "Leí el documento y acepto esta versión para continuar.": "I have read the document and accept this version to continue.",
+  "Documento informativo. Esta pantalla no registra una aceptación.": "Informational document. This screen does not record acceptance.",
+  "Cargando versión": "Loading version",
   "Cerrar": "Close",
   "Acepto": "I accept",
   "Acepto los términos": "I accept the terms",

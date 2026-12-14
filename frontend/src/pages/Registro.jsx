@@ -302,7 +302,7 @@ export default function Registro({
         </Link>
         .
       </p>
-      <PolicyDialog policy={openPolicy} onClose={() => setOpenPolicy(null)} onAccept={(tipo) => setAcceptedPolicies((v) => ({ ...v, [tipo]: true }))} />
+      <PolicyDialog policy={openPolicy} acceptanceRequired onClose={() => setOpenPolicy(null)} onAccept={(tipo) => setAcceptedPolicies((v) => ({ ...v, [tipo]: true }))} />
     </section>
   );
 }

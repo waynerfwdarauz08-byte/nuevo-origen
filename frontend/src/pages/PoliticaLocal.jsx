@@ -23,7 +23,6 @@ export default function PoliticaLocal() {
       ) : (
         <PolicyDialog
           policy={policy}
-          onAccept={() => navigate(-1)}
           onClose={() => navigate(-1)}
         />
       )}

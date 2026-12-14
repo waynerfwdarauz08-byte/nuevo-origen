@@ -134,19 +134,19 @@ module.exports = (models, config, aiProvider, googleVerifier, driveService) => {
   });
   router.get("/politicas/:tipo", (req, res) => {
     const files = {
-      terminos: "terminos-demo-20261210-v3.md",
-      privacidad: "privacidad-demo-20261210-v3.md",
-      cookies: "cookies-demo-20261210.md",
-      "uso-aceptable": "uso-aceptable-demo-20261210.md",
-      ia: "ia-demo-20261210.md",
-      seguridad: "seguridad-demo-20261210.md",
-      "gestion-acuerdos": "gestion-acuerdos-demo-20261210.md",
-      "publicacion-materiales": "publicacion-materiales-demo-20261210.md",
+      terminos: { file: "terminos-demo-20261214-v4.md", version: "demo-20261214-v4" },
+      privacidad: { file: "privacidad-demo-20261214-v4.md", version: "demo-20261214-v4" },
+      cookies: { file: "cookies-demo-20261210.md", version: "demo-20261214-v2" },
+      "uso-aceptable": { file: "uso-aceptable-demo-20261210.md", version: "demo-20261214-v2" },
+      ia: { file: "ia-demo-20261210.md", version: "demo-20261214-v2" },
+      seguridad: { file: "seguridad-demo-20261210.md", version: "demo-20261214-v2" },
+      "gestion-acuerdos": { file: "gestion-acuerdos-demo-20261210.md", version: "demo-20261214-v2" },
+      "publicacion-materiales": { file: "publicacion-materiales-demo-20261210.md", version: "demo-20261214-v2" },
     };
-    const file = files[req.params.tipo];
-    if (!file) return res.status(404).json({ error: { code: "POLICY_NOT_FOUND", message: "Política no encontrada." } });
-    const contenido = fs.readFileSync(path.resolve(__dirname, "../../../docs/politicas", file), "utf8");
-    return res.json({ politica: { tipo: req.params.tipo, version: "demo-20261210", estado: "publicada", vigente: true, contenido } });
+    const policy = files[req.params.tipo];
+    if (!policy) return res.status(404).json({ error: { code: "POLICY_NOT_FOUND", message: "Política no encontrada." } });
+    const contenido = fs.readFileSync(path.resolve(__dirname, "../../../docs/politicas", policy.file), "utf8");
+    return res.json({ politica: { tipo: req.params.tipo, version: policy.version, estado: "publicada", vigente: true, contenido } });
   });
   const hacienda = require("../services/hacienda.service").createHaciendaService();
   router.get("/tipo-cambio/usd", limiter(30), async (req, res) =>

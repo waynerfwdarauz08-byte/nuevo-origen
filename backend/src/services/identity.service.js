@@ -108,7 +108,7 @@ function createIdentityService(m, config) {
           fail(
             409,
             "POLICY_VERSION_CHANGED",
-            "Revisá y aceptá las versiones actuales de los borradores.",
+              "Revisá y aceptá las versiones actuales de términos y privacidad.",
           );
         const role = await m.Rol.findOne({
           where: { codigo: "administrador_empresa", alcance: "empresa" },

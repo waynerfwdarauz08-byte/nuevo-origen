@@ -11,7 +11,7 @@ function renderPolicy(markdown) {
   });
 }
 
-export default function PolicyDialog({ policy, onAccept, onClose }) {
+export default function PolicyDialog({ policy, onAccept, onClose, acceptanceRequired = false }) {
   if (!policy) return null;
   const titles = { terminos: "Términos y condiciones", privacidad: "Política de privacidad", cookies: "Política de cookies", "uso-aceptable": "Política de uso aceptable", ia: "Política de inteligencia artificial", seguridad: "Política de seguridad", "gestion-acuerdos": "Política de gestión de acuerdos", "publicacion-materiales": "Política de publicación de materiales" };
   const title = titles[policy.tipo] || policy.tipo;
@@ -30,10 +30,10 @@ export default function PolicyDialog({ policy, onAccept, onClose }) {
           <article className="policy-copy policy-copy--formatted" lang="es">{renderPolicy(policy.contenido)}</article>
         </div>
         <div className="policy-dialog__footer">
-          <p>{uiText("Leí el documento y acepto esta versión para continuar.")}</p>
+          <p>{uiText(acceptanceRequired ? "Leí el documento y acepto esta versión para continuar." : "Documento informativo. Esta pantalla no registra una aceptación.")}</p>
           <div className="policy-dialog__actions">
             <button type="button" className="button secondary" onClick={onClose}>{uiText("Cerrar")}</button>
-            <button type="button" className="button" onClick={() => { onAccept(policy.tipo); onClose(); }}>{uiText("Acepto")}</button>
+            {acceptanceRequired && <button type="button" className="button" onClick={() => { onAccept(policy.tipo); onClose(); }}>{uiText("Acepto")}</button>}
           </div>
         </div>
       </section>
