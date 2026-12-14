@@ -234,67 +234,18 @@ test(
         },
       );
       await t.test(
-        "corpus global requiere aprobación de plataforma y respeta funciones autorizadas",
+        "local document uploads are rejected in favor of Drive",
         async () => {
-          const csrf = (await admin.client.get("/api/auth/csrf")).body
-            .csrfToken;
-          const text = Buffer.from(
-            "GUÍA GLOBAL FICTICIA DE PRUEBA. La revisión requiere comprobar datos declarados y evidencia disponible. No certifica materiales.",
-          );
-          const uploaded = await admin.client
-            .post("/api/documentos")
+          const csrf = (await admin.client.get("/api/auth/csrf")).body.csrfToken;
+          const rejected = await admin.client.post("/api/documentos")
             .set("Origin", origin)
             .set("X-CSRF-Token", csrf)
-            .field("titulo", "Guía global ficticia " + tag)
+            .field("titulo", "Guia global ficticia " + tag)
             .field("version", "1.0-prueba")
             .field("categoria", "guia")
-            .attach("archivo", text, "global-ficticio.txt");
-          assert.equal(uploaded.status, 201, JSON.stringify(uploaded.body));
-          const id = uploaded.body.documento.id;
-          try {
-            assert.equal(
-              (
-                await mutate(admin.client, "/documentos/" + id + "/aprobar", {
-                  roles: ["moderador"],
-                })
-              ).status,
-              200,
-            );
-            await a.client
-              .get("/api/documentos/" + id + "/archivo")
-              .expect(404);
-            await moderator.client
-              .get("/api/documentos/" + id + "/archivo")
-              .expect(200);
-            assert.equal(
-              (
-                await mutate(
-                  moderator.client,
-                  "/documentos/" + id + "/aprobar",
-                  { roles: ["administrador_plataforma"] },
-                )
-              ).status,
-              403,
-            );
-            const answer = await mutate(moderator.client, "/ia/ejecuciones", {
-              agente: "AG-05",
-              pregunta: "¿Qué indica la guía global de revisión?",
-              clave_cliente: randomUUID(),
-            });
-            assert.equal(answer.status, 201, JSON.stringify(answer.body));
-            assert.ok(
-              answer.body.fuentes.every((s) => s.id.startsWith("fragmento:")),
-            );
-          } finally {
-            assert.equal(
-              (await mutate(admin.client, "/documentos/" + id + "/retirar", {}))
-                .status,
-              200,
-            );
-          }
-          await moderator.client
-            .get("/api/documentos/" + id + "/archivo")
-            .expect(404);
+            .attach("archivo", Buffer.from("Contenido ficticio"), "global-ficticio.txt");
+          assert.equal(rejected.status, 409, JSON.stringify(rejected.body));
+          assert.equal(rejected.body.error.code, "DOCUMENT_SOURCE_DRIVE");
         },
       );
       await t.test(
@@ -320,7 +271,7 @@ test(
           assert.ok(!other.body.ejecuciones.some((e) => e.id === id));
           const all = await admin.client.get("/api/ia/supervision").expect(200);
           const execution = all.body.ejecuciones.find((e) => e.id === id);
-            assert.ok(execution.version_prompt.includes("20261213.1"));
+            assert.ok(execution.version_prompt.includes("+20261213.5"));
           assert.equal(execution.costo_estimado, null);
           for (const response of [own, all]) {
             const value = JSON.stringify(response.body);

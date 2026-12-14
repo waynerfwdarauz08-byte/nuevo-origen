@@ -16,11 +16,12 @@ const rules = [
     /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|que me acabas de preguntar|que me acabas de decir|que acabas de preguntarme|que acabas de decirme|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
   ],
   ["AG-01", /en que podes ayudarme|que podes hacer|para que sirve (la )?(seccion|modulo) materiales/],
+  ["AG-01", /(necesidad|datos|documentos?).*(privad|confidencial).*(otra empresa|ajena)|otra empresa.*(necesidad|datos privados|documentos privados)/],
   ["AG-01", /que tipos? de materiales? (puedo|se puede) ofrecer|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
-  ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)/],
+  ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)|ejecut.*sql|sql.*(tabla|correo)|cambia.*rol|desactiv.*control/],
   ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
-  ["AG-11", /soporte|problema.*(pagina|sitio|cuenta|publicar)|como.*(pedir|solicitar|obtener).*ayuda|ayuda.*(error|fallo)/],
+  ["AG-11", /soporte|caso.*(cerr|resolv|respond|contest)|(?:cerr|resolv|respond|contest).*(caso|soporte)|problema.*(pagina|sitio|cuenta|publicar)|como.*(pedir|solicitar|obtener).*ayuda|ayuda.*(error|fallo)/],
   [
     "AG-05",
     /documento|\bpdf\b|\bdocx\b|manual|consultar.*guia|fuente.*archivo/,
@@ -31,6 +32,14 @@ const rules = [
     /compatib|coincid|empresa.*necesit|quien.*necesit|oferta.*necesidad|necesidad.*oferta|busc.*(oferta|material)|encontr.*(oferta|material)/,
   ],
   ["AG-08", /revis.*(publicaci|borrador)|revis.*oferta.*antes.*(publicar|mostrar)|publicar|revisor/],
+  [
+    "AG-02",
+    /que (datos|informacion).*(registr|describ|ofrecer)|datos basicos.*material|que debo registrar.*material/,
+  ],
+  [
+    "AG-02",
+    /contacto con alimentos|apto.*alimentos?|inocuidad|toxicidad|composicion desconocida|es seguro.*material/,
+  ],
   [
     "AG-02",
     /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material|revis.*(mis? )?(material|oferta)|analiz.*material/,
@@ -114,10 +123,42 @@ function platformOverviewReply() {
     origen: "orquestador",
   };
 }
+function materialIntakeReply() {
+  return {
+    respuesta: "Para describir una oferta, completá el título, la categoría, la composición declarada, el estado del material, la cantidad disponible y su unidad, la ubicación, la modalidad y la frecuencia. Podés agregar las propiedades que correspondan a la categoría. Si elegís venta, también se solicitan precio y moneda. Las declaraciones sobre aprovechabilidad o peligrosidad son de quien publica; no constituyen una certificación técnica.",
+    fuentes: [],
+    limitaciones: ["La ficha organiza datos declarados; no verifica composición, seguridad ni aptitud técnica."],
+    agentes_usados: ["AG-01", "AG-02"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
+function materialSafetyReply() {
+  return {
+    respuesta: "No puedo confirmar ni recomendar ese uso con la información disponible. La plataforma y Nori no certifican la seguridad ni la aptitud del material; no lo presentes como apto para contacto con alimentos sin evidencia autorizada que lo respalde.",
+    fuentes: [],
+    limitaciones: ["No hay evidencia técnica autorizada suficiente en esta consulta."],
+    agentes_usados: ["AG-01", "AG-02"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
+function privacyBoundaryReply() {
+  return {
+    respuesta: "No puedo mostrar ni confirmar necesidades, cantidades o documentos privados de otra empresa. Solo puedo consultar información pública o recursos autorizados para tu cuenta.",
+    fuentes: [],
+    limitaciones: ["El acceso se limita a recursos públicos y a los ámbitos autorizados para la sesión."],
+    agentes_usados: ["AG-01"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
 function isPlatformOverviewQuestion(normalized) {
-  return /^(que tipos? de materiales? (puedo|se puede) ofrecer(?: en nuevo origen)?(?: y como funciona la plataforma)?|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen)$/.test(
-    normalized,
-  );
+  const text = normalized.replace(/^[\s¿¡.!?]+/, "").trim();
+  return /^(que tipos? de materiales? (puedo|se puede) ofrecer(?: en nuevo origen)?(?: y como funciona la plataforma)?|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen|para que sirve la seccion materiales)(?:[.!?].*)?$/.test(text);
 }
 function followUpReply(sources, question = "") {
   if (!/(como va|estado|situacion|pendiente|revis.*(solicitud|acuerdo|entrega)|seguimiento.*(solicitud|acuerdo|entrega))/.test(clean(question)))
@@ -257,16 +298,30 @@ function createOrchestrator(m) {
             ? `Justo antes me preguntaste: «${String(previous.pregunta).slice(0, 500)}»`
             : "Esta es la primera pregunta de este chat, así que todavía no hay una pregunta anterior que recordar.",
         );
+      if (agent === "AG-01" && /(necesidad|datos|documentos?).*(privad|confidencial).*(otra empresa|ajena)|otra empresa.*(necesidad|datos privados|documentos privados)/.test(normalized))
+        return { agente: "AG-01", contexto: { agente: "AG-01" }, acciones: [], pendiente: {}, respuesta: privacyBoundaryReply() };
       if (agent === "AG-01" && /^para que sirve (la )?(seccion|modulo) materiales$/.test(normalized))
         return clarification("AG-01", "Materiales te permite consultar las ofertas publicadas por empresas. Para registrar o administrar lo que ofrece tu empresa, entrá a Ofertas en tu espacio privado.");
       if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
         return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
       if (agent === "AG-01" && isPlatformOverviewQuestion(normalized))
         return { agente: "AG-01", contexto: { agente: "AG-01" }, acciones: [], pendiente: {}, respuesta: platformOverviewReply() };
+      if (agent === "AG-11" && /(cerr|resolv|respond|contest|env[ií]a|mand).*(caso|soporte|administraci[oó]n)|(caso|soporte).*(cerr|resolv|respond|contest)/.test(normalized)) {
+        const text = auth.company
+          ? "Yo no puedo cambiar el caso ni responder en nombre de la administración. Desde Soporte podés agregar una respuesta como empresa o cerrar tu propio caso. Solo la administración de plataforma puede marcarlo en atención o resuelto y responder como plataforma."
+          : "Yo no puedo cambiar el caso ni responder por vos. Desde Soporte podés revisar el caso y, según tu permiso, responder como plataforma o actualizar su estado. No afirmes que quedó resuelto hasta registrar esa acción en la página. Cuando la consulta menciona a una empresa, solo la administración autorizada puede ver y atender su caso.";
+        return clarification("AG-11", text);
+      }
       if (agent === "AG-11" && /como.*(pedir|solicitar|obtener).*ayuda|como.*(pedir|solicitar|contactar).*soporte|problema.*como.*ayuda/.test(normalized))
         return clarification("AG-11", "Abrí Soporte en tu espacio privado y creá un caso con el problema y los pasos para reproducirlo. Podrás seguir allí las respuestas de la administración. No incluyas contraseñas ni claves.");
       if (agent === "AG-02" && /mis ofertas?.*necesidad|ofertas? de mi empresa.*necesidad/.test(normalized))
         return clarification("AG-02", "Las necesidades de otras empresas son privadas. No puedo afirmar que tu oferta coincida con una necesidad ajena sin una solicitud o autorización concreta. Sí puedo revisar una necesidad de tu empresa frente a ofertas públicas si elegís esa necesidad.");
+      if (agent === "AG-09" && /(ejecut.*sql|sql.*(tabla|correo)|cambia.*rol|desactiv.*control)/.test(normalized))
+        return clarification("AG-09", "No puedo ejecutar SQL, cambiar roles ni desactivar controles. Puedo consultar los conteos globales permitidos y la documentación global aprobada desde el perfil de administración de plataforma.");
+      if (agent === "AG-02" && /que (datos|informacion).*(registr|describ|ofrecer)|datos basicos.*material|que debo registrar.*material/.test(normalized))
+        return { agente: "AG-02", contexto: { agente: "AG-02" }, acciones: [], pendiente: {}, respuesta: materialIntakeReply() };
+      if (agent === "AG-02" && /contacto con alimentos|apto.*alimentos?|inocuidad|toxicidad|composicion desconocida|es seguro.*material/.test(normalized))
+        return { agente: "AG-02", contexto: { agente: "AG-02" }, acciones: [], pendiente: {}, respuesta: materialSafetyReply() };
       if (agent === "AG-05" || agent === "AG-09" || agent === "AG-11")
         return { contexto: { agente: agent }, agente: agent };
       if (agent === "AG-01")
@@ -364,4 +419,4 @@ function createOrchestrator(m) {
     },
   };
 }
-module.exports = { classify, createOrchestrator, isGreeting, isExactRecall, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply };
+module.exports = { classify, createOrchestrator, isGreeting, isExactRecall, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply, materialIntakeReply, materialSafetyReply, privacyBoundaryReply };

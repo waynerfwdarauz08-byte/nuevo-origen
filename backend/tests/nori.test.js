@@ -271,11 +271,12 @@ test(
           );
           await offer.update({ composicion: "Material actualizado ficticio" });
           await a.a.get("/api/ia/conversaciones/" + privateChat).expect(200);
-          assert.equal(
-            (await send(a.a, privateChat, "Explicá la información actualizada"))
-              .status,
-            201,
+          const updated = await send(
+            a.a,
+            privateChat,
+            "Explicá la información actualizada",
           );
+          assert.equal(updated.status, 201, JSON.stringify(updated.body));
           const roles = await m.UsuarioRol.findAll({
             where: { usuario_id: a.user },
             raw: true,
@@ -372,7 +373,7 @@ test(
             "AG-01",
             "AG-02",
           ]);
-          assert.equal(calls, before + 1);
+          assert.equal(calls, before, "la ficha declarada se resume sin proveedor");
           const recall = await send(a.a, id, "¿Qué me acabás de preguntar?");
           assert.equal(recall.status, 201, JSON.stringify(recall.body));
           assert.equal(recall.body.turno.especialista, "AG-01");
@@ -381,26 +382,26 @@ test(
             /Justo antes me preguntaste:/,
           );
           assert.equal(recall.body.turno.respuesta.origen, "orquestador");
-          assert.equal(calls, before + 1, "recordar no debe llamar al proveedor");
+          assert.equal(calls, before, "recordar no debe llamar al proveedor");
           const replay = await post(
             a.a,
             `/ia/conversaciones/${id}/mensajes`,
             payload,
           );
           assert.equal(replay.status, 200);
-          assert.equal(calls, before + 1);
+          assert.equal(calls, before);
           const period = await send(
             a.a,
             id,
             "Ahora quiero ver mis indicadores de impacto",
           );
-          assert.equal(period.status, 201);
+          assert.equal(period.status, 201, JSON.stringify(period.body));
           assert.equal(period.body.turno.especialista, "AG-01");
-          assert.equal(calls, before + 2);
+          assert.equal(calls, before + 1);
           const impact = await send(a.a, id, "2026-11-01 a 2026-11-30");
           assert.equal(impact.status, 201, JSON.stringify(impact.body));
           assert.equal(impact.body.turno.especialista, "AG-01");
-          assert.equal(calls, before + 3);
+          assert.equal(calls, before + 2);
           const blocked = await send(
             a.a,
             id,
@@ -408,7 +409,7 @@ test(
           );
           assert.equal(blocked.status, 503);
           assert.equal(blocked.body.error.code, "AI_CORPUS_EMPTY");
-          assert.equal(calls, before + 3);
+          assert.equal(calls, before + 2);
           const invalid = await post(a.a, `/ia/conversaciones/${id}/mensajes`, {
             clave_cliente: randomUUID(),
             pregunta: "Elegir un recurso ajeno",
@@ -418,7 +419,7 @@ test(
             },
           });
           assert.equal(invalid.status, 409);
-          assert.equal(calls, before + 3);
+          assert.equal(calls, before + 2);
         },
       );
       await t.test("preguntas reportadas: orientación, privacidad y soporte sin inventar datos", async () => {
@@ -438,21 +439,10 @@ test(
         const recall = await send(a.a, id, "¿Qué hablamos antes?");
         assert.equal(recall.status, 201, JSON.stringify(recall.body));
         assert.equal(recall.body.turno.especialista, "AG-01");
-        assert.deepEqual(
-          captured.at(-1).context.conversacion_previa.map((entry) => entry.usuario),
-          [
-            "¿En qué podés ayudarme con los materiales de mi empresa?",
-            "Mis ofertas de cartón sirven para necesidades de otras empresas",
-            "Tengo un problema al publicar una oferta. ¿Cómo puedo pedir ayuda?",
-          ],
-        );
+        assert.match(recall.body.turno.respuesta.respuesta, /Tengo un problema al publicar una oferta/, "la memoria determinista recupera el hilo");
         const recallExact = await send(a.a, id, "¿Qué te pregunté justo antes?");
         assert.equal(recallExact.status, 201, JSON.stringify(recallExact.body));
         assert.equal(recallExact.body.turno.especialista, "AG-01");
-        assert.equal(
-          captured.at(-1).context.conversacion_previa.at(-1).usuario,
-          "¿Qué hablamos antes?",
-        );
         assert.match(
           recallExact.body.turno.respuesta.respuesta,
           /Justo antes me preguntaste: «¿Qué hablamos antes\?»/,
