@@ -6,6 +6,43 @@ Esta sección reúne el estado actual. Los bloques fechados más abajo se
 conservan como evidencia histórica; una casilla pendiente antigua no invalida
 una verificación posterior descrita aquí.
 
+### Corpus académico local para Drive — 2026-12-14
+
+- [x] Se creó `documentos rag/` con una carpeta global `doc-nuevo-origen/` y
+  carpetas privadas separadas `doc-arena-sa/`, `doc-solymar-sa/` y
+  `doc-sugar-mood/`, de acuerdo con las empresas identificadas en el proyecto.
+- [x] La carpeta global contiene guías diferenciadas de publicación,
+  caracterización, unidades, venta, donación, intercambio, entrega,
+  materiales fuera de alcance, Nori/RAG y marcos jurídicos académicos de
+  privacidad y gestión de materiales; cada carpeta empresarial contiene una
+  ficha ficticia extensa propia, con datos sintéticos y preguntas de
+  recuperación.
+- [x] Los textos identifican su versión, ámbito, estado ficticio y límites.
+  Los marcos académicos citan la Ley 8968, el Decreto 37554-JP, la Ley 8839
+  y el Decreto 37567-S-MINAET-H como referencias oficiales; no se presentan
+  como asesoría legal ni políticas publicadas.
+- [x] El responsable reportó haber subido los 12 documentos globales a Drive,
+  que la sincronización los detectó como nuevos y que aprobó los 12 en el
+  ámbito global. La misma sincronización reportó un archivo eliminado cuyo
+  nombre no se identificó; no se repuso ni se aprobó de nuevo.
+- [ ] No se comprobaron desde esta sesión las citas posteriores a la aprobación.
+  Las primeras preguntas de validación se desviaron del RAG y el ajuste de
+  enrutamiento sigue sin desplegarse.
+- [ ] Las carpetas y fichas privadas de Arena, Sol&Mar y SUGAR MOOD aún no se
+  han subido, asignado ni probado por ámbito.
+- [ ] No se verificó que la lista de tres empresas coincida con una lectura
+  actual de la base de producción; se usaron los nombres conocidos en este
+  proyecto. No se creó carpeta para Pecas S.A. porque el responsable reportó
+  que no existe en la base vigente.
+- [x] Al probar el corpus global, seis preguntas sobre guías, unidades,
+  seguridad, límites de Nori y leyes no llegaron de forma consistente al RAG:
+  el enrutamiento confundía conocimiento documental con revisión de registros.
+  Se añadió clasificación explícita hacia AG-05 y la prueba local
+  `node --test tests/agent-routing.test.js` pasó 14/14.
+- [ ] El ajuste de enrutamiento es local y aún no se desplegó. Falta publicar
+  ese cambio y repetir en el ámbito global las consultas con citas; no cambiar
+  ni volver a importar los documentos de Drive para corregir este problema.
+
 - **n8n:** el responsable reportó que los tres workflows que pidió el profesor
   (bienvenida, inicio de sesión e invitación aceptada) están publicados, reciben
   eventos del sitio, terminan en verde y entregan sus correos. Esta es evidencia

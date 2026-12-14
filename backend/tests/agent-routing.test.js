@@ -4,9 +4,9 @@ const { classify, createOrchestrator, isExactRecall, materialFactsReply, isMater
 
 function routeFixture({ platform = false } = {}) {
   const orchestrator = createOrchestrator({
-    ConfiguracionIA: { findByPk: async () => ({ agentes_activos: ["AG-01", "AG-02", "AG-09", "AG-11"] }) },
+    ConfiguracionIA: { findByPk: async () => ({ agentes_activos: ["AG-01", "AG-02", "AG-05", "AG-09", "AG-11"] }) },
   });
-  const auth = { permissions: ["ag01.usar", "ag02.usar", "ag11.usar", ...(platform ? ["ag09.global"] : [])], company: platform ? null : { id: "1" }, user: { id: "1" } };
+  const auth = { permissions: ["ag01.usar", "ag02.usar", "ag05.usar", "ag11.usar", ...(platform ? ["ag09.global"] : [])], company: platform ? null : { id: "1" }, user: { id: "1" } };
   return (question) => orchestrator.route(auth, { pregunta: question }, null);
 }
 
@@ -111,6 +111,24 @@ test("requests to review a company's material route to AG-02", () => {
   assert.equal(classify("Revisar mi publicación"), "AG-08");
   assert.equal(classify("¿Para qué sirve la sección Materiales?"), "AG-01");
   assert.equal(isMaterialFactsQuestion("Quiero caracterizar el material de mi oferta Plastico 4K"), true);
+});
+
+test("global guide, legal, unit, safety, and AI-limit questions route to RAG without asking for a business record", async () => {
+  const questions = [
+    "Según la guía operativa global, ¿qué etapas hay desde publicar una oferta hasta confirmar el aprovechamiento?",
+    "¿Se pueden sumar 10 kg y 4 piezas para informar la cantidad total aprovechada?",
+    "La ficha dice que un material es aprovechable. ¿Eso significa que está certificado como seguro?",
+    "¿Puede Nori aceptar un acuerdo o publicar una oferta por mí?",
+    "¿Qué ley costarricense cita el marco académico global para estudiar privacidad?",
+    "¿La Ley 8839 significa que cualquier sobrante se puede reutilizar sin más requisitos?",
+  ];
+  for (const question of questions) {
+    assert.equal(classify(question), "AG-05", question);
+    const plan = await routeFixture({ platform: true })(question);
+    assert.equal(plan.agente, "AG-05", question);
+    assert.equal(plan.respuesta, undefined, question);
+    assert.equal(plan.acciones?.length || 0, 0, question);
+  }
 });
 
 test("platform overview questions receive a grounded concise answer", () => {

@@ -19,6 +19,10 @@ const rules = [
   ["AG-01", /(necesidad|datos|documentos?).*(privad|confidencial).*(otra empresa|ajena)|otra empresa.*(necesidad|datos privados|documentos privados)/],
   ["AG-01", /que tipos? de materiales? (puedo|se puede) ofrecer|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
+  [
+    "AG-05",
+    /segun.{0,60}(guia|documento|politica|marco|manual)|(?:guia|documento|politica|marco|manual).{0,45}(dice|indica|establece|explica)|que ley costarricense|marco juridico|ley\s*(?:n\.?\s*)?8839|ley\s*(?:n\.?\s*)?8968|sumar?.{0,30}(kg|kilogram|pieza|unidad)|(?:kg|kilogram|pieza|unidad).{0,30}(sumar|mezclar)|aprovechable.{0,50}(certific|segur)|certificad.{0,50}aprovechable|puede nori.{0,70}(aceptar|publicar|modificar|confirmar|decidir)/,
+  ],
   ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)|ejecut.*sql|sql.*(tabla|correo)|cambia.*rol|desactiv.*control/],
   ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
   ["AG-11", /soporte|caso.*(cerr|resolv|respond|contest)|(?:cerr|resolv|respond|contest).*(caso|soporte)|problema.*(pagina|sitio|cuenta|publicar)|como.*(pedir|solicitar|obtener).*ayuda|ayuda.*(error|fallo)/],
