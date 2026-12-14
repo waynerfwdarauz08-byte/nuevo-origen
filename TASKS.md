@@ -18,12 +18,11 @@
 - [x] Suite Hacienda: 6 casos pasaron. Compilación de Vite: pasó.
 - [x] Corregida localmente la codificación UTF-8 de términos y privacidad;
   commit `98b90e6` enviado a `main`.
-- [ ] Confirmar que Render desplegó `98b90e6`. La ruta pública aún sirvió el
-  texto anterior con caracteres dañados durante la última comprobación.
-- [ ] Aplicar la migración de términos y privacidad en Supabase para que
-  registro e invitaciones pidan aceptar v4. El SQL Editor rechazó cambios a
-  `politicas` porque pertenece a `nuevo_origen_migrador`; la contraseña local
-  disponible no autentica con ese rol. La transacción no modificó datos.
+- [x] Confirmado el despliegue `98b90e6` en Render/Vercel y la respuesta pública
+  de términos y privacidad con caracteres UTF-8 correctos.
+- [x] Aplicada en Supabase la migración `20261214000100-publicar-politicas-demo-v4`.
+  La consulta posterior confirmó términos y privacidad en `demo-20261214-v4`,
+  ambas publicadas y vigentes. `db:migrate:status` confirmó las migraciones al día.
 - [ ] Verificar las ocho ventanas y etiquetas de versión en Render y Vercel
   después del despliegue corregido y la migración.
 - [ ] Los textos siguen siendo académicos, con entidades ficticias y sin
