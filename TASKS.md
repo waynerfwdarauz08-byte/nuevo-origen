@@ -16,13 +16,16 @@
 - [x] En navegador local, un 503 simulado mostró el aviso dentro de `role=alert`
   y no mostró una conversión; la página de ensayo y el mock ya se retiraron.
 - [x] Suite Hacienda: 6 casos pasaron. Compilación de Vite: pasó.
-- [ ] Aplicar la migración de términos y privacidad en Supabase antes del
-  despliegue para que registro e invitaciones pidan aceptar v4.
-- [ ] Verificar en Render y Vercel las ocho ventanas y etiquetas de versión.
-- [ ] El último `production:check --connect` reportó configuración productiva
-  pendiente en este entorno; resolverla antes de ejecutar la migración.
-- [ ] Publicar el commit autorizado después de migrar y confirmar las nuevas
-  versiones en Render/Vercel.
+- [x] Corregida localmente la codificación UTF-8 de términos y privacidad;
+  commit `98b90e6` enviado a `main`.
+- [ ] Confirmar que Render desplegó `98b90e6`. La ruta pública aún sirvió el
+  texto anterior con caracteres dañados durante la última comprobación.
+- [ ] Aplicar la migración de términos y privacidad en Supabase para que
+  registro e invitaciones pidan aceptar v4. El SQL Editor rechazó cambios a
+  `politicas` porque pertenece a `nuevo_origen_migrador`; la contraseña local
+  disponible no autentica con ese rol. La transacción no modificó datos.
+- [ ] Verificar las ocho ventanas y etiquetas de versión en Render y Vercel
+  después del despliegue corregido y la migración.
 - [ ] Los textos siguen siendo académicos, con entidades ficticias y sin
   revisión jurídica profesional; deben revisarse antes de usarlos con datos u
   operaciones reales.
