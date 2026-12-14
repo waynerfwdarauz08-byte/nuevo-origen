@@ -208,7 +208,37 @@
   padding-top: 0.6rem;
 }
 .nori-answer-text {
-  white-space: pre-wrap;
+  min-width: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.nori-answer-paragraph {
+  margin: 0.45rem 0 0.8rem;
+  white-space: normal;
+}
+.nori-answer-paragraph:last-child {
+  margin-bottom: 0.35rem;
+}
+.nori-answer-heading {
+  margin: 1rem 0 0.35rem;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.nori-answer-heading:first-child {
+  margin-top: 0.55rem;
+}
+.nori-answer-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0.85rem;
+  padding-left: 1.35rem;
+}
+.nori-answer-list li {
+  padding-left: 0.15rem;
+}
+.nori-answer-text strong {
+  font-weight: 700;
 }
 .nori-sources {
   display: flex;
