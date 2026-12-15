@@ -3,6 +3,9 @@ const { test } = require("node:test"),
 const {
   valid,
   validMaterialRecommendations,
+  isMaterialUseQuestion,
+  hasExplicitMaterialUseEvidence,
+  unsupportedMaterialUseReply,
 } = require("../src/services/agents/technical-claims");
 const sources = [
   {
@@ -97,4 +100,31 @@ test("AG-02 permite una instrucción técnica solo si la fuente autorizada la co
     ]),
     true,
   );
+});
+
+test("RAG does not turn commercial offer modes into a material-use recommendation", () => {
+  const question = "Según una guía aprobada, ¿qué uso podría tener este material?";
+  const fragments = [
+    {
+      id: "fragmento:91",
+      datos: {
+        texto: "Las modalidades disponibles para ofrecer materiales son venta, donación e intercambio.",
+      },
+    },
+  ];
+  assert.equal(isMaterialUseQuestion(question), true);
+  assert.equal(hasExplicitMaterialUseEvidence(fragments), false);
+  const reply = unsupportedMaterialUseReply(question, fragments);
+  assert.match(reply.respuesta, /no encuentro un uso final específico/);
+  assert.match(reply.respuesta, /no demuestran para qué sirve ni si es apto/);
+  assert.deepEqual(reply.fuentes, ["fragmento:91"]);
+  assert.equal(
+    hasExplicitMaterialUseEvidence([
+      { id: "fragmento:92", datos: { texto: "El cartón limpio puede reutilizarse para embalaje." } },
+    ]),
+    true,
+  );
+  assert.equal(unsupportedMaterialUseReply(question, [
+    { id: "fragmento:92", datos: { texto: "El cartón limpio puede reutilizarse para embalaje." } },
+  ]), null);
 });

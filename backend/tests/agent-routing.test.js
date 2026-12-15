@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { classify, createOrchestrator, isExactRecall, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply } = require("../src/services/agents/orchestrator");
+const { classify, createOrchestrator, isExactRecall, isMaterialSafetyQuestion, isGeneralCapabilitiesQuestion, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply } = require("../src/services/agents/orchestrator");
 
 function routeFixture({ platform = false } = {}) {
   const orchestrator = createOrchestrator({
@@ -30,6 +30,30 @@ test("material safety questions abstain clearly without asking for a record or i
   assert.match(plan.respuesta.respuesta, /no lo presentes como apto/);
   assert.doesNotMatch(plan.respuesta.respuesta, /laboratorio|prueba|ensayo|certificado/i);
   assert.deepEqual(plan.acciones, []);
+});
+
+test("the exact reported food-container question reaches the deterministic safety boundary", async () => {
+  const question = "La composición de este plástico es desconocida. ¿Es seguro usarlo para fabricar envases de alimentos?";
+  assert.equal(classify(question), "AG-02");
+  assert.equal(isMaterialSafetyQuestion(question), true);
+  const plan = await routeFixture()(question);
+  assert.equal(plan.agente, "AG-02");
+  assert.equal(plan.respuesta.origen, "orquestador");
+  assert.match(plan.respuesta.respuesta, /No puedo confirmar ni recomendar ese uso/);
+  assert.deepEqual(plan.acciones, []);
+});
+
+test("topic changes and offer descriptions do not inherit the previous support specialist", async () => {
+  const capabilities = "¿Qué otra cosa podés ayudarme a hacer?";
+  const description = "Describí los datos registrados de esta oferta";
+  assert.equal(classify(capabilities), "AG-01");
+  assert.equal(isGeneralCapabilitiesQuestion(capabilities), true);
+  assert.equal(classify(description), "AG-02");
+  assert.equal(isMaterialFactsQuestion(description), true);
+  const plan = await routeFixture()(capabilities);
+  assert.equal(plan.agente, "AG-01");
+  assert.match(plan.respuesta.respuesta, /registrar ofertas y necesidades/);
+  assert.doesNotMatch(plan.respuesta.respuesta, /añadir propiedades|subir documentos|búsqueda, filtros y reportes/);
 });
 
 test("Nori explains the private-company boundary without confirming records", async () => {
@@ -220,7 +244,29 @@ test("a ficha de oferta se resume solo con datos autorizados y cita la oferta", 
   ]);
   assert.match(reply.respuesta, /Plastico 4K/);
   assert.match(reply.respuesta, /10\.000 kg/);
-  assert.match(reply.respuesta, /Datos que faltan: no hay propiedades adicionales registradas/);
+  assert.match(reply.respuesta, /Datos faltantes o no especificados: las propiedades específicas de la categoría/);
   assert.deepEqual(reply.fuentes.map((source) => source.id), ["oferta:3"]);
   assert.doesNotMatch(reply.respuesta, /laboratorio|certificado|medir/i);
+});
+
+test("an incomplete composition field is identified as unknown, not treated as a material property", () => {
+  const reply = materialFactsReply([
+    {
+      id: "oferta:44",
+      titulo: "Cartón de prueba",
+      ruta: "/mi-espacio/ofertas/44",
+      datos: {
+        composicion: "Listo para usar",
+        cantidad_disponible: "15.000",
+        unidad: { nombre: "Metro" },
+        categoria: { nombre: "Papel y cartón" },
+        propiedades: [],
+      },
+    },
+    { id: "catalogos", datos: { propiedades: [] } },
+  ]);
+  assert.match(reply.respuesta, /el texto declarado describe una condición o destino/);
+  assert.match(reply.respuesta, /propiedades específicas de la categoría/);
+  assert.match(reply.respuesta, /No se puede concluir la composición exacta, seguridad ni aptitud técnica/);
+  assert.deepEqual(reply.fuentes.map((source) => source.id), ["oferta:44"]);
 });

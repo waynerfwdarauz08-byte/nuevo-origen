@@ -56,4 +56,49 @@ function validMaterialRecommendations(text, sources) {
     return sourceText.includes(claim);
   });
 }
-module.exports = { valid, validMaterialRecommendations };
+function isMaterialUseQuestion(question) {
+  return /que usos?.{0,80}(?:material|carton|madera|plastico|tela|este|esta)|que uso podria tener|para que se puede (?:usar|utilizar|reutilizar|aprovechar)/.test(
+    normalize(question),
+  );
+}
+function hasExplicitMaterialUseEvidence(sources) {
+  return sources
+    .filter((source) => source.id.startsWith("fragmento:"))
+    .some((source) => {
+      const text = normalize(source.datos?.texto || "");
+      const material = "(?:material|residuo|sobrante|carton|madera|plastico|metal|tela|papel|vidrio|textil|caucho|cobre|aluminio)";
+      const action = "(?:reutiliz\\w*|aprovech\\w*|us(?:ar|arse)|utiliz\\w*|emple\\w*|aplic\\w*)";
+      return new RegExp(`${material}.{0,100}${action}.{0,100}\\b(?:para|en|como)\\b|${action}.{0,60}${material}.{0,80}\\b(?:para|en|como)\\b`).test(text);
+    });
+}
+function unsupportedMaterialUseReply(question, sources) {
+  if (!isMaterialUseQuestion(question) || hasExplicitMaterialUseEvidence(sources))
+    return null;
+  const fragments = sources.filter((source) => source.id.startsWith("fragmento:"));
+  if (!fragments.length) return null;
+  const mentionsOfferModes = fragments.some((fragment) =>
+    /\b(?:venta|donacion|intercambio)\b/.test(
+      normalize(fragment.datos?.texto || ""),
+    ),
+  );
+  const modeNote = mentionsOfferModes
+    ? " Las referencias a venta, donación o intercambio describen cómo se ofrece el material; no demuestran para qué sirve ni si es apto para un uso."
+    : "";
+  return {
+    respuesta:
+      "En los fragmentos aprobados consultados no encuentro un uso final específico para este material." +
+      modeNote +
+      " No puedo inferirlo sin una fuente que lo indique expresamente.",
+    fuentes: fragments.map((fragment) => fragment.id),
+    limitaciones: [
+      "Los fragmentos recuperados no expresan un uso final específico del material.",
+    ],
+  };
+}
+module.exports = {
+  valid,
+  validMaterialRecommendations,
+  isMaterialUseQuestion,
+  hasExplicitMaterialUseEvidence,
+  unsupportedMaterialUseReply,
+};

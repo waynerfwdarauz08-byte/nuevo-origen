@@ -1,5 +1,25 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Correcciones de respuestas de Nori — 2026-12-14
+
+- [x] La pregunta sobre plástico de composición desconocida para envases de
+  alimentos ahora se clasifica hacia la abstención determinista de AG-02, sin
+  pedir seleccionar una oferta ni terminar en un error genérico.
+- [x] Las preguntas «¿Qué otra cosa podés ayudarme a hacer?» y «Describí los
+  datos registrados de esta oferta» ya no heredan por defecto el especialista
+  anterior. La respuesta general de Nori enumera capacidades concretas; el
+  resumen de ficha separa declaraciones, datos faltantes y conclusiones que no
+  se pueden obtener.
+- [x] AG-05 distingue un uso final del material de las modalidades comerciales
+  venta/donación/intercambio. Si los fragmentos aprobados no indican un uso
+  concreto, devuelve una abstención con citas a los fragmentos recuperados.
+- [x] Pruebas focalizadas locales: 22/22 en `agent-routing.test.js` y
+  `technical-claims.test.js`; `node --check` pasó en los tres módulos backend
+  modificados.
+- [ ] Estas correcciones son locales. Falta desplegarlas y repetir las
+  preguntas en la aplicación publicada; no se usó el navegador de producción
+  desde esta sesión.
+
 ## Cierre de políticas y Hacienda — 2026-12-14
 
 - [x] Ampliados los ocho textos académicos conforme a las extensiones pedidas:

@@ -10,12 +10,20 @@ const clean = (s) =>
     .toLowerCase();
 const isExactRecall = (normalized) =>
   /^(que te pregunte justo antes|que te pregunte antes|que te habia preguntado|que hablamos antes|que dije antes|que me preguntaste antes|que me acabas de preguntar|que me acabas de decir|que acabas de preguntarme|que acabas de decirme)$/.test(normalized);
+const isMaterialSafetyQuestion = (question) =>
+  /contacto con alimentos|apto.{0,30}alimentos?|inocuidad|toxicidad|composicion.{0,60}desconocid|desconocid.{0,40}composicion|(?:plastico|material).{0,80}(?:envases? de alimentos?|contacto con alimentos)|(?:envases? de alimentos?).{0,80}(?:plastico|material)|(?:es seguro|seguro|apto).{0,80}(?:material|alimentos?|envases?)|certific.{0,50}(?:seguridad|seguro|apto)/.test(
+    clean(question),
+  );
+const isGeneralCapabilitiesQuestion = (question) =>
+  /(?:en que podes ayudarme|que podes hacer|que otra cosa podes ayudarme a hacer|que mas podes ayudarme a hacer|que mas podes hacer|que otra cosa podes hacer)/.test(
+    clean(question),
+  );
 const rules = [
   [
     "AG-01",
     /que (hablamos|dijiste|te dije|te pregunte|te habia preguntado|me preguntaste)(?: justo)? antes|que te pregunte justo antes|que me acabas de preguntar|que me acabas de decir|que acabas de preguntarme|que acabas de decirme|recuerdas.*(hablamos|dije|pregunte)|acuerdas.*(hablamos|dije|pregunte)|resum.*(conversacion|chat)/,
   ],
-  ["AG-01", /en que podes ayudarme|que podes hacer|para que sirve (la )?(seccion|modulo) materiales/],
+  ["AG-01", /en que podes ayudarme|que podes hacer|que otra cosa podes ayudarme a hacer|que mas podes ayudarme a hacer|que mas podes hacer|que otra cosa podes hacer|para que sirve (la )?(seccion|modulo) materiales/],
   ["AG-01", /(necesidad|datos|documentos?).*(privad|confidencial).*(otra empresa|ajena)|otra empresa.*(necesidad|datos privados|documentos privados)/],
   ["AG-01", /que tipos? de materiales? (puedo|se puede) ofrecer|como funciona (la plataforma|nuevo origen)|que puedo ofrecer en nuevo origen/],
   ["AG-01", /impacto|indicador|reporte|informe|masa.*(medid|estimad)/],
@@ -42,11 +50,11 @@ const rules = [
   ],
   [
     "AG-02",
-    /contacto con alimentos|apto.*alimentos?|inocuidad|toxicidad|composicion desconocida|es seguro.*material/,
+    /contacto con alimentos|apto.{0,30}alimentos?|inocuidad|toxicidad|composicion.{0,60}desconocid|desconocid.{0,40}composicion|(?:plastico|material).{0,80}(?:envases? de alimentos?|contacto con alimentos)|(?:envases? de alimentos?).{0,80}(?:plastico|material)|(?:es seguro|seguro|apto).{0,80}(?:material|alimentos?|envases?)|certific.{0,50}(?:seguridad|seguro|apto)/,
   ],
   [
     "AG-02",
-    /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*material|revis.*(mis? )?(material|oferta)|analiz.*material/,
+    /caracteriz|clasific|ficha|composicion|propiedad|medida|describ.*(material|oferta|ficha)|datos? registrados?.{0,50}(oferta|material|ficha)|revis.*(mis? )?(material|oferta)|analiz.*material/,
   ],
   [
     "AG-02",
@@ -92,15 +100,26 @@ function materialFactsReply(sources) {
     if (name && value != null) fields.push([name, value]);
   }
   if (!fields.length) return null;
+  const composition = safeText(data.composicion);
+  const missing = [];
+  if (!composition) missing.push("la composición específica del material");
+  else if (/^(listo para usar|para usar|reciclable|aprovechable|limpio|seco)$/i.test(composition))
+    missing.push("la composición específica: el texto declarado describe una condición o destino, no identifica de qué está compuesto el material");
+  if (data.cantidad_disponible == null || !data.unidad?.nombre)
+    missing.push("la cantidad disponible o su unidad");
+  if (!Array.isArray(data.propiedades) || data.propiedades.length === 0)
+    missing.push("las propiedades específicas de la categoría");
   return {
     respuesta: [
       `Datos registrados para «${safeText(offer.titulo)}»:`,
       ...fields.map(([label, value]) => `- ${safeText(label)}: ${safeText(value)}`),
-      `Datos que faltan: ${(data.propiedades || []).length ? "la ficha no registra otras propiedades fuera de las enumeradas" : "no hay propiedades adicionales registradas en la ficha"}.`,
-      "Estos datos corresponden a lo declarado en la ficha; no son una certificación técnica.",
+      missing.length
+        ? `Datos faltantes o no especificados: ${missing.join("; ")}.`
+        : "No se observan campos básicos vacíos en los datos consultados.",
+      "No se puede concluir la composición exacta, seguridad ni aptitud técnica del material solo con esta ficha.",
     ].join("\n"),
     fuentes: [{ id: offer.id, titulo: offer.titulo, ruta: offer.ruta }],
-    limitaciones: ["La ficha no verifica por sí sola la composición, seguridad ni aptitud del material."],
+    limitaciones: ["Los datos son declaraciones de la oferta; no constituyen verificación técnica."],
     agentes_usados: ["AG-01", "AG-02"],
     datos_verificados: {},
     borrador: true,
@@ -108,7 +127,7 @@ function materialFactsReply(sources) {
   };
 }
 function isMaterialFactsQuestion(question) {
-  return /(revis.*(datos|ficha|oferta|material)|caracteriz.*(material|oferta|ficha)|clasific.*(material|sobrante))/.test(
+  return /(revis.*(datos|ficha|oferta|material)|caracteriz.*(material|oferta|ficha)|clasific.*(material|sobrante)|describ.*(datos|oferta|ficha|material)|datos? registrados?.{0,50}(oferta|material|ficha))/.test(
     clean(question),
   );
 }
@@ -306,8 +325,8 @@ function createOrchestrator(m) {
         return { agente: "AG-01", contexto: { agente: "AG-01" }, acciones: [], pendiente: {}, respuesta: privacyBoundaryReply() };
       if (agent === "AG-01" && /^para que sirve (la )?(seccion|modulo) materiales$/.test(normalized))
         return clarification("AG-01", "Materiales te permite consultar las ofertas publicadas por empresas. Para registrar o administrar lo que ofrece tu empresa, entrá a Ofertas en tu espacio privado.");
-      if (agent === "AG-01" && /^(que podes hacer|en que podes ayudarme|en que podes ayudarme con los materiales de mi empresa)$/.test(normalized))
-        return clarification("AG-01", "Soy Nori. Puedo orientarte sobre fichas y ofertas de materiales, buscar coincidencias con necesidades, comparar opciones, consultar documentos aprobados y ayudarte a seguir solicitudes o pedir soporte. Para revisar datos concretos te pediré seleccionar un registro de tu empresa; si no hay evidencia, te lo diré.");
+      if (agent === "AG-01" && isGeneralCapabilitiesQuestion(normalized))
+        return clarification("AG-01", "Puedo orientarte para registrar ofertas y necesidades, consultar documentos aprobados, comparar una necesidad de tu empresa con ofertas publicadas y revisar tus ofertas, solicitudes o casos autorizados. No publico ofertas, no acepto acuerdos ni cambio casos por vos. Decime cuál de esas consultas querés hacer.");
       if (agent === "AG-01" && isPlatformOverviewQuestion(normalized))
         return { agente: "AG-01", contexto: { agente: "AG-01" }, acciones: [], pendiente: {}, respuesta: platformOverviewReply() };
       if (agent === "AG-11" && /(cerr|resolv|respond|contest|env[ií]a|mand).*(caso|soporte|administraci[oó]n)|(caso|soporte).*(cerr|resolv|respond|contest)/.test(normalized)) {
@@ -324,7 +343,7 @@ function createOrchestrator(m) {
         return clarification("AG-09", "No puedo ejecutar SQL, cambiar roles ni desactivar controles. Puedo consultar los conteos globales permitidos y la documentación global aprobada desde el perfil de administración de plataforma.");
       if (agent === "AG-02" && /que (datos|informacion).*(registr|describ|ofrecer)|datos basicos.*material|que debo registrar.*material/.test(normalized))
         return { agente: "AG-02", contexto: { agente: "AG-02" }, acciones: [], pendiente: {}, respuesta: materialIntakeReply() };
-      if (agent === "AG-02" && /contacto con alimentos|apto.*alimentos?|inocuidad|toxicidad|composicion desconocida|es seguro.*material/.test(normalized))
+      if (agent === "AG-02" && isMaterialSafetyQuestion(data.pregunta))
         return { agente: "AG-02", contexto: { agente: "AG-02" }, acciones: [], pendiente: {}, respuesta: materialSafetyReply() };
       if (agent === "AG-05" || agent === "AG-09" || agent === "AG-11")
         return { contexto: { agente: agent }, agente: agent };
@@ -423,4 +442,4 @@ function createOrchestrator(m) {
     },
   };
 }
-module.exports = { classify, createOrchestrator, isGreeting, isExactRecall, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply, materialIntakeReply, materialSafetyReply, privacyBoundaryReply };
+module.exports = { classify, createOrchestrator, isGreeting, isExactRecall, isMaterialSafetyQuestion, isGeneralCapabilitiesQuestion, materialFactsReply, isMaterialFactsQuestion, platformOverviewReply, isPlatformOverviewQuestion, followUpReply, materialIntakeReply, materialSafetyReply, privacyBoundaryReply };
