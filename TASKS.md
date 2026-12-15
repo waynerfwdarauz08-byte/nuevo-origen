@@ -2634,7 +2634,8 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - El panel conserva cifras agregadas de PostgreSQL y aclara que no representan masa, pagos ni historial de eventos.
 - [x] `frontend/npm run build`: compilacion de Vite correcta.
 - [x] Revisión manual de Estadísticas en producción con sesión empresarial; se verificaron cifras persistidas, gráficas, tema claro y oscuro. Se corrigió la capitalización de los meses.
-- [ ] Revisar visualmente en navegador en escritorio, movil y modo oscuro.
+- [x] Revision visual de Estadisticas en produccion: escritorio, modo oscuro y ancho movil reducido. Se corrigio el desbordamiento horizontal de la cabecera haciendo que el logo use el espacio disponible; validado a 200% de zoom sin barra horizontal.
+- [x] El arreglo responsive se compilo con Vite y se publico en el commit `eda1623`; Vercel entrega el CSS actualizado. No hubo cambios de backend ni de base de datos.
 - [ ] Revisar el espacio administrativo con una sesión de administrador de plataforma; la sesión abierta corresponde a Sol&Mar S.A.
 
 ## Nori global privacy citation visibility — 2026-12-15
