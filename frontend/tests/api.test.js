@@ -40,11 +40,15 @@ test("API conserva estado HTTP de HTML/JSON inválido, revoca sesión y no reint
         { error: { code: "FORBIDDEN", message: "Permiso requerido" } },
         { status: 403 },
       );
-    await assert.rejects(api("/mi-cuenta"), {
-      status: 403,
-      code: "FORBIDDEN",
-      message: "Permiso requerido",
-    });
+    await assert.rejects(
+      api("/mi-cuenta"),
+      (error) =>
+        error instanceof ApiError &&
+        error.status === 403 &&
+        error.code === "FORBIDDEN" &&
+        error.message === "No pudimos completar la solicitud. Intentá de nuevo." &&
+        !error.message.includes("Permiso requerido"),
+    );
     globalThis.fetch = async () => Response.json({ csrfToken: "invalido" });
     await assert.rejects(api("/soporte", { method: "POST", body: {} }), {
       code: "CSRF",

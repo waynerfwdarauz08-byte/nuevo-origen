@@ -1,5 +1,43 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Presentación de políticas oficiales — 2026-12-15
+
+- [x] El responsable confirmó la aprobación formal de las políticas. El Centro
+  Legal, la ventana de lectura, el registro y las invitaciones presentan ahora
+  las políticas como oficiales y vigentes, en español e inglés.
+- [x] El endpoint de políticas comunica que son oficiales y que se registra la
+  versión aceptada y la fecha.
+- [ ] Los identificadores/versiones persistidos y el contenido almacenado no se
+  reescribieron, para conservar el historial de aceptación. Si el contenido que
+  ya está guardado incluye todavía una etiqueta antigua de demostración, crear
+  una nueva versión oficial y registrar su aceptación antes de retirarla.
+- [ ] Publicar los cambios locales y confirmar el Centro Legal en producción.
+
+## Enrutamiento de preguntas de Nori — 2026-12-15
+
+- [x] Las preguntas de una empresa sobre cantidad, unidad y otros campos de su
+  propia necesidad se enrutan como consulta de ficha y responden desde el DTO
+  autorizado de esa necesidad, con cita a la ficha.
+- [x] Si el nombre de una necesidad u oferta propia aparece de forma inequívoca
+  en la pregunta, se resuelve esa ficha; si solo hay una necesidad propia y la
+  pregunta es singular, se puede usar directamente. Si hay varias opciones
+  ambiguas, Nori solicita elegir una.
+- [x] Las preguntas nuevas ya no conservan automáticamente el especialista
+  anterior. Solo se mantiene el contexto para una selección explícita o una
+  continuación referencial clara.
+- [x] Nori responde de forma determinista que no publica ofertas ni acepta
+  acuerdos por la empresa, evitando instrucciones de interfaz no verificadas.
+- [x] La revisión encontró dos textos del módulo Documentos sin traducción al
+  inglés; se agregaron sus traducciones. La prueba del cliente API ahora
+  comprueba que un error de permisos conserve código/estado y no exponga el
+  mensaje interno del servidor.
+- [x] Verificación local: backend 163 casos (145 aprobados, 18 omitidos por
+  requerir base/modelo/configuración externa); frontend 16/16; build de Vite
+  correcto.
+- [ ] Despliegue pendiente. La verificación local no garantiza respuestas
+  correctas para cualquier pregunta ni sustituye los casos académicos o la
+  revisión funcional en producción.
+
 ## Correcciones de respuestas de Nori — 2026-12-14
 
 - [x] Segunda corrección de RAG por respuestas a políticas: la recuperación

@@ -18,7 +18,7 @@ module.exports = (service, config) => {
       res.json({
         politicas: await service.getPolicies(),
         aviso:
-          "Versiones de demostración académica. No constituyen asesoría legal ni políticas definitivas para uso productivo.",
+          "Políticas oficiales vigentes de Nuevo Origen. La versión aceptada y la fecha de aceptación quedan registradas en la cuenta.",
       }),
     logout: async (req, res) => {
       await service.logout(req.auth);

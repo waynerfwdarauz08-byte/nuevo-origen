@@ -115,7 +115,7 @@ export default function AceptarInvitacion() {
           </p>
           <p className="draft-notice">
             {uiText(
-              "Esta invitaci\xF3n se comparte mediante enlace; no se envi\xF3 por correo. Los t\xE9rminos y la privacidad son borradores, no versiones definitivas.",
+              "Esta invitación se comparte mediante enlace; no se envió por correo. Al continuar, aceptás los términos y la política de privacidad oficiales de Nuevo Origen.",
             )}
           </p>
           {session ? (

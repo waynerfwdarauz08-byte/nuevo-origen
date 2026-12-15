@@ -20,7 +20,7 @@ export default function PolicyDialog({ policy, onAccept, onClose, acceptanceRequ
       <section className="policy-dialog" role="dialog" aria-modal="true" aria-labelledby="policy-dialog-title">
         <div className="policy-dialog__header">
           <div>
-            <p className="eyebrow">{uiText("Documento de demostración")}</p>
+            <p className="eyebrow">{uiText("Política oficial vigente")}</p>
             <h2 id="policy-dialog-title">{uiText(title)}</h2>
             <p className="policy-dialog__version">{uiText("Versión:")} {policy.version}</p>
           </div>

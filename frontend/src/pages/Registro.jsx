@@ -37,7 +37,7 @@ export default function Registro({
       .then((data) => setPolicies(data.politicas))
       .catch((e) => {
         if (e.name !== "AbortError")
-          setError("No pudimos cargar los borradores. Volvé a intentarlo.");
+          setError("No pudimos cargar las políticas oficiales. Volvé a intentarlo.");
       });
     return () => controller.abort();
   }, [attempt]);
@@ -107,10 +107,10 @@ export default function Registro({
         )}
       </p>
       <p className="draft-notice">
-        <strong>{uiText("Documentos en revisi\xF3n:")}</strong>
+        <strong>{uiText("Políticas vigentes:")}</strong>
         {" " +
           uiText(
-            "los t\xE9rminos y la privacidad son borradores, no versiones definitivas.",
+            "Al registrarte, aceptás los términos y la política de privacidad oficiales de Nuevo Origen.",
           )}
       </p>
       {!google && (

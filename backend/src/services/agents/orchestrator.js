@@ -18,6 +18,56 @@ const isGeneralCapabilitiesQuestion = (question) =>
   /(?:en que podes ayudarme|que podes hacer|que otra cosa podes ayudarme a hacer|que mas podes ayudarme a hacer|que mas podes hacer|que otra cosa podes hacer)/.test(
     clean(question),
   );
+const isAgentActionQuestion = (question) =>
+  /(?:podes|puedes|puede nori|nori puede|nori podria|podria nori).{0,100}(?:publicar|crear|editar|retirar|aceptar|rechazar|cancelar|confirmar|enviar|acordar)|(?:publicar|crear|editar|retirar|aceptar|rechazar|cancelar|confirmar|enviar|acordar).{0,60}(?:por mi|en mi nombre|por nosotros|en nombre de mi empresa)/.test(
+    clean(question),
+  );
+const isOwnNeedFactsQuestion = (question) => {
+  const text = clean(question);
+  const ownNeed = /(?:mi|mis|propia|de mi empresa).{0,45}necesidad|necesidad.{0,45}(?:mia|de mi empresa|propia)/.test(text);
+  return ownNeed && /cantidad|unidad|cuant[oa]s?|estado|ubicacion|fecha|material|solicit|requiere|pide|registrad|datos|resumen/.test(text);
+};
+const isContextualFollowUp = (question) =>
+  /^(?:y\s+(?:cuanto|cuanta|cual|que|como|por que|el\b|la\b|los\b|las\b)|ademas de (?:eso|esa|ese)|tambien (?:sobre|de|con) (?:eso|esa|ese)|que (?:cantidad|unidad|estado|precio|datos).{0,30}(?:esa|ese|esta|este|su|sus)|(?:esa|ese|esta|este) (?:oferta|necesidad|material|solicitud|acuerdo)|(?:su|sus) (?:estado|datos|cantidad|unidad|precio)|lo mismo\b|la misma\b)/.test(
+    clean(question).trim(),
+  );
+const isPreviousChoice = (question, previous) => {
+  const text = clean(question).trim();
+  return (previous?.ruta_json?.acciones || []).some((action) => {
+    const label = clean(action.etiqueta || "").trim();
+    return label.length > 2 && text === label;
+  });
+};
+function ownNeedFactsReply(sources) {
+  const need = sources.find((source) => source.id.startsWith("necesidad:"));
+  if (!need) return null;
+  const data = need.datos || {};
+  const safeText = (value) => typeof value === "string"
+    ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)
+    : value == null ? "" : String(value);
+  const fields = [
+    ["Material solicitado", data.titulo],
+    ["Categoría", data.categoria?.nombre],
+    ["Cantidad solicitada", [data.cantidad, data.unidad?.nombre].filter(Boolean).join(" ")],
+    ["Estado de la necesidad", data.estado],
+    ["Ubicación indicada", data.ubicacion],
+    ["Fecha objetivo", data.fecha_objetivo],
+  ].filter(([, value]) => value !== "" && value != null);
+  if (!fields.length) return null;
+  return {
+    respuesta: [
+      `Datos registrados para «${safeText(data.titulo || need.titulo)}»:`,
+      ...fields.map(([label, value]) => `- ${label}: ${safeText(value)}`),
+      "Estos son los datos guardados por tu empresa; no son una verificación técnica del material.",
+    ].join("\n"),
+    fuentes: [{ id: need.id, titulo: need.titulo, ruta: need.ruta }],
+    limitaciones: ["La respuesta reproduce únicamente los datos de la necesidad propia consultada."],
+    agentes_usados: ["AG-01", "AG-02"],
+    datos_verificados: {},
+    borrador: true,
+    origen: "orquestador",
+  };
+}
 const rules = [
   [
     "AG-01",
@@ -68,6 +118,8 @@ function isGreeting(question) {
 }
 function classify(question) {
   const text = clean(question);
+  if (isAgentActionQuestion(question)) return "AG-01";
+  if (isOwnNeedFactsQuestion(question)) return "AG-02";
   const intent = rules.find(([, pattern]) => pattern.test(text))?.[0];
   if (intent) return intent;
   return isGreeting(question) ? "AG-01" : null;
@@ -238,12 +290,13 @@ function createOrchestrator(m) {
   async function options(auth, agent, question = "") {
     const materials = require("../materials.service").createMaterialsService(m);
     if (["AG-02", "AG-10", "AG-08"].includes(agent) && auth.company) {
-      const need = agent === "AG-10" || (agent === "AG-02" && /compatib|coincid|necesit|busc|encontr/i.test(question));
+      const need = agent === "AG-10" || (agent === "AG-02" && (/compatib|coincid|necesit|busc|encontr/i.test(question) || isOwnNeedFactsQuestion(question)));
+      const activeOnly = agent === "AG-10" || (need && !isOwnNeedFactsQuestion(question));
       const kind = need ? "necesidad" : "oferta",
         list = await materials.list(auth, kind, { pagina: 1 });
       return list.registros
         .filter((r) => agent !== "AG-08" || r.estado === "borrador")
-        .filter((r) => !need || r.estado === "activa")
+        .filter((r) => !activeOnly || r.estado === "activa")
         .map((r) => ({
           clave: `${kind}:${r.id}`,
           etiqueta: r.titulo,
@@ -302,12 +355,22 @@ function createOrchestrator(m) {
           );
         agent = previous.ruta_json.agente;
       }
-      if (!agent) agent = previous?.ruta_json?.agente || "AG-01";
+      if (!agent)
+        agent =
+          isPreviousChoice(data.pregunta, previous) ||
+          isContextualFollowUp(data.pregunta)
+            ? previous?.ruta_json?.agente || "AG-01"
+            : "AG-01";
       if (!has(auth, agent))
         fail(
           403,
           "AI_FORBIDDEN",
           "Tu función no permite consultar a ese especialista.",
+        );
+      if (isAgentActionQuestion(data.pregunta))
+        return clarification(
+          "AG-01",
+          "No. Nori puede consultar información autorizada y preparar borradores, pero no puede publicar ofertas, aceptar acuerdos ni confirmar condiciones en nombre de tu empresa. Esas acciones las debe realizar una persona autorizada desde la plataforma.",
         );
       await require("../ai-administration.service").enabled(m, agent);
       const normalized = clean(data.pregunta).trim().replace(/^[¿¡\s]+|[?!.\s]+$/g, "");
@@ -352,7 +415,7 @@ function createOrchestrator(m) {
       {
         const explicit = data.pregunta.match(/#([1-9]\d{0,17})\b/);
         const kind =
-          agent === "AG-10" || (agent === "AG-02" && /compatib|coincid|necesit|busc|encontr/i.test(data.pregunta))
+          agent === "AG-10" || (agent === "AG-02" && (/compatib|coincid|necesit|busc|encontr/i.test(data.pregunta) || isOwnNeedFactsQuestion(data.pregunta)))
             ? "necesidad"
             : agent === "AG-06"
               ? "solicitud"
@@ -362,16 +425,30 @@ function createOrchestrator(m) {
         if (selected)
           ctx = { agente: agent, [selected.tipo + "_id"]: selected.id };
         else if (explicit) ctx = { agente: agent, [kind + "_id"]: explicit[1] };
-        else if (previous?.ruta_json?.contexto?.agente === agent)
+        else if (
+          previous?.ruta_json?.contexto?.agente === agent &&
+          isContextualFollowUp(data.pregunta) &&
+          !(agent === "AG-02" && isOwnNeedFactsQuestion(data.pregunta))
+        )
           ctx = previous.ruta_json.contexto;
         else {
           const choices = await options(auth, agent, data.pregunta),
             text = clean(data.pregunta);
-          const matches = choices.filter(
-            (o) => text.includes("#" + o.id) || clean(o.etiqueta) === text,
-          );
-          if (matches.length === 1)
-            ctx = { agente: agent, [matches[0].tipo + "_id"]: matches[0].id };
+          const matches = choices.filter((o) => {
+            const label = clean(o.etiqueta);
+            return (
+              text.includes("#" + o.id) ||
+              label === text ||
+              (label.length > 3 && text.includes(label))
+            );
+          });
+          const resolved = matches.length === 1
+            ? matches
+            : !matches.length && choices.length === 1 && isOwnNeedFactsQuestion(data.pregunta)
+              ? choices
+              : [];
+          if (resolved.length === 1)
+            ctx = { agente: agent, [resolved[0].tipo + "_id"]: resolved[0].id };
           else {
             if (agent === "AG-08" && auth.company && !choices.length) {
               const ownOffers = await require("../materials.service")
@@ -406,6 +483,27 @@ function createOrchestrator(m) {
         }
       }
       const question = selected ? previous.pregunta : data.pregunta;
+      if (agent === "AG-02" && isOwnNeedFactsQuestion(question) && ctx?.necesidad_id) {
+        const need = await require("../materials.service")
+          .createMaterialsService(m)
+          .get(auth, "necesidad", ctx.necesidad_id);
+        const response = ownNeedFactsReply([
+          {
+            id: "necesidad:" + need.id,
+            titulo: need.titulo,
+            ruta: "/mi-espacio/necesidades/" + need.id,
+            datos: need,
+          },
+        ]);
+        if (response)
+          return {
+            agente: agent,
+            contexto: ctx,
+            acciones: [],
+            pendiente: {},
+            respuesta: response,
+          };
+      }
       const prepared = await require("./tools")
         .createTools(m)
         .prepare(auth, { ...ctx, pregunta: question });

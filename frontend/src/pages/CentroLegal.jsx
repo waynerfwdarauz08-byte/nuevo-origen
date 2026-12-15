@@ -12,7 +12,7 @@ export default function CentroLegal() {
   }, []);
   return <section className="section identity-page identity-page--wide legal-center">
     <p className="eyebrow">{uiText("Documentación")}</p><h1>{uiText("Centro legal")}</h1>
-    <p className="draft-notice">{uiText("Documentos de demostración académica. No constituyen asesoría legal ni versiones productivas.")}</p>
+    <p>{uiText("Consultá las políticas oficiales vigentes de Nuevo Origen.")}</p>
     <div className="legal-grid">{policies.map(([id, title, place]) => <article className="legal-card" key={id}>
       <p className="eyebrow">{documents[id]?.version || uiText("Cargando versión")}</p><h2>{uiText(title)}</h2><p>{uiText("Disponible en:")} {uiText(place)}</p>
       <button type="button" className="button secondary" disabled={!documents[id]} onClick={() => setSelected(documents[id])}>{documents[id] ? uiText("Leer documento") : uiText("Cargando documento")}</button>

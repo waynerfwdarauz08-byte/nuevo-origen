@@ -216,6 +216,9 @@ export default {
     "At least 12 characters and at most 72 bytes; some characters use more than one byte.",
   "Al responder una consulta, Nori puede compartir partes de los documentos aprobados con Groq, el servicio que genera sus respuestas. Se respetan los permisos de tu empresa. Las respuestas no certifican la seguridad de los materiales y deben revisarse antes de tomar decisiones.":
     "When answering, Nori may share parts of approved documents with Groq, the service that generates its answers. Your company's permissions apply. Answers do not certify material safety and must be reviewed before making decisions.",
+  "Al responder una consulta, Nori puede utilizar partes de documentos aprobados para preparar su respuesta. Solo consulta información autorizada para tu ámbito. Sus respuestas no certifican la seguridad de los materiales y deben revisarse antes de tomar decisiones.":
+    "When answering, Nori may use parts of approved documents to prepare its response. It only consults information authorized for your scope. Its answers do not certify material safety and should be reviewed before decisions are made.",
+  "Sesión activa": "Active session",
   "Ambas declaraciones son obligatorias para publicar. No constituyen una certificación de la plataforma.":
     "Both declarations are required to publish. They are not a certification by the platform.",
   "Ampliar espaciado de lectura": "Increase reading spacing",
@@ -228,6 +231,7 @@ export default {
   "Aprovechamiento real del material": "Actual material use",
   Archivo: "File",
   Asignarme: "Assign to me",
+  disponible: "available",
   "Asistente de IA": "AI assistant",
   "Asistentes disponibles": "Available assistants",
   Asunto: "Subject",
@@ -487,8 +491,8 @@ export default {
     "This checks the API and its PostgreSQL connection. It does not verify authentication or operational permissions.",
   "Esta elección es independiente de los avisos necesarios para usar tu cuenta. El envío de correos todavía no está disponible.":
     "This choice is separate from notices required to use your account. Email delivery is not available yet.",
-  "Esta invitación se comparte mediante enlace; no se envió por correo. Los términos y la privacidad son borradores, no versiones definitivas.":
-    "This invitation is shared by link; no email was sent. Terms and privacy policies are drafts, not final versions.",
+  "Esta invitación se comparte mediante enlace; no se envió por correo. Al continuar, aceptás los términos y la política de privacidad oficiales de Nuevo Origen.":
+    "This invitation is shared by link; no email was sent. By continuing, you accept Nuevo Origen's official terms and privacy policy.",
   "Esta oferta pertenece a tu empresa.": "This offer belongs to your company.",
   Estado: "Status",
   "Estado de la base local": "Local database status",
@@ -796,7 +800,11 @@ export default {
   Provincia: "Province",
   "Cantón": "Canton",
   "Elegí el cantón": "Choose the canton",
-  "Documentos de demostración académica. No constituyen asesoría legal ni versiones productivas.": "Academic demonstration documents. They are not legal advice or production versions.",
+  "Consultá las políticas oficiales vigentes de Nuevo Origen.": "Read Nuevo Origen's official current policies.",
+  "Política oficial vigente": "Official current policy",
+  "Políticas vigentes:": "Current policies:",
+  "Al registrarte, aceptás los términos y la política de privacidad oficiales de Nuevo Origen.": "By registering, you accept Nuevo Origen's official terms and privacy policy.",
+  "No pudimos cargar las políticas oficiales. Volvé a intentarlo.": "We couldn't load the official policies. Please try again.",
   "Cargando documento": "Loading document",
   "Publicado por": "Published by",
   "Publicar material": "Publish material",
@@ -1045,8 +1053,6 @@ export default {
   histórica: "historical",
   kg: "kg",
   "kg · estimada:": "kg · estimated:",
-  "los términos y la privacidad son borradores, no versiones definitivas.":
-    "the terms and privacy policies are drafts, not final versions.",
   "líneas sin masa declarada": "lines without declared mass",
   "o creá uno nuevo.": "or create a new one.",
   "obligatoria al publicar/activar": "required when publishing/activating",
@@ -1452,7 +1458,6 @@ export default {
   Ventajas: "Advantages",
   Limitaciones: "Limitations",
   "No encontramos opciones candidatas con los datos actuales.": "No candidate options were found with the current data.",
-  "Documento de demostración": "Demonstration document",
   "Versión:": "Version:",
   "Cerrar documento": "Close document",
   "Leí el documento y acepto esta versión para continuar.": "I have read the document and accept this version to continue.",
@@ -1463,7 +1468,7 @@ export default {
   "Acepto los términos": "I accept the terms",
   "Acepto la privacidad": "I accept the privacy policy",
   "Leer documento": "Read document",
-  "Versión publicada para demostración académica. No constituye una política legal de producción.": "Published for academic demonstration. It is not a production legal policy.",
+  "Política en borrador: contenido sujeto a revisión y aprobación.": "Draft policy: content subject to review and approval.",
   "Cargando términos y privacidad…": "Loading terms and privacy…",
   "Documentación": "Documentation",
   "Centro legal": "Legal center",

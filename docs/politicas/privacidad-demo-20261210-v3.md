@@ -1,4 +1,4 @@
-# Política de privacidad — Nuevo Origen
+﻿# Política de privacidad — Nuevo Origen
 
 **Versión demo-académica-2026-12-10-v3 · PUBLICADA SOLO PARA DEMOSTRACIÓN**
 

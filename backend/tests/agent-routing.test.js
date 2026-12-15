@@ -7,7 +7,7 @@ function routeFixture({ platform = false } = {}) {
     ConfiguracionIA: { findByPk: async () => ({ agentes_activos: ["AG-01", "AG-02", "AG-05", "AG-09", "AG-11"] }) },
   });
   const auth = { permissions: ["ag01.usar", "ag02.usar", "ag05.usar", "ag11.usar", ...(platform ? ["ag09.global"] : [])], company: platform ? null : { id: "1" }, user: { id: "1" } };
-  return (question) => orchestrator.route(auth, { pregunta: question }, null);
+  return (question, previous = null) => orchestrator.route(auth, { pregunta: question }, previous);
 }
 
 test("generic material intake questions get form guidance without requiring an offer", async () => {
@@ -69,6 +69,23 @@ test("support action request distinguishes company powers from platform staff", 
   assert.match(plan.respuesta.respuesta, /no puedo cambiar el caso ni responder en nombre de la administración/);
   assert.match(plan.respuesta.respuesta, /cerrar tu propio caso/);
   assert.match(plan.respuesta.respuesta, /Solo la administración de plataforma puede marcarlo.*resuelto/);
+  assert.deepEqual(plan.acciones, []);
+});
+
+test("Nori refuses to publish or accept an agreement even after a specialist turn", async () => {
+  const question = "¿Podés publicar una oferta o aceptar un acuerdo por mí?";
+  assert.equal(classify(question), "AG-01");
+  const plan = await routeFixture()(question, {
+    pregunta: "¿Cuál es el estado de mi solicitud?",
+    ruta_json: {
+      agente: "AG-06",
+      contexto: { agente: "AG-06", solicitud_id: "5" },
+    },
+  });
+  assert.equal(plan.agente, "AG-01");
+  assert.match(plan.respuesta.respuesta, /no puede publicar ofertas, aceptar acuerdos/);
+  assert.match(plan.respuesta.respuesta, /persona autorizada/);
+  assert.doesNotMatch(plan.respuesta.respuesta, /botón|entrega|confirmá recepción/i);
   assert.deepEqual(plan.acciones, []);
 });
 
@@ -137,12 +154,11 @@ test("requests to review a company's material route to AG-02", () => {
   assert.equal(isMaterialFactsQuestion("Quiero caracterizar el material de mi oferta Plastico 4K"), true);
 });
 
-test("global guide, legal, unit, safety, and AI-limit questions route to RAG without asking for a business record", async () => {
+test("global guide, legal, unit, and safety questions route to RAG without asking for a business record", async () => {
   const questions = [
     "Según la guía operativa global, ¿qué etapas hay desde publicar una oferta hasta confirmar el aprovechamiento?",
     "¿Se pueden sumar 10 kg y 4 piezas para informar la cantidad total aprovechada?",
     "La ficha dice que un material es aprovechable. ¿Eso significa que está certificado como seguro?",
-    "¿Puede Nori aceptar un acuerdo o publicar una oferta por mí?",
     "¿Qué ley costarricense cita el marco académico global para estudiar privacidad?",
     "¿La Ley 8839 significa que cualquier sobrante se puede reutilizar sin más requisitos?",
   ];
@@ -153,6 +169,48 @@ test("global guide, legal, unit, safety, and AI-limit questions route to RAG wit
     assert.equal(plan.respuesta, undefined, question);
     assert.equal(plan.acciones?.length || 0, 0, question);
   }
+});
+
+test("a company's own need quantity and unit come from its cited need record", async () => {
+  const need = {
+    id: 2,
+    empresa_id: 1,
+    titulo: "Cartón para embalaje",
+    descripcion: "Cartón para reutilizar en embalaje",
+    estado: "activa",
+    ubicacion: "Puntarenas, El Roble",
+    cantidad: "3.000",
+    fecha_objetivo: null,
+    categoria: { id: 5, nombre: "Papel y cartón", activo: true },
+    unidad: { id: 3, nombre: "Metro", activo: true },
+    empresa: { id: 1, nombre: "Empresa de prueba" },
+    propiedades: [],
+    updated_at: new Date("2026-12-15T12:00:00Z"),
+  };
+  const m = {
+    ConfiguracionIA: { findByPk: async () => ({ agentes_activos: ["AG-01", "AG-02"] }) },
+    Categoria: {},
+    Unidad: {},
+    Empresa: {},
+    NecesidadPropiedad: {},
+    Necesidad: {
+      count: async () => 1,
+      findAll: async () => [need],
+      findOne: async () => need,
+      findByPk: async () => need,
+    },
+  };
+  const question = "¿Qué cantidad y unidad solicita mi necesidad de Cartón para embalaje?";
+  assert.equal(classify(question), "AG-02");
+  const plan = await createOrchestrator(m).route(
+    { permissions: ["ag01.usar", "ag02.usar", "materiales.leer"], company: { id: "1" }, user: { id: "10" } },
+    { pregunta: question },
+    null,
+  );
+  assert.equal(plan.contexto.necesidad_id, "2");
+  assert.match(plan.respuesta.respuesta, /Cantidad solicitada: 3\.000 Metro/);
+  assert.deepEqual(plan.respuesta.fuentes.map((source) => source.id), ["necesidad:2"]);
+  assert.doesNotMatch(plan.respuesta.respuesta, /oferta|empresa ajena/i);
 });
 
 test("platform overview questions receive a grounded concise answer", () => {
