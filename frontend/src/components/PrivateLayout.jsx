@@ -9,6 +9,11 @@ export default function PrivateLayout({ children }) {
     { pathname } = useLocation(),
     content = useRef(null),
     previous = useRef(pathname);
+  const platformWorkspace =
+    !session.empresa &&
+    session.roles.some((role) =>
+      ["administrador_plataforma", "moderador"].includes(role),
+    );
   const [compact, setCompact] = useState(() => {
     try { return localStorage.getItem("nuevo-origen-menu-compacto") === "true"; }
     catch { return false; }
@@ -32,7 +37,7 @@ export default function PrivateLayout({ children }) {
     }
   }, [pathname]);
   return (
-    <div className={"workspace" + (compact ? " workspace--compact" : "")}>
+    <div className={"workspace" + (compact ? " workspace--compact" : "") + (platformWorkspace ? " workspace--platform" : "")}>
       <aside className="workspace-sidebar">
         <button type="button" className="workspace-collapse" onClick={toggleSidebar} aria-expanded={!compact} aria-controls="workspace-sidebar-sections" aria-label={uiText(compact ? "Expandir menú lateral" : "Contraer menú lateral")}>{compact ? "»" : "«"}<span>{uiText(compact ? "Expandir menú" : "Contraer menú")}</span></button>
         <div id="workspace-sidebar-sections" className={compact ? "workspace-sidebar-sections is-compact" : "workspace-sidebar-sections"}>

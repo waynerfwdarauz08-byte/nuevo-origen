@@ -78,13 +78,13 @@ export default function Incidencias() {
   }
   if (!allowed)
     return (
-      <section className="section">
+      <section className="section admin-review-page identity-page--wide">
         <h1>{uiText("Casos")}</h1>
         <p>{uiText("Tu funci\xF3n no permite revisar casos.")}</p>
       </section>
     );
   return (
-    <section className="section">
+    <section className="section admin-review-page identity-page--wide">
       <h1>{uiText("Revisi\xF3n de casos")}</h1>
       <p>
         {uiText(

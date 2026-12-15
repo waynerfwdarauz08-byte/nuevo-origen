@@ -122,7 +122,7 @@ export default function Plataforma() {
       </section>
     );
   return (
-    <section className="section">
+    <section className="section platform-admin-page identity-page--wide">
       <h1>{uiText("Administraci\xF3n de plataforma")}</h1>
       <p>
         {uiText(

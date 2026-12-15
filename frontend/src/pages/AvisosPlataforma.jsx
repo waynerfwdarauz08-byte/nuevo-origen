@@ -121,7 +121,7 @@ export default function AvisosPlataforma() {
       </section>
     );
   return (
-    <section className="section identity-page identity-page--wide announcements-page">
+    <section className="section identity-page identity-page--wide announcements-page platform-admin-page">
       <h1>{uiText("Avisos de la plataforma")}</h1>
       <p>
         {uiText(

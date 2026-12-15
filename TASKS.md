@@ -2631,3 +2631,10 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Nori history now revalidates `politica:<id>` against the currently published global privacy policy. This lets the account owner view the cited answer without exposing withdrawn policies or company-private documents.
 - [x] Focused tests cover a current policy, a withdrawn policy, and unrelated routes.
 - [ ] Repeat the question in production after deployment and confirm the answer and citation display in chat history.
+
+## Diseño del espacio de administración — 2026-12-15
+
+- Se unificó el ancho, jerarquía tipográfica, espaciado y superficies de las vistas administrativas con el espacio empresarial.
+- La administración de plataforma, catálogos, avisos, revisión de casos y supervisión de Nori usan paneles y formularios adaptables; los formularios largos se distribuyen en columnas cuando hay espacio y vuelven a una columna en móvil.
+- La navegación mantiene estadísticas al inicio y cuenta/perfil al final; modo oscuro usa las superficies y colores del tema existente.
+- `frontend/npm run build`: compilación correcta. Pendiente revisar las vistas en navegador en escritorio y móvil.

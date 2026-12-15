@@ -79,7 +79,7 @@ export default function SupervisionIA() {
     }
   }
   return (
-    <section className="section identity-page identity-page--wide documents-page">
+    <section className="section identity-page identity-page--wide documents-page platform-admin-page">
       <Link to="/mi-espacio/ia">{uiText("Volver a Nori")}</Link>
       <p className="eyebrow">{uiText("Seguimiento de consultas")}</p>
       <h1>{uiText("Actividad de Nori")}</h1>

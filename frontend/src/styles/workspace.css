@@ -86,6 +86,96 @@
   padding: clamp(24px, 3vw, 48px);
   width: 100%;
 }
+.workspace--platform .workspace-content > .section {
+  padding: clamp(26px, 3vw, 46px);
+}
+.workspace--platform .workspace-content > .section > h1 {
+  max-width: none;
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 2.8vw, 2.65rem);
+  line-height: 1.12;
+}
+.workspace--platform .workspace-content > .section > p:first-of-type {
+  max-width: 82ch;
+  margin: 0 0 22px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.workspace--platform .workspace-content > .section > h2 {
+  margin: 30px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace--platform .workspace-content :is(.identity-card, .team-card, .announcement-card, .documents-card) {
+  border-color: var(--line);
+  border-radius: 16px;
+  background: var(--surface-card, #fff);
+  box-shadow: 0 5px 18px rgb(30 45 32 / 5%);
+}
+.workspace--platform .platform-admin-page > details.identity-card {
+  margin: 18px 0;
+  padding: 18px clamp(18px, 2vw, 26px);
+}
+.workspace--platform .platform-admin-page > details.identity-card > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.workspace--platform .platform-admin-page > form.identity-card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin: 16px 0;
+  padding: clamp(18px, 2vw, 26px);
+}
+.workspace--platform .platform-admin-page > form.identity-card > :is(h3, p, fieldset, .check-row, button) {
+  grid-column: 1 / -1;
+}
+.workspace--platform .platform-admin-page details > .identity-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin: 18px 0 8px;
+}
+.workspace--platform .platform-admin-page details > .identity-form > :is(fieldset, label:has(textarea), .check-row, button, p) {
+  grid-column: 1 / -1;
+}
+.workspace--platform .platform-admin-page .team-card {
+  margin: 0;
+  padding: clamp(18px, 2vw, 26px);
+}
+.workspace--platform .platform-admin-page .team-card > h2 {
+  margin-top: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace--platform .platform-admin-page > article.identity-card {
+  margin: 14px 0;
+  padding: clamp(18px, 2vw, 26px);
+}
+.workspace--platform .platform-admin-page > article.identity-card > h3 {
+  margin-top: 0;
+}
+.workspace--platform .admin-review-page .operation-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+.workspace--platform .admin-review-page .operation-list > .identity-card,
+.workspace--platform .admin-review-page > article.identity-card {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-card, #fff);
+  box-shadow: 0 5px 18px rgb(30 45 32 / 5%);
+  overflow-wrap: anywhere;
+}
+.workspace--platform .admin-review-page .operation-list > .identity-card h2 {
+  margin-top: 0;
+}
 .workspace h1 {
   font-size: 2.25rem;
   line-height: 1.15;
@@ -442,6 +532,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
+  .workspace--platform .admin-review-page .operation-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 1023px) {
   .workspace {
@@ -488,6 +581,9 @@
   .workspace-content > .section {
     padding: 24px;
   }
+  .workspace--platform .workspace-content > .section {
+    padding: 24px;
+  }
   .workspace h1 {
     font-size: 2rem;
   }
@@ -502,6 +598,9 @@
     border-radius: 12px;
   }
   .workspace-content > .section {
+    padding: 20px 16px;
+  }
+  .workspace--platform .workspace-content > .section {
     padding: 20px 16px;
   }
   .workspace h1 {
@@ -535,6 +634,14 @@
   .workspace-content .section.rights-page > form.identity-form.identity-card > p { grid-column: auto; }
   .workspace-content .section .documents-page .documents-card dl { grid-template-columns: minmax(0, 1fr); }
   .workspace-content .section.rights-page { grid-template-columns: minmax(0, 1fr); }
+  .workspace--platform .platform-admin-page > form.identity-card,
+  .workspace--platform .platform-admin-page details > .identity-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace--platform .platform-admin-page > form.identity-card > *,
+  .workspace--platform .platform-admin-page details > .identity-form > * {
+    grid-column: 1;
+  }
   .indicators-stage { grid-template-columns: minmax(0, 1fr) 2.5rem; gap: 6px 10px; }
   .indicators-stage > span { grid-column: 1 / -1; }
 }

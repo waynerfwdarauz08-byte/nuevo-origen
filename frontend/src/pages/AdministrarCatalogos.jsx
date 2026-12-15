@@ -336,7 +336,7 @@ export default function AdministrarCatalogos() {
     }
   }
   return (
-    <section className="section materials-page">
+    <section className="section materials-page platform-admin-page identity-page--wide">
       <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
       <h1>{uiText("Cat\xE1logos de materiales")}</h1>
       {!allowed ? (
