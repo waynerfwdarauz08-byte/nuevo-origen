@@ -6,6 +6,21 @@ const { STALE_AFTER_MS } = require("./deadline");
 const fail = (status, code, message) => {
   throw new IdentityError(status, code, message);
 };
+async function currentPolicySourceAccess(m, sourceId, route) {
+  const match = /^politica:(\d+)$/.exec(String(sourceId || ""));
+  if (!match || route !== "/politicas/privacidad") return false;
+  return Boolean(
+    await m.Politica.findOne({
+      attributes: ["id"],
+      where: {
+        id: match[1],
+        tipo: "privacidad",
+        vigente: true,
+        estado: "publicada",
+      },
+    }),
+  );
+}
 function createNoriService(m, { provider } = {}) {
   const agents = createAgentsService(m, { provider }),
     tools = createTools(m);
@@ -71,7 +86,9 @@ function createNoriService(m, { provider } = {}) {
           await require("./documents.service")
             .createDocumentsService(m)
             .sourceAccess(auth, id);
-        else if (kind === "soporte" && id !== "lista")
+        else if (kind === "politica") {
+          if (!(await currentPolicySourceAccess(m, s.id, s.ruta))) return false;
+        } else if (kind === "soporte" && id !== "lista")
           await require("./support.service").createSupportService(m).detail(auth, id);
         else if (kind === "plataforma" && (auth.company || !auth.permissions.includes("ag09.global")))
           return false;
@@ -450,4 +467,4 @@ function createNoriService(m, { provider } = {}) {
     },
   };
 }
-module.exports = { createNoriService };
+module.exports = { createNoriService, currentPolicySourceAccess };

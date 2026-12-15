@@ -2625,3 +2625,9 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Se evita que el CSS muestre el diálogo cerrado como un panel persistente: la cuadrícula se aplica solo mientras está abierto.
 - [x] `frontend/npm run build`: compilación correcta.
 - [ ] Confirmar manualmente el cierre en navegador móvil y escritorio después del despliegue.
+
+## Nori global privacy citation visibility — 2026-12-15
+
+- [x] Nori history now revalidates `politica:<id>` against the currently published global privacy policy. This lets the account owner view the cited answer without exposing withdrawn policies or company-private documents.
+- [x] Focused tests cover a current policy, a withdrawn policy, and unrelated routes.
+- [ ] Repeat the question in production after deployment and confirm the answer and citation display in chat history.
