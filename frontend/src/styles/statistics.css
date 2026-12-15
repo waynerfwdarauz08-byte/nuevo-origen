@@ -79,7 +79,7 @@
 .statistics-line-chart text { fill: var(--muted); font-family: inherit; font-size: 11px; }
 .statistics-line-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: .8rem; }
 .statistics-line-values p { display: grid; gap: .25rem; min-width: 0; margin: 0; padding: .65rem; border: 1px solid var(--line); border-radius: 9px; font-size: .8rem; }
-.statistics-line-values strong { text-transform: capitalize; }
+.statistics-line-values strong { text-transform: none; }
 .statistics-line-values span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .indicators-page { display: grid; gap: 1.25rem; }
 .indicators-page > p { margin: 0; }

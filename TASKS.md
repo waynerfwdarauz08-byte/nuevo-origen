@@ -2633,7 +2633,9 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - Se agrego una dona para la proporcion de entregas con aprovechamiento confirmado por ambas empresas; muestra un estado vacio si aun no hay entregas.
 - El panel conserva cifras agregadas de PostgreSQL y aclara que no representan masa, pagos ni historial de eventos.
 - [x] `frontend/npm run build`: compilacion de Vite correcta.
+- [x] Revisión manual de Estadísticas en producción con sesión empresarial; se verificaron cifras persistidas, gráficas, tema claro y oscuro. Se corrigió la capitalización de los meses.
 - [ ] Revisar visualmente en navegador en escritorio, movil y modo oscuro.
+- [ ] Revisar el espacio administrativo con una sesión de administrador de plataforma; la sesión abierta corresponde a Sol&Mar S.A.
 
 ## Nori global privacy citation visibility — 2026-12-15
 
