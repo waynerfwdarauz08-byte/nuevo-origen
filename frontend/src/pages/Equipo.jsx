@@ -207,6 +207,7 @@ export default function Equipo() {
     if (!allowed) return;
     const controller = new AbortController();
     setData(null);
+    setError("");
     api(
       tab === "miembros"
         ? `/equipo?pagina=${page}`
@@ -243,6 +244,14 @@ export default function Equipo() {
       setBusy(false);
     }
   }
+  const rows = Array.isArray(data?.miembros)
+    ? data.miembros
+    : Array.isArray(data?.invitaciones)
+      ? data.invitaciones
+      : Array.isArray(data?.eventos)
+        ? data.eventos
+        : [];
+  const totalPages = Math.max(1, Number(data?.paginas) || 1);
   return (
     <section className="section identity-page identity-page--wide">
       <h1>
@@ -368,55 +377,56 @@ export default function Equipo() {
                     : uiText("Cambios registrados")}
               </h2>
               <div className="team-grid">
-                {(data.miembros || data.invitaciones || data.eventos).map(
-                  (row) =>
+                {rows.filter(Boolean).map(
+                  (row, index) =>
                     tab === "miembros" ? (
                       <Member key={row.id} member={row} run={run} busy={busy} />
                     ) : tab === "invitaciones" ? (
                       <Revoke key={row.id} invite={row} run={run} busy={busy} />
                     ) : (
-                      <article key={row.id} className="team-card">
+                      <article key={row.id ?? index} className="team-card team-audit-card">
                         <h3>
-                          {row.accion
+                          {String(row.accion || uiText("Cambio registrado"))
                             .replaceAll("_", " ")
                             .replaceAll(".", " · ")}
                         </h3>
                         <p>
-                          {new Date(row.fecha).toLocaleString(dateLocale())}
-                          {" " + uiText("\xB7 Actor #")}
-                          {row.actor_id}
+                          {row.fecha && Number.isFinite(Date.parse(row.fecha))
+                            ? new Date(row.fecha).toLocaleString(dateLocale())
+                            : uiText("Fecha no disponible")}
+                          {row.actor_id ? ` · ${uiText("Realizado por integrante")}` : ""}
                         </p>
-                        <p>{row.motivo}</p>
-                        <p>
-                          {uiText("Recurso:") + " "}
-                          {row.recurso_tipo} #{row.recurso_id}
-                        </p>
-                        <details>
-                          <summary>{uiText("Detalle para soporte")}</summary>
-                          <pre>{JSON.stringify(row.detalle, null, 2)}</pre>
-                        </details>
+                        {row.motivo && <p>{row.motivo}</p>}
+                        {row.recurso_tipo && (
+                          <p className="team-audit-resource">
+                            {uiText("Elemento relacionado:") + " "}
+                            {String(row.recurso_tipo).replaceAll("_", " ")}
+                          </p>
+                        )}
                       </article>
                     ),
                 )}
               </div>
-              {data.total === 0 && <p>{uiText("No hay registros.")}</p>}
-              <div className="team-actions">
-                <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-                  {uiText("Anterior")}
-                </button>
-                <span>
-                  {uiText("P\xE1gina") + " "}
-                  {page}
-                  {" " + uiText("de") + " "}
-                  {data.paginas}
-                </span>
-                <button
-                  disabled={page >= data.paginas}
-                  onClick={() => setPage(page + 1)}
-                >
-                  {uiText("Siguiente")}
-                </button>
-              </div>
+              {!rows.length && <p>{uiText("No hay registros.")}</p>}
+              {totalPages > 1 && (
+                <div className="team-actions">
+                  <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+                    {uiText("Anterior")}
+                  </button>
+                  <span>
+                    {uiText("P\xE1gina") + " "}
+                    {page}
+                    {" " + uiText("de") + " "}
+                    {totalPages}
+                  </span>
+                  <button
+                    disabled={page >= totalPages}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    {uiText("Siguiente")}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </>

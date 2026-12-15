@@ -1,5 +1,8 @@
 import { uiText } from "../services/i18n.js";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import MaterialCard from "../components/MaterialCard";
+import { api } from "../services/identity";
 import hero from "../assets/materials/composicion-materiales.webp";
 import hero480 from "../assets/materials/composicion-materiales.480.webp";
 import hero960 from "../assets/materials/composicion-materiales.960.webp";
@@ -58,8 +61,21 @@ function LineIcon({ path }) {
 }
 export default function Inicio() {
   const navigate = useNavigate();
-  const { pending } = useOutletContext();
+  const [offers, setOffers] = useState(null);
+  const [offersError, setOffersError] = useState(false);
+  const [attempt, retry] = useState(0);
   const explainCatalog = () => navigate("/catalogo");
+  useEffect(() => {
+    const controller = new AbortController();
+    setOffers(null);
+    setOffersError(false);
+    api("/catalogo/ofertas?pagina=1", { signal: controller.signal })
+      .then((result) => setOffers(result.ofertas.slice(0, 3)))
+      .catch((error) => {
+        if (error.name !== "AbortError") setOffersError(true);
+      });
+    return () => controller.abort();
+  }, [attempt]);
   return (
     <>
       <section className="home-intro page-width">
@@ -227,6 +243,29 @@ export default function Inicio() {
             {uiText("Ver cat\xE1logo completo")}
           </button>
         </div>
+        {offersError ? (
+          <div role="alert" className="material-empty">
+            <p>{uiText("No pudimos cargar las ofertas disponibles.")}</p>
+            <button className="button secondary" onClick={() => retry((n) => n + 1)}>
+              {uiText("Reintentar")}
+            </button>
+          </div>
+        ) : offers === null ? (
+          <p role="status">{uiText("Cargando ofertas disponibles…")}</p>
+        ) : offers.length ? (
+          <div className="materials-grid">
+            {offers.map((offer) => (
+              <MaterialCard key={offer.id} offer={offer} />
+            ))}
+          </div>
+        ) : (
+          <div className="material-empty">
+            <p>{uiText("Aún no hay ofertas publicadas y disponibles.")}</p>
+            <button className="button secondary" onClick={explainCatalog}>
+              {uiText("Ver cat\xE1logo completo")}
+            </button>
+          </div>
+        )}
       </section>
       <section className="home-section page-width" id="sobre-nuevo-origen">
         <div className="purpose-panel">
