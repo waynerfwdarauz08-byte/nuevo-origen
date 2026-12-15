@@ -87,10 +87,15 @@
 .accessibility-dialog {
   width: min(780px, calc(100vw - 28px));
   max-height: min(88dvh, 860px);
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   gap: 16px;
+}
+.accessibility-dialog[open] {
+  display: grid;
+}
+.accessibility-dialog:not([open]) {
+  display: none;
 }
 .accessibility-dialog > * + * { margin-top: 0; }
 .accessibility-dialog > .utility-dialog__heading,

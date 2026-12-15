@@ -2548,5 +2548,6 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 
 - [x] Al abrir, el panel vuelve al inicio para mantener visibles el título y el botón de cierre.
 - [x] El encabezado permanece visible al desplazar el contenido; se puede cerrar con el botón, Escape o clic en el fondo.
+- [x] Se evita que el CSS muestre el diálogo cerrado como un panel persistente: la cuadrícula se aplica solo mientras está abierto.
 - [x] `frontend/npm run build`: compilación correcta.
 - [ ] Confirmar manualmente el cierre en navegador móvil y escritorio después del despliegue.
