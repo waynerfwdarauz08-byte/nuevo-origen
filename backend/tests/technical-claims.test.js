@@ -101,6 +101,7 @@ test("the current published privacy policy supplies its own data and purpose sec
   });
   assert.match(reply.respuesta, /identidad, correo y sesiones/);
   assert.match(reply.respuesta, /proteger cuentas y administrar empresas/);
+  assert.doesNotMatch(reply.respuesta + reply.source.titulo, /\b(?:demo|borrador)\b/i);
   assert.deepEqual(reply.fuentes, ["politica:15"]);
   assert.equal(reply.source.ruta, "/politicas/privacidad");
   assert.equal(

@@ -217,14 +217,14 @@ function publishedPrivacyPolicyReply(policy) {
   const sourceId = `politica:${policy.id}`;
   return {
     respuesta:
-      `La política de privacidad vigente (${policy.version}) indica que se tratan estos datos: «${categories}» Finalidades: «${purposes}»`,
+      `Según la política de privacidad publicada, se tratan estas categorías de datos: «${categories}» Finalidades declaradas: «${purposes}»`,
     fuentes: [sourceId],
     limitaciones: [
       "La respuesta resume únicamente las secciones de categorías de datos y finalidades de la política vigente.",
     ],
     source: {
       id: sourceId,
-      titulo: `Política de privacidad · ${policy.version}`,
+      titulo: "Política de privacidad vigente",
       ruta: "/politicas/privacidad",
       alcance: "plataforma",
       categoria: "politica",
