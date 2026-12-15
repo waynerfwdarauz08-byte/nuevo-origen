@@ -1,5 +1,6 @@
 // Traducciones de interfaz propias; contenidos empresariales conservan su idioma original.
 export default {
+  "Consult\xE1 las ofertas vigentes en el cat\xE1logo.": "Browse current listings in the catalog.",
   "PANEL DE ANALISIS": "ANALYTICS DASHBOARD",
   "Actividad de acuerdos y entregas": "Agreements and deliveries activity",
   "Entregas registradas": "Recorded deliveries",

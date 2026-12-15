@@ -3,99 +3,6 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import hero from "../assets/materials/composicion-materiales.webp";
 import hero480 from "../assets/materials/composicion-materiales.480.webp";
 import hero960 from "../assets/materials/composicion-materiales.960.webp";
-import madera from "../assets/materials/madera-pino.webp";
-import madera480 from "../assets/materials/madera-pino.480.webp";
-import madera960 from "../assets/materials/madera-pino.960.webp";
-import tela from "../assets/materials/tela-algodon.webp";
-import tela480 from "../assets/materials/tela-algodon.480.webp";
-import tela960 from "../assets/materials/tela-algodon.960.webp";
-import carton from "../assets/materials/cajas-carton.webp";
-import carton480 from "../assets/materials/cajas-carton.480.webp";
-import carton960 from "../assets/materials/cajas-carton.960.webp";
-import vidrio from "../assets/materials/frascos-vidrio.webp";
-import vidrio480 from "../assets/materials/frascos-vidrio.480.webp";
-import vidrio960 from "../assets/materials/frascos-vidrio.960.webp";
-import plastico from "../assets/materials/laminas-plastico.webp";
-import plastico480 from "../assets/materials/laminas-plastico.480.webp";
-import plastico960 from "../assets/materials/laminas-plastico.960.webp";
-import aluminio from "../assets/materials/recortes-aluminio.webp";
-import aluminio480 from "../assets/materials/recortes-aluminio.480.webp";
-import aluminio960 from "../assets/materials/recortes-aluminio.960.webp";
-// Contenido editorial ficticio para presentación; no es un catálogo operativo.
-const examples = [
-  {
-    title: "Retazos de madera de pino",
-    image: madera,
-    srcSet: `${madera480} 480w, ${madera960} 960w, ${madera} 1200w`,
-    mode: "Venta",
-    frequency: "Puntual",
-    quantity: "40 piezas",
-    condition: "Retazo",
-    place: "Puntarenas, Puntarenas",
-    company: "Taller Raíz",
-    price: "₡15.000 / lote",
-  },
-  {
-    title: "Retazos de tela de algodón",
-    image: tela,
-    srcSet: `${tela480} 480w, ${tela960} 960w, ${tela} 1200w`,
-    mode: "Donación",
-    frequency: "Recurrente",
-    quantity: "20 kg",
-    condition: "Retazo",
-    place: "Esparza, Puntarenas",
-    company: "Textiles Horizonte",
-    price: "Sin costo de material",
-  },
-  {
-    title: "Cajas de cartón reutilizables",
-    image: carton,
-    srcSet: `${carton480} 480w, ${carton960} 960w, ${carton} 1200w`,
-    mode: "Venta",
-    frequency: "Recurrente",
-    quantity: "100 unidades",
-    condition: "Usado aprovechable",
-    place: "Alajuela, Alajuela",
-    company: "Empaques del Valle",
-    price: "₡250 / unidad",
-  },
-  {
-    title: "Frascos de vidrio",
-    image: vidrio,
-    srcSet: `${vidrio480} 480w, ${vidrio960} 960w, ${vidrio} 1200w`,
-    mode: "Intercambio",
-    frequency: "Puntual",
-    quantity: "60 unidades",
-    condition: "Usado aprovechable",
-    place: "Cartago, Cartago",
-    company: "Envases Brisa",
-    price: "Acuerdo por intercambio",
-  },
-  {
-    title: "Láminas de plástico",
-    image: plastico,
-    srcSet: `${plastico480} 480w, ${plastico960} 960w, ${plastico} 1200w`,
-    mode: "Venta",
-    frequency: "Puntual",
-    quantity: "18 piezas",
-    condition: "Retazo",
-    place: "Heredia, Heredia",
-    company: "Formas del Norte",
-    price: "₡20.000 / lote",
-  },
-  {
-    title: "Recortes de aluminio",
-    image: aluminio,
-    srcSet: `${aluminio480} 480w, ${aluminio960} 960w, ${aluminio} 1200w`,
-    mode: "Intercambio",
-    frequency: "Recurrente",
-    quantity: "35 kg",
-    condition: "Retazo",
-    place: "San José, San José",
-    company: "Metal Circular",
-    price: "Acuerdo por intercambio",
-  },
-];
 const categories = [
   "Madera",
   "Textiles",
@@ -314,68 +221,11 @@ export default function Inicio() {
         <div className="section-heading section-heading--split">
           <div>
             <h2>{uiText("Materiales con nuevas posibilidades")}</h2>
-            <p>
-              {uiText(
-                "Ejemplos ilustrativos. Encontr\xE1 las ofertas reales en el cat\xE1logo.",
-              )}
-            </p>
+            <p>{uiText("Consult\xE1 las ofertas vigentes en el cat\xE1logo.")}</p>
           </div>
           <button className="text-button" onClick={explainCatalog}>
             {uiText("Ver cat\xE1logo completo")}
           </button>
-        </div>
-        <div className="sample-grid">
-          {examples.map((example) => (
-            <article className="sample-card" key={example.title}>
-              <img
-                className="sample-card__image"
-                src={example.image}
-                srcSet={example.srcSet}
-                sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) 45vw, 400px"
-                decoding="async"
-                alt={
-                  uiText("Imagen ilustrativa:") + " " + uiText(example.title)
-                }
-                width="1200"
-                height="896"
-                loading="lazy"
-              />
-              <div className="sample-card__body">
-                <div className="sample-card__meta">
-                  <span
-                    className={
-                      example.mode === "Donación"
-                        ? "modality modality--donation"
-                        : "modality"
-                    }
-                  >
-                    {uiText(example.mode)}
-                  </span>
-                  <span>{uiText(example.frequency)}</span>
-                </div>
-                <h3>{uiText(example.title)}</h3>
-                <p>
-                  <strong>{uiText(example.quantity)}</strong>
-                  <span className="quantity-divider"> · </span>
-                  {uiText(example.condition)}
-                </p>
-                <p className="icon-line">
-                  <LineIcon path="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
-                  {example.place}
-                </p>
-                <p className="icon-line">
-                  <LineIcon path="M4 21V7l8-4v18M12 10h8v11M2 21h20M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2" />
-                  {example.company}
-                </p>
-              </div>
-              <div className="sample-card__footer">
-                <strong>{uiText(example.price)}</strong>
-                <button className="button" onClick={explainCatalog}>
-                  {uiText("Ver material")}
-                </button>
-              </div>
-            </article>
-          ))}
         </div>
       </section>
       <section className="home-section page-width" id="sobre-nuevo-origen">
