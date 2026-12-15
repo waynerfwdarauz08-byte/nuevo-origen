@@ -45,27 +45,106 @@
 .real-material {
   min-width: 0;
   overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
-.real-material > a {
+.real-material > a:first-child {
   display: block;
+  flex: none;
+  overflow: hidden;
+  background: var(--sage);
 }
 .real-material img {
   width: 100%;
   height: 220px;
   object-fit: cover;
+  transition: transform .25s ease;
 }
+.real-material > a:first-child:hover img { transform: scale(1.025); }
 .material-card-copy {
   padding: 20px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
+  flex: 1;
+}
+.material-card-copy > * { margin: 0; }
+.material-card-copy h3 { line-height: 1.25; }
+.material-card-kicker {
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.material-card-facts,
+.material-card-location,
+.material-card-company { color: var(--muted); line-height: 1.5; }
+.material-card-price {
+  margin-top: auto !important;
+  padding-top: .85rem;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  color: var(--ink-strong, var(--moss));
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.material-card-action {
+  width: 100%;
+  justify-content: center;
 }
 .material-no-photo {
-  padding: 50px;
-  background: #edf1ea;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--sage);
+  color: var(--muted);
+  font-weight: 700;
 }
 .material-empty {
   padding: 40px 0;
 }
+.material-state-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 52rem;
+  margin: 1.5rem auto;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-raised, var(--sage));
+  color: var(--ink-strong, var(--moss));
+}
+.material-state-panel h3 { margin: 0 0 .45rem; font-size: 1.15rem; }
+.material-state-panel p { margin: 0 0 1rem; color: var(--muted); line-height: 1.55; }
+.material-state-icon {
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--moss);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.material-state-panel--error { border-color: color-mix(in srgb, var(--action-danger, #873827) 45%, var(--line)); }
+.material-state-panel--error .material-state-icon { background: var(--action-danger-bg, #fff3ef); color: var(--action-danger, #873827); }
+.material-skeleton { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-card, var(--warm)); }
+.material-skeleton > span { display: block; height: 220px; background: linear-gradient(100deg, var(--sage) 20%, var(--surface-raised, #f4f4ef) 40%, var(--sage) 60%); background-size: 200% 100%; animation: material-skeleton-shimmer 1.5s ease-in-out infinite; }
+.material-skeleton > div { display: grid; gap: .8rem; padding: 1.25rem; }
+.material-skeleton i { height: .8rem; width: 74%; border-radius: 1rem; background: var(--sage); }
+.material-skeleton i:first-child { width: 38%; }
+.material-skeleton i:last-child { width: 100%; height: 2.7rem; margin-top: .5rem; }
+@keyframes material-skeleton-shimmer { to { background-position-x: -200%; } }
+:root[data-theme="dark"] .material-state-panel,
+:root[data-theme="dark"] .material-skeleton { background: var(--surface-card, #203126); color: var(--ink-strong, #f3f5ec); }
+:root[data-theme="dark"] .material-skeleton > span { background: linear-gradient(100deg, #26392c 20%, #314737 40%, #26392c 60%); background-size: 200% 100%; }
+:root[data-theme="dark"] .material-skeleton i { background: #314737; }
 .material-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(360px, .95fr);
@@ -202,4 +281,9 @@
   .material-actions > * {
     max-width: 100%;
   }
+  .material-state-panel { margin: 1rem 0; }
+  .real-material img, .material-no-photo, .material-skeleton > span { height: 200px; min-height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .real-material img, .material-skeleton > span { transition: none; animation: none; }
 }

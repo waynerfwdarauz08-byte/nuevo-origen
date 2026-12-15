@@ -3,6 +3,8 @@ export default {
   "Consult\xE1 las ofertas vigentes en el cat\xE1logo.": "Browse current listings in the catalog.",
   "Podés explorar las fichas públicamente. Para enviar una solicitud, iniciá sesión.": "You can browse listings publicly. Sign in to send a request.",
   "No pudimos cargar las ofertas disponibles.": "We could not load available listings.",
+  "Revis\u00E1 tu conexi\u00F3n e intent\u00E1 de nuevo.": "Check your connection and try again.",
+  "Explor\u00E1 el cat\u00E1logo completo para ver otras opciones.": "Browse the full catalog to see other options.",
   "Cargando ofertas disponibles…": "Loading available listings…",
   "Aún no hay ofertas publicadas y disponibles.": "There are no published listings available yet.",
   "PANEL DE ANALISIS": "ANALYTICS DASHBOARD",

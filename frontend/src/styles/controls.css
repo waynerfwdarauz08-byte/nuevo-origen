@@ -11,6 +11,14 @@
   --action-danger: #ffcab9;
   --action-danger-bg: #462a24;
 }
+:root {
+  --return-link-bg: #fffefa;
+  --return-link-text: #354638;
+}
+:root[data-theme="dark"] {
+  --return-link-bg: #25382b;
+  --return-link-text: #e8f3e4;
+}
 :root[data-theme="dark"] main :is(h1, h2, h3, label, legend) {
   color: #f0f5ea;
 }
@@ -183,6 +191,38 @@
 }
 .recovery-note p {
   line-height: 1.7;
+}
+.page-back-link,
+main a[href="/mi-espacio"],
+main a[href="/catalogo"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .6rem .95rem;
+  border: 1px solid var(--action-outline);
+  border-radius: 10px;
+  background: var(--return-link-bg);
+  color: var(--return-link-text);
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.page-back-link:hover,
+main a[href="/mi-espacio"]:hover,
+main a[href="/catalogo"]:hover {
+  background: var(--action-hover);
+  border-color: var(--moss);
+  color: var(--return-link-text);
+  transform: translateY(-1px);
+}
+.page-back-link:focus-visible,
+main a[href="/mi-espacio"]:focus-visible,
+main a[href="/catalogo"]:focus-visible {
+  outline: 3px solid var(--moss);
+  outline-offset: 3px;
 }
 .exchange-notice {
   display: grid;

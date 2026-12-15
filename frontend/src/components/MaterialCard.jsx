@@ -30,23 +30,23 @@ export default function MaterialCard({ offer }) {
         )}
       </Link>
       <div className="material-card-copy">
-        <p className="presentation-note">
+        <p className="material-card-kicker">
           {offer.categoria.nombre} · {uiText(labels[offer.modalidad])}
         </p>
         <h3>
           <Link to={"/materiales/" + offer.id}>{offer.titulo}</Link>
         </h3>
-        <p>
+        <p className="material-card-facts">
           {offer.cantidad_disponible} {offer.unidad.codigo} ·{" "}
           {uiText(labels[offer.estado_material])}
         </p>
-        <p>{offer.ubicacion}</p>
-        <p>
+        <p className="material-card-location">{offer.ubicacion}</p>
+        <p className="material-card-company">
           <Link to={"/empresas/" + offer.empresa.id}>
             {offer.empresa.nombre}
           </Link>
         </p>
-        <p>
+        <p className="material-card-price">
           {offer.modalidad === "venta"
             ? uiText("{p0} {p1} / {p2}", {
                 p0: offer.precio_unitario,
@@ -55,7 +55,7 @@ export default function MaterialCard({ offer }) {
               })
             : uiText(labels[offer.modalidad])}
         </p>
-        <Link className="button secondary" to={"/materiales/" + offer.id}>
+        <Link className="button secondary material-card-action" to={"/materiales/" + offer.id}>
           {uiText("Ver material")}
         </Link>
       </div>

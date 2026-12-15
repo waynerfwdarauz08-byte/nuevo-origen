@@ -101,24 +101,28 @@ function MonthlyChart({ data }) {
   const month = Number(parts.find((part) => part.type === "month").value) - 1;
   const months = Array.from({ length: 6 }, (_, index) => {
     const date = new Date(Date.UTC(year, month - 5 + index, 1));
-    return date.toISOString().slice(0, 7);
+    return {
+      key: date.toISOString().slice(0, 7),
+      label: new Intl.DateTimeFormat(dateLocale(), { month: "short", timeZone: "UTC" }).format(date),
+      fullLabel: new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(date),
+    };
   });
   const byMonth = (rows) => new Map(rows.map((row) => [row.mes, row.total]));
   const offers = byMonth(data.ofertas), second = byMonth(data.segundo);
-  const maximum = Math.max(1, ...months.flatMap((item) => [offers.get(item) || 0, second.get(item) || 0]));
+  const maximum = Math.max(1, ...months.flatMap(({ key }) => [offers.get(key) || 0, second.get(key) || 0]));
   const secondTitle = data.segundo_tipo === "empresas" ? "Empresas activas registradas" : "Necesidades creadas";
   return (
     <section className="statistics-panel statistics-monthly" aria-labelledby="monthly-title">
       <h2 id="monthly-title">{uiText("Actividad de los \u00faltimos seis meses")}</h2>
       <p>{uiText("Altas por mes; las barras no representan cantidades de material ni pagos.")}</p>
       <div className="statistics-legend"><span><i className="statistics-key statistics-key--offers" />{uiText("Ofertas creadas")}</span><span><i className="statistics-key statistics-key--second" />{uiText(secondTitle)}</span></div>
-      <div className="statistics-month-grid">{months.map((item) => (
-        <div className="statistics-month" key={item}>
-          <div className="statistics-month-bars" aria-label={`${item}: ${offers.get(item) || 0} ${uiText("ofertas")}, ${second.get(item) || 0} ${uiText(data.segundo_tipo === "empresas" ? "empresas" : "necesidades")}`}>
-            <i className="statistics-month-offers" style={{ height: `${((offers.get(item) || 0) / maximum) * 100}%` }} />
-            <i className="statistics-month-second" style={{ height: `${((second.get(item) || 0) / maximum) * 100}%` }} />
+      <div className="statistics-month-grid">{months.map(({ key, label, fullLabel }) => (
+        <div className="statistics-month" key={key} role="group" aria-label={`${fullLabel}: ${number(offers.get(key) || 0)} ${uiText("ofertas")}, ${number(second.get(key) || 0)} ${uiText(data.segundo_tipo === "empresas" ? "empresas" : "necesidades")}`}>
+          <div className="statistics-month-bars" aria-hidden="true">
+            <i className="statistics-month-offers" style={{ height: `${((offers.get(key) || 0) / maximum) * 100}%` }} />
+            <i className="statistics-month-second" style={{ height: `${((second.get(key) || 0) / maximum) * 100}%` }} />
           </div>
-          <strong>{item}</strong><small>{offers.get(item) || 0} / {second.get(item) || 0}</small>
+          <strong>{label}</strong><small>{number(offers.get(key) || 0)} / {number(second.get(key) || 0)}</small>
         </div>
       ))}</div>
     </section>

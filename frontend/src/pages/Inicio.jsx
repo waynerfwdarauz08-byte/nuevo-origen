@@ -249,14 +249,25 @@ export default function Inicio() {
           </button>
         </div>
         {offersError ? (
-          <div role="alert" className="material-empty">
-            <p>{uiText("No pudimos cargar las ofertas disponibles.")}</p>
-            <button className="button secondary" onClick={() => retry((n) => n + 1)}>
-              {uiText("Reintentar")}
-            </button>
+          <div role="alert" className="material-state-panel material-state-panel--error">
+            <span className="material-state-icon" aria-hidden="true">!</span>
+            <div>
+              <h3>{uiText("No pudimos cargar las ofertas disponibles.")}</h3>
+              <p>{uiText("Revisá tu conexión e intentá de nuevo.")}</p>
+              <button className="button secondary" onClick={() => retry((n) => n + 1)}>
+                {uiText("Reintentar")}
+              </button>
+            </div>
           </div>
         ) : offers === null ? (
-          <p role="status">{uiText("Cargando ofertas disponibles…")}</p>
+          <div className="materials-grid material-skeleton-grid" role="status" aria-label={uiText("Cargando ofertas disponibles…")}>
+            {[0, 1, 2].map((item) => (
+              <div className="material-skeleton" key={item} aria-hidden="true">
+                <span />
+                <div><i /><i /><i /><i /></div>
+              </div>
+            ))}
+          </div>
         ) : offers.length ? (
           <div className="materials-grid">
             {offers.map((offer) => (
@@ -264,11 +275,15 @@ export default function Inicio() {
             ))}
           </div>
         ) : (
-          <div className="material-empty">
-            <p>{uiText("Aún no hay ofertas publicadas y disponibles.")}</p>
-            <button className="button secondary" onClick={explainCatalog}>
-              {uiText("Ver cat\xE1logo completo")}
-            </button>
+          <div className="material-state-panel material-state-panel--empty">
+            <span className="material-state-icon" aria-hidden="true">↗</span>
+            <div>
+              <h3>{uiText("Aún no hay ofertas publicadas y disponibles.")}</h3>
+              <p>{uiText("Explorá el catálogo completo para ver otras opciones.")}</p>
+              <button className="button secondary" onClick={explainCatalog}>
+                {uiText("Ver cat\xE1logo completo")}
+              </button>
+            </div>
           </div>
         )}
       </section>
