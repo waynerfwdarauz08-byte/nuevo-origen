@@ -25,6 +25,9 @@
   overflow-wrap: anywhere;
   font-size: 0.85rem;
 }
+.team-audit-card h3 { text-transform: capitalize; }
+.team-audit-card > p { line-height: 1.55; }
+.team-audit-resource { display: inline-flex; width: fit-content; padding: 5px 9px; border-radius: 999px; background: var(--sage); }
 .team-card .identity-form {
   margin-bottom: 0;
 }

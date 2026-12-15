@@ -32,7 +32,7 @@ export default function Acceso() {
       setError(
         e.status
           ? e.message
-          : "No pudimos contactar con el servidor. Intentá de nuevo.",
+          : "No pudimos completar el acceso ahora. Intentá de nuevo.",
       );
     } finally {
       setBusy(false);

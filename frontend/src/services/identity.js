@@ -91,7 +91,7 @@ export async function api(
     throw new ApiError(
       userError(
         data?.error?.code,
-        data?.error?.message || "No pudimos completar la solicitud.",
+        "No pudimos completar la solicitud. Intentá de nuevo.",
       ),
       response.status,
       data?.error?.code || "HTTP_ERROR",

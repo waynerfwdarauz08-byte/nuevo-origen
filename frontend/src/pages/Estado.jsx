@@ -27,18 +27,14 @@ export default function Estado() {
   }, [attempt]);
   return (
     <section className="section status-page">
-      <p className="eyebrow">{uiText("ENTORNO DE DESARROLLO")}</p>
-      <h1>{uiText("Estado de la base local")}</h1>
-      <p>
-        {uiText(
-          "Esta consulta comprueba la API y su conexi\xF3n a PostgreSQL. No acredita autenticaci\xF3n ni permisos operativos.",
-        )}
-      </p>
+      <p className="eyebrow">{uiText("SERVICIO")}</p>
+      <h1>{uiText("Estado del servicio")}</h1>
+      <p>{uiText("Consultá si Nuevo Origen está disponible en este momento.")}</p>
       <div className="status" role="status" aria-live="polite">
         {error ? (
           <p>
             {uiText(
-              "No pudimos contactar con la API. Comprob\xE1 que el servidor local est\xE9 iniciado e intent\xE1 de nuevo.",
+              "No pudimos consultar el estado en este momento. Intentá de nuevo más tarde.",
             )}
           </p>
         ) : !result ? (
@@ -47,19 +43,10 @@ export default function Estado() {
           <>
             <h2>
               {result.status === "ready"
-                ? uiText("Base local disponible")
-                : uiText("La base de datos no est\xE1 disponible")}
+                ? uiText("Servicio disponible")
+                : uiText("Servicio temporalmente no disponible")}
             </h2>
-            <p>
-              {uiText("API: disponible \xB7 PostgreSQL:")}{" "}
-              {result.database === "up"
-                ? uiText("conectado")
-                : uiText("sin conexi\xF3n")}
-            </p>
-            <small>
-              {uiText("Referencia de consulta:") + " "}
-              {result.requestId}
-            </small>
+            <p>{uiText("Estado actualizado")}</p>
           </>
         )}
       </div>

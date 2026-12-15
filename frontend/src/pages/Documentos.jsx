@@ -62,7 +62,7 @@ export default function Documentos() {
     setDriveError("");
     api("/drive/estado", { signal: controller.signal })
       .then(setDriveStatus)
-      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar Drive."); });
+      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar la biblioteca."); });
     if (isPlatformAdmin) api("/drive/empresas", { signal: controller.signal })
       .then((r) => setDriveCompanies(r.empresas || []))
       .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar las empresas."); });
@@ -76,7 +76,7 @@ export default function Documentos() {
     const controller = new AbortController();
     api("/drive/archivos", { signal: controller.signal })
       .then((r) => setDriveFiles(r.archivos || []))
-      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos leer la carpeta de Drive."); });
+      .catch((e) => { if (!controller.signal.aborted) setDriveError(e.message || "No pudimos consultar los documentos de esta carpeta."); });
     return () => controller.abort();
   }, [canUseDrive, driveStatus, ambit, session.empresa]);
   const permittedRoles = Object.entries(names).filter(
@@ -118,7 +118,7 @@ export default function Documentos() {
     event.preventDefault(); setDriveBusy(true); setDriveError(""); setDriveNotice("");
     try {
       await api("/drive/importar", { method: "POST", body: { archivo_id: driveFileId, titulo: driveTitle.trim(), version: driveVersion.trim(), categoria: driveCategory }, timeoutMs: 130000 });
-      setDriveNotice("Documento de Drive registrado como borrador. Revisalo y aprobalo antes de que Nori lo consulte.");
+      setDriveNotice("Documento registrado como borrador. Revisalo y aprobalo antes de que Nori lo consulte.");
       retry((v) => v + 1); setDriveReload((v) => v + 1);
     } catch (e) { setDriveError(e.message || "No pudimos importar el documento."); }
     finally { setDriveBusy(false); }
@@ -132,7 +132,7 @@ export default function Documentos() {
       }));
       setDriveReload((v) => v + 1);
       retry((v) => v + 1);
-    } catch (e) { setDriveError(e.message || "No pudimos sincronizar esta carpeta de Drive."); }
+    } catch (e) { setDriveError(e.message || "No pudimos revisar esta carpeta."); }
     finally { setDriveBusy(false); }
   }
   return (
@@ -149,7 +149,7 @@ export default function Documentos() {
         <summary>{uiText("C\xF3mo usa Nori tus documentos")}</summary>
         <p>
           {uiText(
-            "Al responder una consulta, Nori puede compartir partes de los documentos aprobados con Groq, el servicio que genera sus respuestas. Se respetan los permisos de tu empresa. Las respuestas no certifican la seguridad de los materiales y deben revisarse antes de tomar decisiones.",
+            "Al responder una consulta, Nori puede utilizar partes de documentos aprobados para preparar su respuesta. Solo consulta información autorizada para tu ámbito. Sus respuestas no certifican la seguridad de los materiales y deben revisarse antes de tomar decisiones.",
           )}
         </p>
       </details>
@@ -188,12 +188,12 @@ export default function Documentos() {
       </p>
       {canUseDrive && (
         <details className="documents-drive">
-          <summary>{uiText("Google Drive para documentos de Nori")}</summary>
-          <p>{uiText("Google Drive es la biblioteca original. El backend usa una cuenta de servicio de solo lectura para sincronizar metadatos y leer los archivos autorizados. Los documentos nuevos o modificados se registran como borradores; deben revisarse y aprobarse antes de indexarse para Nori. No se escribe ni elimina nada en Drive.")}</p>
+          <summary>{uiText("Biblioteca documental")}</summary>
+          <p>{uiText("Los archivos de la carpeta autorizada son el origen de estos documentos. Los archivos nuevos o modificados se registran como borradores y deben revisarse antes de que Nori los consulte. La aplicación conserva una copia de trabajo y no modifica los originales.")}</p>
           {driveError && <p role="alert" className="form-error">{uiText(driveError)}</p>}
           {driveNotice && <p role="status" className="documents-notice">{uiText(driveNotice)}</p>}
           <p className="documents-drive-status" role="status">
-            {driveStatus ? `${uiText("Cuenta de servicio")}: ${driveStatus.configurado ? (driveStatus.cuenta_servicio || uiText("configurada")) : uiText("no configurada")} · ${uiText("Carpeta de este ámbito")}: ${driveStatus.carpeta_configurada ? uiText("asignada") : uiText("sin asignar")}${driveStatus.ultima_sincronizacion ? ` · ${uiText("Última sincronización")}: ${new Date(driveStatus.ultima_sincronizacion).toLocaleString()}` : ""}` : uiText("Consultando estado de Drive…")}
+            {driveStatus ? `${uiText("Biblioteca")}: ${driveStatus.configurado ? uiText("disponible") : uiText("no disponible")} · ${uiText("Carpeta de este ámbito")}: ${driveStatus.carpeta_configurada ? uiText("asignada") : uiText("sin asignar")}${driveStatus.ultima_sincronizacion ? ` · ${uiText("Última revisión")}: ${new Date(driveStatus.ultima_sincronizacion).toLocaleString()}` : ""}` : uiText("Consultando estado de la biblioteca…")}
           </p>
           {isPlatformAdmin && (
             <div className="documents-drive-admin">
@@ -204,18 +204,18 @@ export default function Documentos() {
                     {driveCompanies.map((company) => <option key={company.id} value={company.id}>{uiText("Carpeta privada de")}: {company.nombre}</option>)}
                   </select>
                 </label>
-                <label>{uiText("ID de carpeta de Google Drive")}
+                <label>{uiText("Identificador de carpeta")}
                   <input value={driveFolder} onChange={(e) => setDriveFolder(e.target.value)} minLength={10} maxLength={100} required autoComplete="off" />
                 </label>
-                <p>{uiText("Compartí esta carpeta de Drive con el correo de cuenta de servicio indicado, como Lector. La administración de plataforma asigna una carpeta a cada ámbito; la aplicación limita el listado al ámbito de la sesión.")}</p>
+                <p>{uiText("Compartí la carpeta con el acceso de lectura autorizado. La administración de plataforma asigna una carpeta a cada ámbito y solo muestra los documentos permitidos para la sesión.")}</p>
                 <button type="submit" className="button button--primary" disabled={driveBusy || !driveStatus?.configurado}>{driveBusy ? uiText("Guardando…") : uiText("Verificar y asignar carpeta")}</button>
               </form>
             </div>
           )}
           {((session.empresa && ambit === "empresa") || (isPlatformAdmin && ambit === "plataforma")) && driveStatus?.configurado && driveStatus?.carpeta_configurada && (
             <div className="documents-drive-import">
-              <h2>{uiText("Sincronizar documentos desde Drive")}</h2>
-              <p>{uiText("La sincronización revisa archivos nuevos, cambios y eliminaciones. Un cambio o retiro invalida la versión anterior; las versiones nuevas requieren aprobación antes de volver al índice.")}</p>
+              <h2>{uiText("Revisar documentos de la carpeta")}</h2>
+              <p>{uiText("La revisión detecta archivos nuevos, cambios y retiros. Las versiones nuevas requieren aprobación antes de que Nori pueda consultarlas.")}</p>
               <button type="button" className="button button--primary" disabled={driveBusy} onClick={syncDrive}>{driveBusy ? uiText("Sincronizando…") : uiText("Sincronizar ahora")}</button>
               {driveFiles.length ? (
                 <form className="identity-form" onSubmit={importDriveFile}>
@@ -238,12 +238,12 @@ export default function Documentos() {
                       {isPlatformAdmin && <option value="politica">{uiText("Política")}</option>}
                     </select>
                   </label>
-                  <button type="submit" className="button button--primary" disabled={driveBusy || !driveFileId}>{driveBusy ? uiText("Leyendo Drive…") : uiText("Agregar al índice como borrador")}</button>
+                  <button type="submit" className="button button--primary" disabled={driveBusy || !driveFileId}>{driveBusy ? uiText("Leyendo archivo…") : uiText("Agregar como borrador")}</button>
                 </form>
               ) : <p>{uiText("Sincronizá la carpeta para detectar archivos PDF, Word, texto o Documentos de Google.")}</p>}
             </div>
           )}
-          {!isPlatformAdmin && session.empresa && !driveStatus?.carpeta_configurada && <p>{uiText("La administración de plataforma todavía no asignó una carpeta de Drive para esta empresa.")}</p>}
+          {!isPlatformAdmin && session.empresa && !driveStatus?.carpeta_configurada && <p>{uiText("La administración de plataforma todavía no asignó una carpeta para esta empresa.")}</p>}
         </details>
       )}
       {error && (

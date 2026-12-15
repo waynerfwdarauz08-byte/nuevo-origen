@@ -139,7 +139,7 @@ function DeliveryForm({ agreement, onSave, busy }) {
                   </label>
                   <p>
                     {uiText(
-                      "La masa la calcula el servidor y se conserva como estimada.",
+                      "La masa se calcula como una estimación.",
                     )}
                   </p>
                 </>

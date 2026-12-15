@@ -111,6 +111,8 @@
     .nori-suggestion,
     .nori-source,
     .notification-list li,
+    .notification-body,
+    .profile-google-settings,
     .support-message,
     .sample-card__footer
   ) {
@@ -118,6 +120,10 @@
   background: #18231c;
   border-color: #697b6c;
 }
+:root[data-theme="dark"] .notification-state { background: #4a3527; color: #ffe0bd; }
+:root[data-theme="dark"] .notification-state.is-read { background: #293d30; color: #c5dfbc; }
+:root[data-theme="dark"] .accessibility-group { background: #1d2c22; border-color: #53695a; color: #e0eadf; }
+:root[data-theme="dark"] .profile-google-settings { color: #e0eadf; }
 :root[data-theme="dark"] :is(input, textarea)::placeholder {
   color: #a9b9ab;
 }

@@ -45,8 +45,14 @@ export default function GoogleAccount() {
       </div>
     ) : null;
   return (
-    <section className="identity-card identity-form">
-      <h2>{uiText("Acceso con Google")}</h2>
+    <details className="identity-card identity-form profile-google-settings">
+      <summary>
+        <span>{uiText("Acceso con Google")}</span>
+        <span className="profile-google-status">
+          {linked ? uiText("Vinculado") : uiText("Disponible")}
+        </span>
+      </summary>
+      <div className="profile-google-content">
       <p>
         {uiText(
           linked
@@ -125,6 +131,7 @@ export default function GoogleAccount() {
       )}
       {error && <p role="alert">{uiText(error)}</p>}
       {notice && <p role="status">{uiText(notice)}</p>}
-    </section>
+      </div>
+    </details>
   );
 }

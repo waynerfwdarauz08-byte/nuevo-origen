@@ -161,7 +161,7 @@ export default function Estadisticas() {
         <p>{uiText(company ? "Resumen de las publicaciones y operaciones de tu empresa." : "Resumen agregado de la actividad de Nuevo Origen, sin datos privados de empresas.")}</p>
       </header>
       {error && <div role="alert"><p>{uiText(error)}</p><button className="button secondary" onClick={() => retry((value) => value + 1)}>{uiText("Reintentar")}</button></div>}
-      {!data && !error && <p role="status">{uiText("Calculando estad\u00edsticas desde PostgreSQL\u2026")}</p>}
+      {!data && !error && <p role="status">{uiText("Calculando estad\u00edsticas\u2026")}</p>}
       {data && <>
         <div className="statistics-cards">{cards.map((card) => <article className="statistics-card" key={card.label}><span>{uiText(card.label)}</span><strong>{number(card.value)}</strong></article>)}</div>
         <p className="statistics-criterion">{uiText(data.criterio)}</p>

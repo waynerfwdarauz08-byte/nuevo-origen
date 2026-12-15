@@ -286,7 +286,7 @@ export default function MaterialFormulario({ kind }) {
             <p>
               {uiText("Estado:") + " "}
               <strong>{row.estado}</strong>
-              {uiText(". Los cambios se validan en el servidor.")}
+              {uiText(". Revisá los datos antes de guardar los cambios.")}
             </p>
           )}
           {!category && data.categoria_id && (

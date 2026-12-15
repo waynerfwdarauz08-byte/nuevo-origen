@@ -2520,3 +2520,26 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] Corregido el apilado móvil de Soporte y Privacidad y derechos; ajustado el contraste de las gráficas en tema oscuro y el formato numérico al idioma activo.
 - [x] `frontend/npm run build`: compilación de Vite completada correctamente.
 - [ ] Revisión visual manual pendiente en sesiones reales, modo oscuro y anchos de 360, 768 y 1440 px; esta compilación no demuestra que todos los recorridos visuales estén correctos.
+
+## Ajustes de interfaz y seguridad visual — 2026-12-14
+
+- [x] La vista de Auditoría tolera registros parciales, omite el detalle estructurado interno y muestra datos legibles.
+- [x] El perfil agrupa el estado de sesión, pliega la configuración de acceso y las aceptaciones; se ordenaron Notificaciones y Accesibilidad.
+- [x] Se retiraron de los textos visibles menciones a base de datos, API, servidor y proveedor de IA; los avisos legales de terceros se conservan en las políticas.
+- [x] `frontend/npm run build`: compilación correcta.
+- [ ] Falta confirmar estas vistas manualmente en navegador y en producción; no se han desplegado estos ajustes.
+
+## Quitar productos ilustrativos de la portada — 2026-12-14
+
+- Se retiraron las seis tarjetas con materiales y empresas ficticias de la portada.
+- La sección conserva un acceso al catálogo real y aclara que allí están las ofertas vigentes.
+- No se modificaron registros de empresas, ofertas ni datos de Supabase.
+- Pendiente revisar visualmente la portada desplegada.
+
+## Pulido visual de portada y estadisticas — 2026-12-14
+
+- Las tarjetas de ofertas reales ahora mantienen imagen, datos y accion alineados; los estados de carga, error y catalogo vacio tienen presentacion propia.
+- Se unifico el tratamiento de enlaces para volver al espacio y al catalogo, con foco de teclado y tema oscuro.
+- La actividad mensual usa nombres cortos de mes y cifras legibles; en pantallas estrechas se organiza en tres columnas.
+- `frontend/npm run build`: compilacion correcta. `git diff --check`: sin errores de espacios.
+- Pendiente comprobar visualmente en navegador a 360, 768 y 1440 px, en modo claro/oscuro y con teclado. No se afirma una revision manual de navegador.

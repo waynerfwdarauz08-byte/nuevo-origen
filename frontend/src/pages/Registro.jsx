@@ -92,7 +92,7 @@ export default function Registro({
       setError(
         e.status
           ? e.message
-          : "No pudimos contactar con el servidor. Intentá de nuevo.",
+          : "No pudimos completar el registro ahora. Intentá de nuevo.",
       );
     } finally {
       setBusy(false);

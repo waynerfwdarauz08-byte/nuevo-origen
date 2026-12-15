@@ -22,7 +22,7 @@ export default function Notifications() {
   function positionPanel() {
     const rect = trigger.current?.getBoundingClientRect();
     if (!rect) return;
-    const width = Math.min(420, window.innerWidth - 24);
+    const width = Math.min(460, window.innerWidth - 24);
     const top = Math.max(
       12,
       Math.min(rect.bottom + 12, window.innerHeight - 100),
@@ -122,6 +122,9 @@ export default function Notifications() {
   }
   if (!session) return null;
   const count = data?.no_leidas || 0;
+  const notices = Array.isArray(data?.avisos)
+    ? data.avisos.filter(Boolean)
+    : [];
   const close = () => {
     dialog.current.hidePopover();
     trigger.current?.focus();
@@ -206,31 +209,37 @@ export default function Notifications() {
           <p role="status">{uiText("Cargando notificaciones\u2026")}</p>
         )}
         <ul className="notification-list">
-          {data?.avisos.map((n) => (
-            <li key={n.id} className={n.estado !== "leida" ? "is-unread" : ""}>
-              <h3>{n.aviso_plataforma?.titulo || notificationTitle(n.tipo)}</h3>
-              {n.aviso_plataforma && (
-                <>
-                  <p>{uiText("Aviso de Nuevo Origen")}</p>
-                  <p className="notification-message">
-                    {n.aviso_plataforma.mensaje}
+          {notices.map((n, index) => (
+            <li key={n.id ?? index} className={n.estado !== "leida" ? "is-unread" : ""}>
+              <div className="notification-card-heading">
+                <div>
+                  <p className="notification-kind">
+                    {n.aviso_plataforma
+                      ? uiText("Aviso general")
+                      : notificationTitle(n.tipo)}
                   </p>
+                  <h3>{n.aviso_plataforma?.titulo || notificationTitle(n.tipo)}</h3>
+                </div>
+                <span className={"notification-state" + (n.estado === "leida" ? " is-read" : "") }>
+                  {n.estado === "leida" ? uiText("Leída") : uiText("Nueva")}
+                </span>
+              </div>
+              {n.aviso_plataforma && (
+                <details className="notification-body">
+                  <summary>{uiText("Leer aviso")}</summary>
+                  <p className="notification-message">{n.aviso_plataforma.mensaje}</p>
                   {n.aviso_plataforma.vence_en && (
-                    <p>
-                      {uiText("Disponible hasta:")}{" "}
-                      {new Date(n.aviso_plataforma.vence_en).toLocaleString(
-                        dateLocale(),
-                      )}
+                    <p className="notification-expiry">
+                      {uiText("Disponible hasta:")} {new Date(n.aviso_plataforma.vence_en).toLocaleString(dateLocale())}
                     </p>
                   )}
-                </>
+                </details>
               )}
-              <time dateTime={n.creada_en}>
-                {new Date(n.creada_en).toLocaleString(dateLocale())}
+              <time dateTime={n.creada_en || undefined}>
+                {n.creada_en && Number.isFinite(Date.parse(n.creada_en))
+                  ? new Date(n.creada_en).toLocaleString(dateLocale())
+                  : uiText("Fecha no disponible")}
               </time>
-              <p>
-                {n.estado === "leida" ? uiText("Le\xEDda") : uiText("Sin leer")}
-              </p>
               <div className="utility-actions">
                 {!n.aviso_plataforma && (
                   <Link to={n.ruta} onClick={close}>
@@ -239,16 +248,14 @@ export default function Notifications() {
                 )}
                 {n.estado !== "leida" && (
                   <button disabled={Boolean(busy)} onClick={() => read(n.id)}>
-                    {busy === n.id
-                      ? uiText("Guardando\u2026")
-                      : uiText("Marcar como le\xEDda")}
+                    {busy === n.id ? uiText("Guardando\u2026") : uiText("Marcar como le\xEDda")}
                   </button>
                 )}
               </div>
             </li>
           ))}
         </ul>
-        {data && !data.total && (
+        {data && !notices.length && (
           <p>{uiText("No ten\xE9s notificaciones todav\xEDa.")}</p>
         )}
         {data && data.paginas > 1 && (

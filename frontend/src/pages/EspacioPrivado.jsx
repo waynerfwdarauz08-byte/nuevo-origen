@@ -90,7 +90,6 @@ export default function EspacioPrivado() {
             <p>{uiText("Tu sesi\xF3n vence el")} {new Date(session.vence_en).toLocaleString(dateLocale(), { timeZone: "America/Costa_Rica" })} {uiText("(Costa Rica).")}</p>
           </details>
         </div>
-        <GoogleAccount key={session.usuario.id} />
       </div>
       {error && (
         <div role="alert">
@@ -133,7 +132,8 @@ export default function EspacioPrivado() {
             <button className="button" disabled={busy}>
               {uiText("Guardar mi perfil")}
             </button>
-            <h3>{uiText("Aceptaciones registradas")}</h3>
+            <details className="profile-acceptances">
+              <summary>{uiText("Aceptaciones registradas")}</summary>
             {account.aceptaciones.map((a) => (
               <p className="presentation-note" key={a.tipo}>
                 {a.tipo}: {a.version} ·{" "}
@@ -143,6 +143,7 @@ export default function EspacioPrivado() {
                 {uiText("\xB7 documento en borrador.")}
               </p>
             ))}
+            </details>
           </form>
           {company && (
             <form
@@ -203,6 +204,7 @@ export default function EspacioPrivado() {
           )}
         </div>
       )}
+      <GoogleAccount key={session.usuario.id} />
     </section>
   );
 }

@@ -103,6 +103,7 @@ export default function Accessibility() {
         aria-labelledby="accessibility-title"
         onClose={() => {
           setOpen(false);
+          trigger.current?.focus();
         }}
       >
         <div className="utility-dialog__heading">
@@ -173,7 +174,7 @@ export default function Accessibility() {
             )}
           </p>
         </fieldset>
-        <fieldset className="accessibility-group">
+        <fieldset className="accessibility-group accessibility-group--visual">
           <legend>{uiText("Ayudas visuales")}</legend>
           <label htmlFor="accessibility-vision-profile">
             {uiText("Perfil de visión del color")}
