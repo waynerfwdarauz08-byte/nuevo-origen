@@ -89,7 +89,8 @@ function createTools(m) {
       selected === "AG-05" &&
       /etapas?.{0,100}(oferta|publicar).{0,140}(aprovechamiento|uso confirmado)|(?:desde|recorrido).{0,100}(publicar|publicacion).{0,100}oferta.{0,120}(confirmar|aprovechamiento|entrega)|oferta.{0,100}(hasta|a).{0,100}(confirmar|aprovechamiento)/.test(question);
     const useGuides = selected === "AG-02" && Boolean(input.oferta_id) && /ideas.*(uso|aprovech)|alternativa.*uso|para que.*(sirve|us)|que.*hacer.*(material|madera|carton|tela)|usos.*material|aprovechar.*material|verificaciones.*aprovechar/.test(question);
-    let privacyPolicyMissing = false;
+    let privacyPolicyMissing = false,
+      privacyPolicyReply = null;
     if (["AG-05"].includes(selected) || useGuides) {
       const documents = require("../documents.service").createDocumentsService(
         m,
@@ -110,8 +111,17 @@ function createTools(m) {
         embeddingCache,
         focus,
       );
+      if (privacyPolicyQuery && !sources.some((s) => s.id.startsWith("fragmento:"))) {
+        const policy = await m.Politica.findOne({
+          where: { tipo: "privacidad", vigente: true, estado: "publicada" },
+          order: [["id", "DESC"]],
+        });
+        privacyPolicyReply = require("./technical-claims").publishedPrivacyPolicyReply(policy);
+        if (privacyPolicyReply?.source) sources = [privacyPolicyReply.source];
+      }
       privacyPolicyMissing =
         privacyPolicyQuery &&
+        !privacyPolicyReply &&
         !sources.some((s) => s.id.startsWith("fragmento:"));
       if (useGuides) {
         if (!input.oferta_id)
@@ -188,7 +198,14 @@ function createTools(m) {
       ({ sources, extra } = await require("./ag11.service")(
         m, { source }, auth, input,
       ));
-    return { selected, sources, extra, privacyPolicyMissing, lifecycleQuery };
+    return {
+      selected,
+      sources,
+      extra,
+      privacyPolicyMissing,
+      privacyPolicyReply,
+      lifecycleQuery,
+    };
   }
   return { prepare };
 }

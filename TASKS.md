@@ -20,6 +20,22 @@
 - [ ] Falta repetir las dos preguntas en producción con la guía global y la
   política de privacidad aprobadas y vigentes; no desplegado en esta corrección.
 
+## Ajuste tras repetir las consultas en producción — 2026-12-15
+
+- [x] La prueba confirmó que las guías globales productivas están separadas:
+  publicación/revisión y recepción/entrega. El guard anterior exigía una única
+  frase de una guía general que no estaba en ese corpus y por eso se abstuvo.
+- [x] La respuesta de etapas ahora combina evidencia de publicación, propuesta,
+  aceptación bilateral, entrega/recepción y confirmación de uso. Cita cada
+  fragmento de guía que respalda el recorrido y se abstiene si falta una etapa.
+- [x] La consulta de privacidad confirmó que la política sí está publicada en
+  la plataforma, aunque no en el corpus Drive. Si Drive no la contiene, Nori
+  consulta solo la fila global vigente con estado publicada en PostgreSQL y cita
+  la ventana pública de privacidad. Si no existen ambas fuentes, se abstiene.
+- [ ] Falta repetir estas respuestas en producción después de publicar la nueva
+  corrección. Las pruebas locales no consultan los registros de Supabase ni
+  sustituyen la verificación con la cuenta de administración.
+
 ## Presentación de políticas oficiales — 2026-12-15
 
 - [x] El responsable confirmó la aprobación formal de las políticas. El Centro

@@ -8,6 +8,7 @@ const {
   unsupportedMaterialUseReply,
   publishedMaterialDeclarationReply,
   operationalLifecycleReply,
+  publishedPrivacyPolicyReply,
 } = require("../src/services/agents/technical-claims");
 const sources = [
   {
@@ -49,14 +50,30 @@ test("the lifecycle answer is grounded in the global guide and abstains without 
     id: "fragmento:42",
     alcance: "plataforma",
     categoria: "guia",
+    titulo: "Guía de publicación y revisión · v1.0 · Fragmento 1",
     datos: {
-      texto:
-        "El recorrido de referencia comienza con una oferta o una necesidad, continúa con una evaluación entre las partes y puede derivar en una solicitud, una propuesta, un acuerdo, una entrega y una confirmación del uso.",
+      texto: "Una oferta comunica la disponibilidad declarada del material. La publicación no constituye por sí sola un acuerdo definitivo.",
     },
   };
-  const grounded = operationalLifecycleReply([source]);
-  assert.match(grounded.respuesta, /propuesta.*acuerdo.*entrega.*confirmar el uso/i);
-  assert.deepEqual(grounded.fuentes, ["fragmento:42"]);
+  const negotiationAndDelivery = {
+    ...source,
+    id: "fragmento:43",
+    titulo: "Recepción, entrega y discrepancias · v1.0 · Fragmento 1",
+    datos: {
+      texto: "Una propuesta no aceptada no reserva material. Un acuerdo aceptado expresamente por ambas empresas define qué se espera. La parte que entrega registra la entrega; la receptora confirma recepción o informa discrepancia.",
+    },
+  };
+  const use = {
+    ...negotiationAndDelivery,
+    id: "fragmento:44",
+    titulo: "Recepción, entrega y discrepancias · v1.0 · Fragmento 4",
+    datos: {
+      texto: "La confirmación del aprovechamiento requiere definir la cantidad usada, unidad, destino general y evidencia. La entrega no se debe inferir como aprovechamiento confirmado.",
+    },
+  };
+  const grounded = operationalLifecycleReply([source, negotiationAndDelivery, use]);
+  assert.match(grounded.respuesta, /propuesta.*acuerdo.*entrega.*recepci[oó]n.*aprovechamiento/i);
+  assert.deepEqual(grounded.fuentes, ["fragmento:42", "fragmento:43", "fragmento:44"]);
 
   const incomplete = operationalLifecycleReply([{
     ...source,
@@ -71,6 +88,32 @@ test("the lifecycle answer is grounded in the global guide and abstains without 
   }]);
   assert.deepEqual(privateSource.fuentes, []);
   assert.match(privateSource.respuesta, /no puedo enumerar con seguridad/i);
+});
+
+test("the current published privacy policy supplies its own data and purpose sections", () => {
+  const reply = publishedPrivacyPolicyReply({
+    id: 15,
+    tipo: "privacidad",
+    version: "v4",
+    vigente: true,
+    estado: "publicada",
+    contenido: "# Privacidad\n\n## 2. Categorías de datos\n\nPodemos tratar identidad, correo y sesiones para operar la cuenta.\n\n## 4. Finalidades\n\nTratamos los datos para proteger cuentas y administrar empresas.\n",
+  });
+  assert.match(reply.respuesta, /identidad, correo y sesiones/);
+  assert.match(reply.respuesta, /proteger cuentas y administrar empresas/);
+  assert.deepEqual(reply.fuentes, ["politica:15"]);
+  assert.equal(reply.source.ruta, "/politicas/privacidad");
+  assert.equal(
+    publishedPrivacyPolicyReply({
+      id: 15,
+      tipo: "privacidad",
+      version: "v4",
+      vigente: false,
+      estado: "publicada",
+      contenido: "Contenido no vigente",
+    }),
+    null,
+  );
 });
 test("Una obligación técnica solo se admite como texto exacto de una fuente recuperada", () => {
   const text = "El proceso requiere un ensayo de laboratorio";

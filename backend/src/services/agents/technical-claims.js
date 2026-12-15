@@ -133,35 +133,56 @@ function operationalLifecycleReply(sources) {
       source.alcance === "plataforma" &&
       source.categoria === "guia",
   );
-  const text = guides.map((source) => normalize(source.datos?.texto || "")).join(" ");
-  const required = [
-    "recorrido de referencia",
-    "oferta o una necesidad",
-    "evaluacion entre las partes",
-    "solicitud",
-    "propuesta",
-    "acuerdo",
-    "entrega",
-    "confirmacion del uso",
+  const content = guides.map((source) => ({
+    source,
+    text: normalize(source.datos?.texto || ""),
+  }));
+  const publication = content.filter(({ source, text }) =>
+    /publicacion|publicar/.test(normalize(source.titulo)) &&
+    /oferta/.test(text),
+  );
+  const negotiation = content.filter(({ text }) =>
+    /propuesta/.test(text) && /acuerdo/.test(text),
+  );
+  const explicitAcceptance = content.filter(({ text }) =>
+    /acuerdo aceptado.{0,100}(ambas empresas|ambas partes)|aceptacion explicita|aceptacion bilateral/.test(
+      text,
+    ),
+  );
+  const delivery = content.filter(({ text }) =>
+    /entrega/.test(text) && /recepcion|receptora|receptor/.test(text),
+  );
+  const useConfirmation = content.filter(({ text }) =>
+    /aprovechamiento/.test(text) &&
+    /confirmacion/.test(text) &&
+    /evidencia|sustent/.test(text),
+  );
+  const complete =
+    publication.length > 0 &&
+    negotiation.length > 0 &&
+    explicitAcceptance.length > 0 &&
+    delivery.length > 0 &&
+    useConfirmation.length > 0;
+  const used = [
+    ...new Map(
+      [
+        ...publication,
+        ...negotiation,
+        ...explicitAcceptance,
+        ...delivery,
+        ...useConfirmation,
+      ].map(
+        ({ source }) => [source.id, source],
+      ),
+    ).values(),
   ];
-  const complete = required.every((phrase) => text.includes(phrase));
-  const used = complete
-    ? guides.filter((source) => {
-        const fragment = normalize(source.datos?.texto || "");
-        return required.some((phrase) => fragment.includes(phrase));
-      })
-    : guides.filter((source) =>
-        /recorrido|oferta|solicitud|propuesta|acuerdo|entrega|confirmacion/.test(
-          normalize(source.datos?.texto || ""),
-        ),
-      );
   if (complete) {
     return {
       respuesta:
-        "Según la guía global, el recorrido es: publicar o registrar una oferta o necesidad; revisar la posible coincidencia entre las partes; conversar y definir una propuesta; aceptar expresamente y registrar el acuerdo; coordinar y registrar la entrega; y confirmar el uso con datos que respalden el resultado. Publicar una oferta o firmar un acuerdo, por sí solos, no confirma el aprovechamiento.",
+        "Según las guías globales, las etapas son: 1) publicar la oferta con los datos declarados del material; 2) conversar y definir una propuesta entre las empresas; 3) aceptar expresamente y registrar el acuerdo; 4) registrar la entrega y confirmar la recepción o informar una discrepancia; y 5) confirmar por separado el aprovechamiento con la cantidad usada, su unidad, destino general y evidencia. La publicación, la firma del acuerdo o la recepción por sí solas no confirman el uso.",
       fuentes: used.map((source) => source.id),
       limitaciones: [
-        "Los pasos concretos dependen de los datos y estados registrados para cada operación.",
+        "Las condiciones y los estados concretos dependen del acuerdo y de los registros de cada operación.",
       ],
     };
   }
@@ -172,6 +193,47 @@ function operationalLifecycleReply(sources) {
     limitaciones: ["La evidencia recuperada no cubre todas las etapas."],
   };
 }
+function publishedPrivacyPolicyReply(policy) {
+  if (
+    !policy ||
+    policy.tipo !== "privacidad" ||
+    policy.estado !== "publicada" ||
+    policy.vigente !== true
+  )
+    return null;
+  const section = (pattern) => {
+    const headings = String(policy.contenido || "").split(/(?=^#{1,6}\s)/m);
+    const block = headings.find((part) => pattern.test(normalize(part.split(/\r?\n/, 1)[0] || "")));
+    if (!block) return "";
+    return block
+      .split(/\r?\n\s*\r?\n/)
+      .slice(1)
+      .map((paragraph) => paragraph.replace(/^#{1,6}\s.*$/gm, "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)[0] || "";
+  };
+  const categories = section(/categorias? de datos/);
+  const purposes = section(/finalidades/);
+  if (!categories || !purposes) return null;
+  const sourceId = `politica:${policy.id}`;
+  return {
+    respuesta:
+      `La política de privacidad vigente (${policy.version}) indica que se tratan estos datos: «${categories}» Finalidades: «${purposes}»`,
+    fuentes: [sourceId],
+    limitaciones: [
+      "La respuesta resume únicamente las secciones de categorías de datos y finalidades de la política vigente.",
+    ],
+    source: {
+      id: sourceId,
+      titulo: `Política de privacidad · ${policy.version}`,
+      ruta: "/politicas/privacidad",
+      alcance: "plataforma",
+      categoria: "politica",
+      version: policy.version,
+      seccion: "Categorías de datos y finalidades",
+      datos: { texto: `${categories}\n\n${purposes}`, alcance: "plataforma", categoria: "politica" },
+    },
+  };
+}
 module.exports = {
   valid,
   validMaterialRecommendations,
@@ -180,4 +242,5 @@ module.exports = {
   unsupportedMaterialUseReply,
   publishedMaterialDeclarationReply,
   operationalLifecycleReply,
+  publishedPrivacyPolicyReply,
 };

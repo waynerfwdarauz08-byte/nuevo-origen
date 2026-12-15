@@ -295,6 +295,18 @@ filtros globales/empresariales y respuesta respaldada del flujo operativo. Estas
 pruebas no consultaron Groq ni el corpus de Drive productivo y no sustituyen la
 repetición manual de las dos respuestas fallidas después del despliegue.
 
+### Repetición en producción y ajuste posterior — 2026-12-15
+
+| Consulta | Resultado observado en producción | Evaluación y ajuste local |
+| --- | --- | --- |
+| Etapas de oferta a aprovechamiento confirmado | Nori se abstuvo y citó la guía de publicación/revisión y fragmentos de recepción/entrega. | La abstención fue demasiado estricta: el backend exigía una expresión que no existe en estas guías separadas. Ahora combina evidencia de etapas entre ambas y solo contesta cuando están respaldadas. Pendiente repetir. |
+| Datos y finalidades de privacidad | Nori informó correctamente que la política global no estaba en el corpus Drive. | No inventó ni atribuyó datos a una guía. Como la plataforma publica la política desde PostgreSQL, el ajuste local usa la versión global vigente y publicada cuando Drive no la contiene; cita la política pública. Pendiente repetir. |
+
+La política usada por la respuesta debe continuar vigente y publicada en
+PostgreSQL. Esta regla no permite usar políticas empresariales privadas ni
+versiones retiradas. Las pruebas locales verifican filtros y respuesta con
+datos ficticios, no el contenido actual de Supabase.
+
 Corrección local posterior: la recuperación ahora combina similitud vectorial con
 coincidencias de título, sección y contenido, y da prioridad adicional a
 documentos de categoría política cuando se pregunta explícitamente por una

@@ -206,7 +206,7 @@ function createAgentsService(
             empresa_id: auth.company?.id || null,
             modelo: provider.status().modelo,
             version_prompt:
-            agent.version_prompt + "+20261215.1" + (chat ? "+nori-1" : ""),
+            agent.version_prompt + "+20261215.2" + (chat ? "+nori-1" : ""),
             clave_cliente,
             entrada_hash: ih,
             contexto_hash: ch,
@@ -338,6 +338,7 @@ function createAgentsService(
           : null;
         const result =
           privacyPolicyMissingReply ||
+          prepared.privacyPolicyReply ||
           lifecycleReply ||
           useBoundary ||
           publicationPolicyReply ||
@@ -376,12 +377,16 @@ function createAgentsService(
           throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
         if (
           !sourceFreeAbstention &&
+          !prepared.privacyPolicyReply &&
           (prepared.selected === "AG-05" || prepared.extra.recuperacion) &&
-          !result.fuentes.some((id) => id.startsWith("fragmento:"))
+          !result.fuentes.some(
+            (id) => id.startsWith("fragmento:") || id.startsWith("politica:"),
+          )
         )
           throw Object.assign(new Error(), { code: "AI_RESPONSE_INVALID" });
         if (
           !sourceFreeAbstention &&
+          !prepared.privacyPolicyReply &&
           (prepared.selected === "AG-05" || prepared.extra.recuperacion) &&
           !require("./agents/technical-claims").valid(
             result.respuesta + "\n" + result.limitaciones.join("\n"),
