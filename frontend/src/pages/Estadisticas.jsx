@@ -14,6 +14,7 @@ const colors = [
   "var(--chart-color-4)", "var(--chart-color-5)", "var(--chart-color-6)",
 ];
 const number = (value) => new Intl.NumberFormat(dateLocale()).format(value ?? 0);
+const percent = (value) => new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 1 }).format(value);
 
 function StateChart({ title, data }) {
   const total = data.reduce((sum, row) => sum + row.total, 0);
@@ -37,12 +38,39 @@ function StateChart({ title, data }) {
               <div className="statistics-bar-row" key={row.estado}>
                 <span><i className="statistics-state-key" style={{ "--chart-color": colors[index % colors.length] }} />{uiText(labels[row.estado] || row.estado.replaceAll("_", " "))}</span>
                 <div className="statistics-bar-track" aria-hidden="true"><i style={{ width: `${(row.total / max) * 100}%`, "--chart-color": colors[index % colors.length] }} /></div>
-                <strong>{number(row.total)}</strong>
+                <strong>{number(row.total)} <small>{total ? `${percent((row.total / total) * 100)}%` : "0%"}</small></strong>
               </div>
             ))}
           </div>
         </div>
       ) : <p>{uiText("Todav\u00eda no hay registros para este gr\u00e1fico.")}</p>}
+    </section>
+  );
+}
+
+function UsageChart({ data }) {
+  const deliveries = Number(data.entregas || 0);
+  const confirmed = Number(data.aprovechamientos || 0);
+  const pending = Math.max(0, deliveries - confirmed);
+  const percentage = deliveries ? Math.round((confirmed / deliveries) * 100) : 0;
+  const gradient = deliveries
+    ? `conic-gradient(var(--chart-color-3) 0 ${percentage}%, var(--chart-color-muted) ${percentage}% 100%)`
+    : "var(--chart-color-muted)";
+  return (
+    <section className="statistics-panel statistics-usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">{uiText("Confirmación de aprovechamiento")}</h2>
+      <p>{uiText("Proporción de entregas registradas cuyo aprovechamiento fue confirmado por ambas empresas.")}</p>
+      <div className="statistics-usage-layout">
+        <div className="statistics-donut statistics-usage-donut" role="img" aria-label={uiText(`${number(confirmed)} de ${number(deliveries)} entregas, ${percentage}% con aprovechamiento confirmado`)} style={{ background: gradient }}>
+          <span><strong>{deliveries ? `${percentage}%` : "—"}</strong><small>{uiText("confirmado")}</small></span>
+        </div>
+        <dl className="statistics-usage-legend">
+          <div><dt><i className="statistics-state-key" style={{ "--chart-color": "var(--chart-color-3)" }} />{uiText("Uso confirmado")}</dt><dd>{number(confirmed)}</dd></div>
+          <div><dt><i className="statistics-state-key" style={{ "--chart-color": "var(--chart-color-muted)" }} />{uiText("Sin confirmación de uso")}</dt><dd>{number(pending)}</dd></div>
+          <div><dt>{uiText("Entregas registradas")}</dt><dd>{number(deliveries)}</dd></div>
+        </dl>
+      </div>
+      {!deliveries && <p className="statistics-chart-empty">{uiText("Aún no hay entregas registradas para calcular esta proporción.")}</p>}
     </section>
   );
 }
@@ -129,6 +157,37 @@ function MonthlyChart({ data }) {
   );
 }
 
+function MonthlyLineChart({ data }) {
+  const parts = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "numeric", timeZone: "America/Costa_Rica" }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year").value);
+  const month = Number(parts.find((part) => part.type === "month").value) - 1;
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(Date.UTC(year, month - 5 + index, 1));
+    return { key: date.toISOString().slice(0, 7), label: new Intl.DateTimeFormat(dateLocale(), { month: "short", timeZone: "UTC" }).format(date), fullLabel: new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(date) };
+  });
+  const offers = new Map(data.ofertas.map((row) => [row.mes, row.total]));
+  const second = new Map(data.segundo.map((row) => [row.mes, row.total]));
+  const max = Math.max(1, ...months.flatMap(({ key }) => [offers.get(key) || 0, second.get(key) || 0]));
+  const points = (series) => months.map(({ key }, index) => ({ x: 34 + index * 106.4, y: 186 - ((series.get(key) || 0) / max) * 145 }));
+  const offerPoints = points(offers), secondPoints = points(second);
+  const secondLabel = data.segundo_tipo === "empresas" ? "Empresas activas registradas" : "Necesidades creadas";
+  return (
+    <section className="statistics-panel statistics-trend-line" aria-labelledby="trend-line-title">
+      <h2 id="trend-line-title">{uiText("Tendencia mensual")}</h2>
+      <p>{uiText("La línea muestra el ritmo de creación de registros, no la evolución de cantidades de material.")}</p>
+      <div className="statistics-legend"><span><i className="statistics-key statistics-key--offers" />{uiText("Ofertas creadas")}</span><span><i className="statistics-key statistics-key--second" />{uiText(secondLabel)}</span></div>
+      <svg className="statistics-line-chart" viewBox="0 0 600 220" role="img" aria-label={uiText("Tendencia lineal de los últimos seis meses; los valores exactos aparecen debajo.")}>
+        {[41, 77, 113, 149, 186].map((y) => <line key={y} x1="30" x2="570" y1={y} y2={y} className="statistics-grid-line" />)}
+        <polyline points={offerPoints.map((point) => `${point.x},${point.y}`).join(" ")} className="statistics-line statistics-line--offers" />
+        <polyline points={secondPoints.map((point) => `${point.x},${point.y}`).join(" ")} className="statistics-line statistics-line--second" />
+        {offerPoints.map((point, index) => <g key={months[index].key}><circle cx={point.x} cy={point.y} r="4" className="statistics-point statistics-point--offers" /><text x={point.x} y="212" textAnchor="middle">{months[index].label}</text></g>)}
+        {secondPoints.map((point, index) => <circle key={`second-${months[index].key}`} cx={point.x} cy={point.y} r="4" className="statistics-point statistics-point--second" />)}
+      </svg>
+      <div className="statistics-line-values">{months.map(({ key, fullLabel }) => <p key={key}><strong>{fullLabel}</strong><span>{uiText("Ofertas")}: {number(offers.get(key) || 0)} · {uiText(secondLabel)}: {number(second.get(key) || 0)}</span></p>)}</div>
+    </section>
+  );
+}
+
 export default function Estadisticas() {
   const { session } = useSession();
   const [data, setData] = useState(null);
@@ -170,7 +229,8 @@ export default function Estadisticas() {
           <MonthlyChart data={data.tendencia} />
         </div>
         <div className="statistics-chart-grid"><StateChart title={uiText("Ofertas por estado")} data={data.ofertas.estados} /><StateChart title={uiText("Necesidades por estado")} data={data.necesidades.estados} /></div>
-        <OperationsChart data={data.operaciones} />
+        <MonthlyLineChart data={data.tendencia} />
+        <div className="statistics-chart-grid"><UsageChart data={data.operaciones} /><OperationsChart data={data.operaciones} /></div>
         {company && <p><Link className="button secondary" to="/mi-espacio/indicadores">{uiText("Ver indicadores de aprovechamiento y seguimiento")}</Link></p>}
       </>}
     </section>

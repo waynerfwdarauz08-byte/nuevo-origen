@@ -2626,6 +2626,15 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - [x] `frontend/npm run build`: compilación correcta.
 - [ ] Confirmar manualmente el cierre en navegador móvil y escritorio después del despliegue.
 
+## Mejora visual del panel de estadisticas - 2026-12-15
+
+- Se agrego una grafica lineal mensual con valores exactos para ofertas y empresas activas/necesidades, junto con columnas agrupadas para alternar la lectura visual.
+- Los graficos de estados muestran conteos y porcentajes dentro de cada grupo.
+- Se agrego una dona para la proporcion de entregas con aprovechamiento confirmado por ambas empresas; muestra un estado vacio si aun no hay entregas.
+- El panel conserva cifras agregadas de PostgreSQL y aclara que no representan masa, pagos ni historial de eventos.
+- [x] `frontend/npm run build`: compilacion de Vite correcta.
+- [ ] Revisar visualmente en navegador en escritorio, movil y modo oscuro.
+
 ## Nori global privacy citation visibility — 2026-12-15
 
 - [x] Nori history now revalidates `politica:<id>` against the currently published global privacy policy. This lets the account owner view the cited answer without exposing withdrawn policies or company-private documents.
