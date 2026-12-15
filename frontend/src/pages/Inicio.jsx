@@ -238,6 +238,11 @@ export default function Inicio() {
           <div>
             <h2>{uiText("Materiales con nuevas posibilidades")}</h2>
             <p>{uiText("Consult\xE1 las ofertas vigentes en el cat\xE1logo.")}</p>
+            <p className="presentation-note">
+              {uiText(
+                "Podés explorar las fichas públicamente. Para enviar una solicitud, iniciá sesión.",
+              )}
+            </p>
           </div>
           <button className="text-button" onClick={explainCatalog}>
             {uiText("Ver cat\xE1logo completo")}

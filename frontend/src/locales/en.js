@@ -1,6 +1,7 @@
 // Traducciones de interfaz propias; contenidos empresariales conservan su idioma original.
 export default {
   "Consult\xE1 las ofertas vigentes en el cat\xE1logo.": "Browse current listings in the catalog.",
+  "Podés explorar las fichas públicamente. Para enviar una solicitud, iniciá sesión.": "You can browse listings publicly. Sign in to send a request.",
   "No pudimos cargar las ofertas disponibles.": "We could not load available listings.",
   "Cargando ofertas disponibles…": "Loading available listings…",
   "Aún no hay ofertas publicadas y disponibles.": "There are no published listings available yet.",
