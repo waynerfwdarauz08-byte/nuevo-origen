@@ -82,17 +82,37 @@ function createTools(m) {
     let sources = [],
       extra = {};
     const question = input.pregunta.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const privacyPolicyQuery =
+      selected === "AG-05" &&
+      /politica.{0,35}privacidad|privacidad.{0,35}politica/.test(question);
+    const lifecycleQuery =
+      selected === "AG-05" &&
+      /etapas?.{0,100}(oferta|publicar).{0,140}(aprovechamiento|uso confirmado)|(?:desde|recorrido).{0,100}(publicar|publicacion).{0,100}oferta.{0,120}(confirmar|aprovechamiento|entrega)|oferta.{0,100}(hasta|a).{0,100}(confirmar|aprovechamiento)/.test(question);
     const useGuides = selected === "AG-02" && Boolean(input.oferta_id) && /ideas.*(uso|aprovech)|alternativa.*uso|para que.*(sirve|us)|que.*hacer.*(material|madera|carton|tela)|usos.*material|aprovechar.*material|verificaciones.*aprovechar/.test(question);
+    let privacyPolicyMissing = false;
     if (["AG-05"].includes(selected) || useGuides) {
       const documents = require("../documents.service").createDocumentsService(
         m,
       );
+      const focus = privacyPolicyQuery
+        ? "privacidad"
+        : lifecycleQuery
+          ? "__guia_global__"
+          : undefined;
       sources = await documents.retrieve(
         auth,
         input.pregunta,
-        useGuides ? "guia" : undefined,
+        useGuides || lifecycleQuery
+          ? "guia"
+          : privacyPolicyQuery
+            ? "politica"
+            : undefined,
         embeddingCache,
+        focus,
       );
+      privacyPolicyMissing =
+        privacyPolicyQuery &&
+        !sources.some((s) => s.id.startsWith("fragmento:"));
       if (useGuides) {
         if (!input.oferta_id)
           fail(400, "AI_CONTEXT_REQUIRED", "Seleccioná una oferta propia.");
@@ -168,7 +188,7 @@ function createTools(m) {
       ({ sources, extra } = await require("./ag11.service")(
         m, { source }, auth, input,
       ));
-    return { selected, sources, extra };
+    return { selected, sources, extra, privacyPolicyMissing, lifecycleQuery };
   }
   return { prepare };
 }

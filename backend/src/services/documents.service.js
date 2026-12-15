@@ -425,7 +425,7 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
       await get(auth, fragment.documento_id, { vigente: true });
       return fragment;
     },
-    async retrieve(auth, question, category, embeddingCache) {
+    async retrieve(auth, question, category, embeddingCache, policyFocus) {
       const docs = await m.Documento.findAll({
         where: {
           ...scope(auth),
@@ -434,7 +434,21 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
         },
       });
       // Authorization precedes fragment loading and vector comparison.
-      const allowed = docs.filter((d) => readable(auth, d));
+      let allowed = docs.filter((d) => readable(auth, d));
+      if (policyFocus) {
+        const normalize = (value) => String(value || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+        allowed = allowed.filter(
+          (d) => {
+            if (d.empresa_id != null) return false;
+            if (policyFocus === "__guia_global__") return d.categoria === "guia";
+            return d.categoria === "politica" && normalize(d.titulo).includes(policyFocus);
+          },
+        );
+        if (!allowed.length) return [];
+      }
       if (!allowed.length)
         fail(
           503,
@@ -454,6 +468,7 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
           "AI_CORPUS_LIMIT",
           "El corpus supera el límite del índice local.",
         );
+      if (!fragments.length && policyFocus) return [];
       if (!fragments.length)
         fail(
           503,

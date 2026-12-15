@@ -126,6 +126,52 @@ function publishedMaterialDeclarationReply(question, sources) {
     ],
   };
 }
+function operationalLifecycleReply(sources) {
+  const guides = sources.filter(
+    (source) =>
+      source.id.startsWith("fragmento:") &&
+      source.alcance === "plataforma" &&
+      source.categoria === "guia",
+  );
+  const text = guides.map((source) => normalize(source.datos?.texto || "")).join(" ");
+  const required = [
+    "recorrido de referencia",
+    "oferta o una necesidad",
+    "evaluacion entre las partes",
+    "solicitud",
+    "propuesta",
+    "acuerdo",
+    "entrega",
+    "confirmacion del uso",
+  ];
+  const complete = required.every((phrase) => text.includes(phrase));
+  const used = complete
+    ? guides.filter((source) => {
+        const fragment = normalize(source.datos?.texto || "");
+        return required.some((phrase) => fragment.includes(phrase));
+      })
+    : guides.filter((source) =>
+        /recorrido|oferta|solicitud|propuesta|acuerdo|entrega|confirmacion/.test(
+          normalize(source.datos?.texto || ""),
+        ),
+      );
+  if (complete) {
+    return {
+      respuesta:
+        "Según la guía global, el recorrido es: publicar o registrar una oferta o necesidad; revisar la posible coincidencia entre las partes; conversar y definir una propuesta; aceptar expresamente y registrar el acuerdo; coordinar y registrar la entrega; y confirmar el uso con datos que respalden el resultado. Publicar una oferta o firmar un acuerdo, por sí solos, no confirma el aprovechamiento.",
+      fuentes: used.map((source) => source.id),
+      limitaciones: [
+        "Los pasos concretos dependen de los datos y estados registrados para cada operación.",
+      ],
+    };
+  }
+  return {
+    respuesta:
+      "No puedo enumerar con seguridad todas las etapas: los fragmentos globales recuperados no describen el recorrido completo desde la publicación hasta la confirmación del uso.",
+    fuentes: used.map((source) => source.id),
+    limitaciones: ["La evidencia recuperada no cubre todas las etapas."],
+  };
+}
 module.exports = {
   valid,
   validMaterialRecommendations,
@@ -133,4 +179,5 @@ module.exports = {
   hasExplicitMaterialUseEvidence,
   unsupportedMaterialUseReply,
   publishedMaterialDeclarationReply,
+  operationalLifecycleReply,
 };

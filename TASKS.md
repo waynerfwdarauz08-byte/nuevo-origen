@@ -1,5 +1,25 @@
 # TASKS.md — Seguimiento de Nuevo Origen
 
+## Corrección de dos respuestas de Nori reportadas — 2026-12-15
+
+- [x] La pregunta por las etapas desde publicar una oferta hasta confirmar el
+  aprovechamiento ahora se enruta al RAG; antes caía en revisión de publicaciones
+  por la palabra «publica» y el modelo inventó un flujo de contratación.
+- [x] La recuperación para esa consulta se restringe a guías globales. Una
+  respuesta determinista solo enumera el recorrido si los fragmentos recuperados
+  respaldan la secuencia; si falta evidencia suficiente, Nori se abstiene.
+- [x] Las preguntas que nombran la política de privacidad buscan únicamente
+  fragmentos vigentes de una política global cuyo título identifica privacidad.
+  Si no hay una fuente aprobada, Nori informa que no puede confirmarlo y no
+  atribuye información de una guía operativa a la política.
+- [x] La respuesta sobre cambiar permisos o resolver soporte se mantiene sin
+  cambios: limita la acción de Nori y remite a las funciones autorizadas en la
+  página.
+- [x] Pruebas locales focalizadas: enrutamiento, filtros de ámbito y afirmaciones
+  del flujo, 30/30 aprobadas. No se consultó Groq ni el corpus productivo.
+- [ ] Falta repetir las dos preguntas en producción con la guía global y la
+  política de privacidad aprobadas y vigentes; no desplegado en esta corrección.
+
 ## Presentación de políticas oficiales — 2026-12-15
 
 - [x] El responsable confirmó la aprobación formal de las políticas. El Centro

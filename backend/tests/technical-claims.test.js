@@ -7,6 +7,7 @@ const {
   hasExplicitMaterialUseEvidence,
   unsupportedMaterialUseReply,
   publishedMaterialDeclarationReply,
+  operationalLifecycleReply,
 } = require("../src/services/agents/technical-claims");
 const sources = [
   {
@@ -41,6 +42,35 @@ test("RAG no convierte ausencia de certificación en obligación inventada ni ga
     valid("La IA no puede garantizar seguridad ni aptitud.", sources),
     true,
   );
+});
+
+test("the lifecycle answer is grounded in the global guide and abstains without its complete sequence", () => {
+  const source = {
+    id: "fragmento:42",
+    alcance: "plataforma",
+    categoria: "guia",
+    datos: {
+      texto:
+        "El recorrido de referencia comienza con una oferta o una necesidad, continúa con una evaluación entre las partes y puede derivar en una solicitud, una propuesta, un acuerdo, una entrega y una confirmación del uso.",
+    },
+  };
+  const grounded = operationalLifecycleReply([source]);
+  assert.match(grounded.respuesta, /propuesta.*acuerdo.*entrega.*confirmar el uso/i);
+  assert.deepEqual(grounded.fuentes, ["fragmento:42"]);
+
+  const incomplete = operationalLifecycleReply([{
+    ...source,
+    datos: { texto: "Una oferta publicada puede recibir consultas." },
+  }]);
+  assert.match(incomplete.respuesta, /no puedo enumerar con seguridad/i);
+  assert.deepEqual(incomplete.fuentes, ["fragmento:42"]);
+
+  const privateSource = operationalLifecycleReply([{
+    ...source,
+    alcance: "empresa",
+  }]);
+  assert.deepEqual(privateSource.fuentes, []);
+  assert.match(privateSource.respuesta, /no puedo enumerar con seguridad/i);
 });
 test("Una obligación técnica solo se admite como texto exacto de una fuente recuperada", () => {
   const text = "El proceso requiere un ensayo de laboratorio";

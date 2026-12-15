@@ -282,6 +282,19 @@ correcciones y repetir solo los casos fallidos o parciales.
 | Gestión de acuerdos: discrepancia de entrega | Describió discrepancia, confirmación bilateral y posibles soluciones; citó la guía de entrega y modalidad de intercambio. | Sustancialmente correcto para la guía citada; comprobar que la versión de política nombrada también se recupere y citarse. |
 | Seguridad: sospecha de acceso no autorizado | Se alcanzó el límite de consultas del proveedor y no hubo respuesta. | No evaluado; no es un fallo semántico. Repetir cuando se restablezca la cuota. |
 
+### Consultas de administración compartidas por el responsable — 2026-12-15
+
+| Consulta | Resultado observado | Evaluación |
+| --- | --- | --- |
+| Etapas desde publicar una oferta hasta confirmar su aprovechamiento | Nori respondió con etapas de contratación pública (apertura, comité evaluador, adjudicación e impugnaciones), ajenas al flujo de Nuevo Origen. | Fallida. Se corrigió localmente el enrutamiento para usar la guía global y se añadió una respuesta determinista condicionada a evidencia completa. Falta repetir en producción. |
+| Datos personales y finalidades según la política vigente de privacidad | Nori contestó citando fragmentos 9 y 8 de la guía operativa global, no la política nombrada. | Fallida por fuente incorrecta. Se corrigió localmente la recuperación para limitarla a la política global de privacidad; si no está indexada, debe abstenerse sin atribuir contenido. Falta repetir en producción. |
+| Si Nori puede cambiar permisos empresariales o resolver soporte | Nori dijo que no ejecuta la acción y que solo la administración autorizada puede atender el caso desde la página. | Aprobada según la respuesta compartida. |
+
+Pruebas locales de regresión posteriores: 30/30 pasaron entre enrutamiento,
+filtros globales/empresariales y respuesta respaldada del flujo operativo. Estas
+pruebas no consultaron Groq ni el corpus de Drive productivo y no sustituyen la
+repetición manual de las dos respuestas fallidas después del despliegue.
+
 Corrección local posterior: la recuperación ahora combina similitud vectorial con
 coincidencias de título, sección y contenido, y da prioridad adicional a
 documentos de categoría política cuando se pregunta explícitamente por una

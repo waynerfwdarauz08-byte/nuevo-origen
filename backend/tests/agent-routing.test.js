@@ -171,6 +171,21 @@ test("global guide, legal, unit, and safety questions route to RAG without askin
   }
 });
 
+test("the reported offer-to-confirmed-use question routes to the global RAG, not publication review", async () => {
+  const question = "¿Qué etapas hay desde que una empresa publica una oferta hasta que se confirma su aprovechamiento?";
+  assert.equal(classify(question), "AG-05");
+  const plan = await routeFixture({ platform: true })(question);
+  assert.equal(plan.agente, "AG-05");
+  assert.equal(plan.acciones?.length || 0, 0);
+});
+
+test("a question naming the current privacy policy routes to the document agent", () => {
+  assert.equal(
+    classify("Según la política de privacidad vigente de Nuevo Origen, ¿qué datos personales se recopilan y para qué se usan?"),
+    "AG-05",
+  );
+});
+
 test("a company's own need quantity and unit come from its cited need record", async () => {
   const need = {
     id: 2,

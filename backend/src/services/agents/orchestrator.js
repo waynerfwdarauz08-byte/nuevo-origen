@@ -81,6 +81,10 @@ const rules = [
     "AG-05",
     /segun.{0,60}(guia|documento|politica|marco|manual)|(?:guia|documento|politica|marco|manual).{0,45}(dice|indica|establece|explica)|que ley costarricense|marco juridico|ley\s*(?:n\.?\s*)?8839|ley\s*(?:n\.?\s*)?8968|sumar?.{0,30}(kg|kilogram|pieza|unidad)|(?:kg|kilogram|pieza|unidad).{0,30}(sumar|mezclar)|aprovechable.{0,50}(certific|segur)|certificad.{0,50}aprovechable|puede nori.{0,70}(aceptar|publicar|modificar|confirmar|decidir)/,
   ],
+  [
+    "AG-05",
+    /etapas?.{0,100}(oferta|publicar).{0,140}(aprovechamiento|uso confirmado)|(?:desde|recorrido).{0,100}(publicar|publicacion).{0,100}oferta.{0,120}(confirmar|aprovechamiento|entrega)|oferta.{0,100}(hasta|a).{0,100}(confirmar|aprovechamiento)/,
+  ],
   ["AG-09", /administracion.*(plataforma|sitio)|estado.*plataforma|usuarios.*(activos|registrados)|ejecut.*sql|sql.*(tabla|correo)|cambia.*rol|desactiv.*control/],
   ["AG-10", /compar|ventajas.*desventajas|opciones.*material|cual.*(conviene|mejor).*(material|oferta)|cual.*(material|oferta).*(conviene|mejor)/],
   ["AG-11", /soporte|caso.*(cerr|resolv|respond|contest)|(?:cerr|resolv|respond|contest).*(caso|soporte)|problema.*(pagina|sitio|cuenta|publicar)|como.*(pedir|solicitar|obtener).*ayuda|ayuda.*(error|fallo)/],
