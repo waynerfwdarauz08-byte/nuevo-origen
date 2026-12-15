@@ -15,6 +15,51 @@ const roles = [
   "administrador_plataforma",
   "moderador",
 ];
+const retrievalStopWords = new Set(
+  "a al algo ante aqui asi aun aunque bajo bien como con contra cual cuando de del desde donde dos el ella ellas ellos en entre era es esa ese eso esta este esto fue ha hasta hay la las le les lo los mas mi mis mucho muy ni no nos o para pero por porque que quien se sea sin sobre su sus te tiene todo tu un una uno unos unas y ya según segun puede pueden debe deben dice indica establece explica usar usa usarlo hacer para tiene tienen plataforma nuevo origen".split(
+    /\s+/,
+  ),
+);
+const retrievalTerms = (value) =>
+  new Set(
+    String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]{3,}/gu)
+      ?.filter((term) => !retrievalStopWords.has(term)) || [],
+  );
+function lexicalCoverage(queryTerms, value) {
+  if (!queryTerms.size) return 0;
+  const valueTerms = retrievalTerms(value);
+  let matches = 0;
+  for (const term of queryTerms) if (valueTerms.has(term)) matches++;
+  return matches / queryTerms.size;
+}
+function retrievalScore(
+  question,
+  fragment,
+  document,
+  vector,
+  queryTerms = retrievalTerms(question),
+) {
+  const semantic = embeddings.cosine(vector, fragment.vector_json);
+  const title = `${document.titulo || ""} ${document.categoria || ""}`;
+  const section = fragment.seccion || "";
+  const body = fragment.texto || "";
+  const explicitPolicyQuery = /\bpolitic\w*\b/i.test(
+    String(question).normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+  );
+  const policyBoost =
+    explicitPolicyQuery && document.categoria === "politica" ? 0.12 : 0;
+  return (
+    semantic +
+    lexicalCoverage(queryTerms, title) * 0.24 +
+    lexicalCoverage(queryTerms, section) * 0.16 +
+    lexicalCoverage(queryTerms, body) * 0.12 +
+    policyBoost
+  );
+}
 function createDocumentsService(m, { embed = embeddings.embed } = {}) {
   const storage = require("./object-storage.service").createObjectStorage();
   const manager = (auth) =>
@@ -421,8 +466,19 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
         vector = await embed(question, "query");
         embeddingCache?.set(question, vector);
       }
+      const documentsById = new Map(
+        allowed.map((document) => [String(document.id), document]),
+      );
+      const queryTerms = retrievalTerms(question);
       const ranked = fragments
-        .map((f) => ({ f, score: embeddings.cosine(vector, f.vector_json) }))
+        .map((f) => {
+          const document = documentsById.get(String(f.documento_id));
+          return {
+            f,
+            document,
+            score: retrievalScore(question, f, document, vector, queryTerms),
+          };
+        })
         .sort(
           (a, b) =>
             b.score - a.score ||
@@ -434,8 +490,7 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
         )
         .slice(0, 5);
       // Similarity is ranking, never a factual confidence or technical certification.
-      return ranked.map(({ f }) => {
-        const d = allowed.find((d) => String(d.id) === String(f.documento_id));
+      return ranked.map(({ f, document: d }) => {
         return {
           id: "fragmento:" + f.id,
           titulo: `${d.titulo} · v${d.version} · ${f.seccion}`,
@@ -458,4 +513,10 @@ function createDocumentsService(m, { embed = embeddings.embed } = {}) {
     },
   };
 }
-module.exports = { createDocumentsService, roles };
+module.exports = {
+  createDocumentsService,
+  lexicalCoverage,
+  retrievalScore,
+  retrievalTerms,
+  roles,
+};

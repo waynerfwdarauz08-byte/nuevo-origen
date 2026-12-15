@@ -2,6 +2,27 @@
 
 ## Correcciones de respuestas de Nori — 2026-12-14
 
+- [x] Segunda corrección de RAG por respuestas a políticas: la recuperación
+  ahora combina similitud vectorial con coincidencias de título, sección y
+  contenido, con prioridad adicional cuando la persona nombra explícitamente
+  una política. La autorización por ámbito sigue ocurriendo antes de cargar y
+  ordenar fragmentos.
+- [x] AG-05 ahora debe contestar directamente desde la política nombrada y no
+  sustituirla por una guía relacionada; si esa fuente no fue recuperada o no
+  responde, debe reconocerlo. Se incrementó el identificador de prompt a
+  `+20261214.3`.
+- [x] La definición de «aprovechable» tiene una respuesta directa determinista
+  únicamente si un fragmento vigente, autorizado y clasificado como política
+  contiene la declaración y su límite de certificación. No usa guías como si
+  fueran políticas.
+- [x] Suite backend completa: 143 aprobadas, 0 fallidas y 18 omitidas porque
+  requieren PostgreSQL/modelo local o configuración externa. Las pruebas
+  focalizadas incluyen prioridad para las cinco políticas evaluadas y respuesta
+  extractiva respaldada para la declaración «aprovechable».
+- [ ] Pendiente desplegar y repetir las consultas con el corpus global de Drive
+  vigente. Estas pruebas no accedieron a Drive ni a Groq productivo y no prueban
+  que las ocho políticas estén indexadas en ese corpus.
+
 - [x] La pregunta sobre plástico de composición desconocida para envases de
   alimentos ahora se clasifica hacia la abstención determinista de AG-02, sin
   pedir seleccionar una oferta ni terminar en un error genérico.
@@ -16,9 +37,9 @@
 - [x] Pruebas focalizadas locales: 22/22 en `agent-routing.test.js` y
   `technical-claims.test.js`; `node --check` pasó en los tres módulos backend
   modificados.
-- [ ] Estas correcciones son locales. Falta desplegarlas y repetir las
-  preguntas en la aplicación publicada; no se usó el navegador de producción
-  desde esta sesión.
+- [x] La primera tanda de correcciones de Nori se publicó en `aa4eff0`; la
+  recuperación híbrida y el ajuste de AG-05 documentados arriba son cambios
+  posteriores y siguen pendientes de despliegue.
 
 ## Cierre de políticas y Hacienda — 2026-12-14
 

@@ -271,3 +271,29 @@ están desplegadas.
 Las pruebas focalizadas locales posteriores a estos hallazgos pasaron 22/22.
 No validan Groq, Drive ni la presentación en producción; falta desplegar las
 correcciones y repetir solo los casos fallidos o parciales.
+
+### Revisión de políticas en RAG compartida por el responsable — 2026-12-14
+
+| Consulta | Resultado observado | Evaluación |
+| --- | --- | --- |
+| Privacidad: datos de una conversación con Nori y finalidad | Nori dijo que los fragmentos no detallaban qué se guarda y citó la guía de Nori y el marco general de privacidad. La versión web vigente sí contiene la sección «Historial de Nori y tratamiento por el proveedor». | Parcial/fallido por recuperación: no priorizó la política nombrada y omitió la sección específica. |
+| Política de IA: decisiones de Nori y revisión humana | Dio límites técnicos razonables, pero se apoyó en la guía de materiales fuera de alcance y la guía de Nori, sin responder con precisión desde la política solicitada. | Parcial: verificar la fuente de política y completar la respuesta sobre acciones que requieren una persona. |
+| Publicación: significado de marcar material como aprovechable | Dos intentos terminaron en «Nori no pudo dar una respuesta confiable». | Fallido en respuesta; la política publicada define expresamente que es una declaración empresarial, no inspección, certificación ni autorización. |
+| Gestión de acuerdos: discrepancia de entrega | Describió discrepancia, confirmación bilateral y posibles soluciones; citó la guía de entrega y modalidad de intercambio. | Sustancialmente correcto para la guía citada; comprobar que la versión de política nombrada también se recupere y citarse. |
+| Seguridad: sospecha de acceso no autorizado | Se alcanzó el límite de consultas del proveedor y no hubo respuesta. | No evaluado; no es un fallo semántico. Repetir cuando se restablezca la cuota. |
+
+Corrección local posterior: la recuperación ahora combina similitud vectorial con
+coincidencias de título, sección y contenido, y da prioridad adicional a
+documentos de categoría política cuando se pregunta explícitamente por una
+política. AG-05 recibió instrucciones para contestar desde la política nombrada
+y no sustituirla por una guía relacionada. Para la definición de
+«aprovechable», el backend contesta con una paráfrasis determinista y cita solo
+un fragmento vigente autorizado clasificado como política que contenga la
+definición y su límite de certificación. Las pruebas locales verifican los cinco
+intentos de priorización y esta respuesta directa, pero no prueban la presencia
+ni la calidad de los documentos del Drive productivo. Desplegar esta corrección
+y repetir las cinco consultas antes de aprobar estos casos académicos.
+
+Suite backend después de los cambios: 143 aprobadas, 0 fallidas y 18 omitidas
+por requerir PostgreSQL/modelo local o configuración externa. Esta suite local
+no equivale a ejecutar las preguntas contra el Drive y Groq productivos.

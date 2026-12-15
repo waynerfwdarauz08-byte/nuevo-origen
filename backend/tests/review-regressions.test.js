@@ -2,6 +2,137 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID, randomBytes } = require("node:crypto");
 
+test("RAG prioriza política nombrada sobre guía general semánticamente parecida", () => {
+  const { retrievalScore } = require("../src/services/documents.service");
+  const vector = Array.from(
+    { length: require("../src/services/agents/embeddings").DIMENSIONS },
+    (_, i) => (i === 0 ? 1 : 0),
+  );
+  const question =
+    "Según la política de privacidad de Nuevo Origen, qué datos guarda la plataforma sobre una conversación con Nori y para qué los usa";
+  const policy = {
+    id: "51",
+    titulo: "Política de privacidad de Nuevo Origen",
+    categoria: "politica",
+  };
+  const broadGuide = {
+    id: "52",
+    titulo: "Marco jurídico académico para privacidad y gobierno de información",
+    categoria: "guia",
+  };
+  const policyFragment = {
+    vector_json: vector,
+    seccion: "Historial de Nori y tratamiento por el proveedor",
+    texto:
+      "El chat de Nori se asocia a la cuenta propietaria y su memoria limitada es recuperada por el backend con permisos actuales. Cuando una consulta se deriva a Groq, pueden enviarse la pregunta, el contexto necesario y fragmentos recuperados autorizados.",
+  };
+  const guideFragment = {
+    vector_json: vector,
+    seccion: "Minimización y proveedores",
+    texto:
+      "Mantener inventario de proveedores que reciban o almacenen datos y evitar enviar datos identificables cuando una respuesta genérica basta.",
+  };
+  assert.ok(
+    retrievalScore(question, policyFragment, policy, vector) >
+      retrievalScore(question, guideFragment, broadGuide, vector),
+  );
+});
+
+test("RAG prioriza la definición expresa de aprovechable para una pregunta de publicación", () => {
+  const { retrievalScore } = require("../src/services/documents.service");
+  const vector = Array.from(
+    { length: require("../src/services/agents/embeddings").DIMENSIONS },
+    (_, i) => (i === 0 ? 1 : 0),
+  );
+  const question =
+    "Según la política de publicación de materiales, qué significa que una empresa marque un material como aprovechable";
+  const policy = {
+    id: "61",
+    titulo: "Política de publicación de materiales",
+    categoria: "politica",
+  };
+  const relatedGuide = {
+    id: "62",
+    titulo: "Materiales fuera de alcance y escalamiento",
+    categoria: "guia",
+  };
+  const definition = {
+    vector_json: vector,
+    seccion: "Declaración de aprovechabilidad",
+    texto:
+      "Aprovechable expresa la declaración y finalidad de la publicación; no significa inspección, certificación o autorización de Nuevo Origen.",
+  };
+  const related = {
+    vector_json: vector,
+    seccion: "Materiales restringidos",
+    texto:
+      "La plataforma limita la publicación de materiales fuera de su alcance y puede solicitar aclaraciones.",
+  };
+  assert.ok(
+    retrievalScore(question, definition, policy, vector) >
+      retrievalScore(question, related, relatedGuide, vector),
+  );
+});
+
+test("RAG prioriza políticas de IA, acuerdos y seguridad cuando se nombran", () => {
+  const { retrievalScore } = require("../src/services/documents.service");
+  const vector = Array.from(
+    { length: require("../src/services/agents/embeddings").DIMENSIONS },
+    (_, i) => (i === 0 ? 1 : 0),
+  );
+  const cases = [
+    {
+      question:
+        "Según la política de inteligencia artificial, qué decisiones de Nori requieren una persona",
+      title: "Política de inteligencia artificial",
+      section: "Límites de decisión y revisión humana",
+      evidence: "Nori no acepta acuerdos ni publica ofertas por su cuenta.",
+      broadTitle: "Guía de Nori, agentes de IA y documentos RAG",
+      broadSection: "Agentes",
+      broadText: "Nori es la interfaz conversacional de la plataforma.",
+    },
+    {
+      question:
+        "Según la política de gestión de acuerdos, qué pasa si las empresas discrepan sobre una entrega",
+      title: "Política de gestión de acuerdos",
+      section: "Discrepancias de entrega",
+      evidence: "La discrepancia queda pendiente hasta que las partes acuerden una solución.",
+      broadTitle: "Guía operativa global",
+      broadSection: "Entrega",
+      broadText: "Las entregas se coordinan entre empresas.",
+    },
+    {
+      question:
+        "Según la política de seguridad, qué hacer si sospecho que alguien accedió a mi cuenta",
+      title: "Política de seguridad",
+      section: "Acceso no autorizado a una cuenta",
+      evidence: "La persona debe cerrar sesiones disponibles y notificar al canal de soporte.",
+      broadTitle: "Marco jurídico y privacidad",
+      broadSection: "Seguridad organizativa",
+      broadText: "Se aplican controles de acceso por función y empresa.",
+    },
+  ];
+  for (const item of cases) {
+    const policy = { titulo: item.title, categoria: "politica" };
+    const broad = { titulo: item.broadTitle, categoria: "guia" };
+    const exactFragment = {
+      vector_json: vector,
+      seccion: item.section,
+      texto: item.evidence,
+    };
+    const broadFragment = {
+      vector_json: vector,
+      seccion: item.broadSection,
+      texto: item.broadText,
+    };
+    assert.ok(
+      retrievalScore(item.question, exactFragment, policy, vector) >
+        retrievalScore(item.question, broadFragment, broad, vector),
+      item.question,
+    );
+  }
+});
+
 test("RAG reutiliza solo el vector de consulta y revalida documentos antes de recuperarlos", async () => {
   const {
     createDocumentsService,
@@ -75,7 +206,7 @@ test("RAG reutiliza solo el vector de consulta y revalida documentos antes de re
   const cache = new Map();
   const first = await service.retrieve(
     auth,
-    "Pregunta ficticia",
+    "Pregunta desconocida",
     undefined,
     cache,
   );
@@ -87,11 +218,11 @@ test("RAG reutiliza solo el vector de consulta y revalida documentos antes de re
     first.map((s) => s.id),
     ["fragmento:9007199254740992", "fragmento:9007199254740993"],
   );
-  await service.retrieve(auth, "Pregunta ficticia", undefined, cache);
+  await service.retrieve(auth, "Pregunta desconocida", undefined, cache);
   assert.equal(calls, 1);
   active = false;
   await assert.rejects(
-    service.retrieve(auth, "Pregunta ficticia", undefined, cache),
+    service.retrieve(auth, "Pregunta desconocida", undefined, cache),
     { code: "AI_CORPUS_EMPTY" },
   );
   assert.equal(calls, 1);

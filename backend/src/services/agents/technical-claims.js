@@ -95,10 +95,42 @@ function unsupportedMaterialUseReply(question, sources) {
     ],
   };
 }
+function publishedMaterialDeclarationReply(question, sources) {
+  const normalizedQuestion = normalize(question);
+  if (
+    !/\baprovechable\b/.test(normalizedQuestion) ||
+    !/\b(significa|significar|representa|representar|implica|implicar)\b/.test(
+      normalizedQuestion,
+    )
+  )
+    return null;
+  const source = sources.find((candidate) => {
+    if (
+      !candidate.id.startsWith("fragmento:") ||
+      candidate.categoria !== "politica"
+    )
+      return false;
+    const text = normalize(candidate.datos?.texto || "");
+    return (
+      /aprovechable.{0,100}declaracion/.test(text) &&
+      /no significa.{0,140}(inspeccion|certificacion|autorizacion)/.test(text)
+    );
+  });
+  if (!source) return null;
+  return {
+    respuesta:
+      "La política define «aprovechable» como una declaración de la empresa y la finalidad de su publicación. Aclara que eso no significa que Nuevo Origen haya inspeccionado, certificado o autorizado el material.",
+    fuentes: [source.id],
+    limitaciones: [
+      "La declaración publicada no es una inspección ni una certificación técnica del material.",
+    ],
+  };
+}
 module.exports = {
   valid,
   validMaterialRecommendations,
   isMaterialUseQuestion,
   hasExplicitMaterialUseEvidence,
   unsupportedMaterialUseReply,
+  publishedMaterialDeclarationReply,
 };

@@ -6,6 +6,7 @@ const {
   isMaterialUseQuestion,
   hasExplicitMaterialUseEvidence,
   unsupportedMaterialUseReply,
+  publishedMaterialDeclarationReply,
 } = require("../src/services/agents/technical-claims");
 const sources = [
   {
@@ -127,4 +128,32 @@ test("RAG does not turn commercial offer modes into a material-use recommendatio
   assert.equal(unsupportedMaterialUseReply(question, [
     { id: "fragmento:92", datos: { texto: "El cartón limpio puede reutilizarse para embalaje." } },
   ]), null);
+});
+
+test("la política de publicación responde de forma directa y solo con evidencia textual", () => {
+  const question =
+    "Según la política de publicación de materiales, ¿qué significa que una empresa marque un material como aprovechable?";
+  const exactSource = {
+    id: "fragmento:71",
+    categoria: "politica",
+    datos: {
+      texto:
+        "Aprovechable expresa la declaración y finalidad de la publicación; no significa inspección, certificación o autorización de Nuevo Origen.",
+    },
+  };
+  const reply = publishedMaterialDeclarationReply(question, [exactSource]);
+  assert.ok(reply);
+  assert.match(reply.respuesta, /declaración de la empresa/);
+  assert.match(reply.respuesta, /no significa que Nuevo Origen haya inspeccionado/);
+  assert.deepEqual(reply.fuentes, ["fragmento:71"]);
+  assert.equal(
+    publishedMaterialDeclarationReply(question, [
+      {
+        id: "fragmento:72",
+        categoria: "guia",
+        datos: { texto: "Las empresas pueden publicar materiales sobrantes." },
+      },
+    ]),
+    null,
+  );
 });
