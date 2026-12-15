@@ -2543,3 +2543,10 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - La actividad mensual usa nombres cortos de mes y cifras legibles; en pantallas estrechas se organiza en tres columnas.
 - `frontend/npm run build`: compilacion correcta. `git diff --check`: sin errores de espacios.
 - Pendiente comprobar visualmente en navegador a 360, 768 y 1440 px, en modo claro/oscuro y con teclado. No se afirma una revision manual de navegador.
+
+## Diálogo de accesibilidad — corrección 2026-12-14
+
+- [x] Al abrir, el panel vuelve al inicio para mantener visibles el título y el botón de cierre.
+- [x] El encabezado permanece visible al desplazar el contenido; se puede cerrar con el botón, Escape o clic en el fondo.
+- [x] `frontend/npm run build`: compilación correcta.
+- [ ] Confirmar manualmente el cierre en navegador móvil y escritorio después del despliegue.

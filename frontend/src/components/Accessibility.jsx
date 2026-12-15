@@ -82,8 +82,11 @@ export default function Accessibility() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {
+          const panel = dialog.current;
+          if (!panel) return;
+          if (!panel.open) panel.showModal();
+          panel.scrollTop = 0;
           setOpen(true);
-          dialog.current.showModal();
         }}
       >
         <svg
@@ -101,6 +104,9 @@ export default function Accessibility() {
         ref={dialog}
         className="utility-dialog accessibility-dialog"
         aria-labelledby="accessibility-title"
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
         onClose={() => {
           setOpen(false);
           trigger.current?.focus();
@@ -108,7 +114,7 @@ export default function Accessibility() {
       >
         <div className="utility-dialog__heading">
           <h2 id="accessibility-title">{uiText("Accesibilidad")}</h2>
-          <button onClick={() => dialog.current.close()}>
+          <button type="button" onClick={() => dialog.current?.close()}>
             {uiText("Cerrar")}
           </button>
         </div>

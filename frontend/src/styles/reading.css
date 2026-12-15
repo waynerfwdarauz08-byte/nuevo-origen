@@ -78,7 +78,7 @@
 }
 .accessibility-dialog .utility-dialog__heading {
   position: sticky;
-  top: -24px;
+  top: 0;
   z-index: 1;
   padding-block: 12px;
   background: var(--warm);
@@ -240,7 +240,7 @@
     flex-basis: 100%;
   }
   .accessibility-dialog .utility-dialog__heading {
-    top: -18px;
+    top: 0;
   }
   .accessibility-group {
     padding: 12px;
