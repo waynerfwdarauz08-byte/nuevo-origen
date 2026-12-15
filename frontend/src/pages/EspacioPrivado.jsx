@@ -3,7 +3,6 @@ import { uiText } from "../services/i18n.js";
 import { useEffect, useState } from "react";
 import { useSession } from "../components/SessionProvider";
 import { api } from "../services/identity";
-import { Link } from "react-router-dom";
 import { roleLabel } from "../services/presentation";
 import GoogleAccount from "../components/GoogleAccount";
 export default function EspacioPrivado() {
@@ -75,66 +74,24 @@ export default function EspacioPrivado() {
     }
   }
   return (
-    <section className="section identity-page identity-page--wide">
+    <section className="section identity-page identity-page--wide profile-page">
       <h1>
         {session.empresa
           ? uiText("Tu espacio empresarial")
           : uiText("Tu cuenta de plataforma")}
       </h1>
-      {!session.empresa && (
-        <p className="material-actions"><Link className="button secondary" to="/mi-espacio/mapa">{uiText("Mapa de empresas")}</Link>{session.roles.includes("administrador_plataforma") && session.permisos.includes("plataforma.configurar") && <Link className="button secondary" to="/mi-espacio/estadisticas">{uiText("Estadísticas")}</Link>}</p>
-      )}
-      {session.permisos.includes("materiales.leer") && (
-        <nav
-          className="material-actions"
-          aria-label={uiText("Materiales de mi empresa")}
-        >
-          <Link className="button" to="/mi-espacio/ofertas">
-            {uiText("Mis ofertas")}
-          </Link>
-          <Link className="button secondary" to="/mi-espacio/necesidades">
-            {uiText("Mis necesidades")}
-          </Link>
-          {session.permisos.some((permission) => ["indicadores.operativos", "reportes.exportar"].includes(permission)) && <Link className="button secondary" to="/mi-espacio/estadisticas">{uiText("Estadísticas")}</Link>}
-          <Link to="/catalogo">{uiText("Cat\xE1logo p\xFAblico")}</Link>
-        </nav>
-      )}
-      {session.roles.includes("administrador_plataforma") &&
-        session.permisos.includes("categorias.gestionar") && (
-          <p>
-            <Link className="button" to="/mi-espacio/catalogos">
-              {uiText("Administrar categor\xEDas, unidades y propiedades")}
-            </Link>
-          </p>
-        )}
-      {session.roles.includes("administrador_empresa") &&
-        session.permisos.includes("equipo.gestionar") && (
-          <p>
-            <Link className="button" to="/mi-espacio/equipo">
-              {uiText("Gestionar equipo")}
-            </Link>
-          </p>
-        )}
-      <p>
-        {uiText("Sesi\xF3n de") + " "}
-        <strong>{session.usuario.nombre}</strong> ·{" "}
-        <strong>{session.empresa?.nombre}</strong>
-      </p>
-      <p className="presentation-note">
-        {uiText("Tus funciones:") + " "}
-        {session.roles.map(roleLabel).join(", ")}.
-      </p>
-      <GoogleAccount key={session.usuario.id} />
-      <details className="presentation-note">
-        <summary>{uiText("Detalles de acceso")}</summary>
-        <p>
-          {uiText("Tu sesi\xF3n vence el")}{" "}
-          {new Date(session.vence_en).toLocaleString(dateLocale(), {
-            timeZone: "America/Costa_Rica",
-          })}{" "}
-          {uiText("(Costa Rica).")}
-        </p>
-      </details>
+      <div className="profile-overview">
+        <div className="identity-card profile-session">
+          <p className="eyebrow">{uiText("Sesi\xF3n activa")}</p>
+          <p><strong>{session.usuario.nombre}</strong>{session.empresa ? <> {"\u00b7 "}<strong>{session.empresa.nombre}</strong></> : null}</p>
+          <p className="presentation-note">{uiText("Tus funciones:")} {session.roles.map(roleLabel).join(", ")}.</p>
+          <details className="profile-access-details">
+            <summary>{uiText("Detalles de acceso")}</summary>
+            <p>{uiText("Tu sesi\xF3n vence el")} {new Date(session.vence_en).toLocaleString(dateLocale(), { timeZone: "America/Costa_Rica" })} {uiText("(Costa Rica).")}</p>
+          </details>
+        </div>
+        <GoogleAccount key={session.usuario.id} />
+      </div>
       {error && (
         <div role="alert">
           <p>{uiText(error)}</p>

@@ -2509,3 +2509,14 @@ continúan sujetos a revisión. No se hizo commit/push en esta actualización.
 - La pregunta sobre plástico desconocido para envases alimentarios se desvió al selector de ofertas y no entregó una abstención de seguridad. La corrección local devuelve una abstención sin recomendar uso ni inventar pruebas; la variante exacta del caso quedó cubierta por prueba.
 - Se ampliaron las pruebas locales de orientación general, ingreso de materiales y abstención de seguridad. `node --test tests/agent-routing.test.js tests/orchestrator.test.js`: 65/65 aprobadas. La comprobación encontró y corrigió una variante con texto adicional en la pregunta general.
 - Estas correcciones locales todavía no están desplegadas, por lo que las observaciones de Vercel corresponden al código publicado. La matriz académica de 40 casos sigue incompleta y no se declara aprobada por estas pruebas enfocadas.
+
+## Ajuste visual de módulos empresariales — 2026-12-14
+
+- [x] Quitados del perfil los accesos repetidos a ofertas, necesidades, estadísticas y catálogo; la navegación queda en el menú lateral.
+- [x] Reordenado el menú privado: estadísticas primero cuando el permiso aplica y perfil/cuenta al final.
+- [x] Ampliado el espacio de trabajo y distribuido en columnas el perfil, los datos empresariales y varios formularios/listados; se añadieron ajustes de móvil y modo oscuro.
+- [x] Unificado el estilo de enlaces de retorno y accesos a políticas; mejoradas las tarjetas y la estructura de mensajes, soporte, documentos, equipo, solicitudes y derechos.
+- [x] Mejoradas las estadísticas con comparaciones por estado, volumen, actividad mensual y operaciones persistidas; los indicadores explican las etapas actuales sin presentarlas como historial.
+- [x] Corregido el apilado móvil de Soporte y Privacidad y derechos; ajustado el contraste de las gráficas en tema oscuro y el formato numérico al idioma activo.
+- [x] `frontend/npm run build`: compilación de Vite completada correctamente.
+- [ ] Revisión visual manual pendiente en sesiones reales, modo oscuro y anchos de 360, 768 y 1440 px; esta compilación no demuestra que todos los recorridos visuales estén correctos.

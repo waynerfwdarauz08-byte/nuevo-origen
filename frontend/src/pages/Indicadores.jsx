@@ -8,6 +8,39 @@ const today = () =>
   new Date().toLocaleDateString("en-CA", {
     timeZone: "America/Costa_Rica",
   });
+const funnelLabels = {
+  solicitudes: "Solicitudes propias y recibidas",
+  aceptadas: "Solicitudes con acuerdo creado",
+  entregadas: "Acuerdos con entrega registrada",
+  aprovechadas: "Acuerdos con uso confirmado",
+  cerradas_sin_acuerdo: "Solicitudes cerradas sin acuerdo",
+};
+
+function CurrentStagesChart({ counts }) {
+  const rows = Object.entries(counts || {});
+  const max = Math.max(1, ...rows.map(([, value]) => Number(value) || 0));
+  return (
+    <section className="indicators-stages" aria-labelledby="stages-title">
+      <div>
+        <p className="eyebrow">{uiText("ESTADO ACTUAL")}</p>
+        <h2 id="stages-title">{uiText("Seguimiento de solicitudes")}</h2>
+        <p>{uiText("Conteos actuales por etapa. No son un historial de eventos ni una predicción de cierre.")}</p>
+      </div>
+      <div className="indicators-stage-list">
+        {rows.map(([key, value]) => (
+          <div className="indicators-stage" key={key}>
+            <span>{uiText(funnelLabels[key] || key.replaceAll("_", " "))}</span>
+            <div className="statistics-bar-track" aria-hidden="true">
+              <i style={{ width: `${((Number(value) || 0) / max) * 100}%` }} />
+            </div>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Indicadores() {
   const { session } = useSession(),
     [period, setPeriod] = useState(() => ({
@@ -75,9 +108,12 @@ export default function Indicadores() {
     }
   }
   return (
-    <section className="section materials-page">
+    <section className="section materials-page indicators-page">
       <Link to="/mi-espacio">{uiText("Volver a mi espacio")}</Link>
-      <h1>{uiText("Indicadores y seguimiento")}</h1>
+      <header className="indicators-header">
+        <div><p className="eyebrow">{uiText("USO CONFIRMADO")}</p><h1>{uiText("Indicadores y seguimiento")}</h1></div>
+        <p>{uiText("Este informe resume los materiales que ambas empresas confirmaron como aprovechados y el avance de las solicitudes de tu empresa.")}</p>
+      </header>
       {!allowed ? (
         <p role="alert">
           {uiText("Tu funci\xF3n no permite consultar indicadores.")}
@@ -128,7 +164,12 @@ export default function Indicadores() {
             </p>
           ) : (
             <>
-              <p>{data.criterio}</p>
+              <p className="statistics-criterion">{uiText(data.criterio)}</p>
+              <div className="statistics-cards indicators-summary">
+                <article className="statistics-card"><span>{uiText("Entregas con uso confirmado")}</span><strong>{data.entregas_con_uso_confirmado}</strong></article>
+                <article className="statistics-card"><span>{uiText("Acuerdos con uso confirmado")}</span><strong>{data.acuerdos_con_uso_confirmado}</strong></article>
+                <article className="statistics-card"><span>{uiText("Grupos de material y unidad")}</span><strong>{data.grupos.length}</strong></article>
+              </div>
               <p>
                 {data.entregas_con_uso_confirmado}
                 {" " + uiText("entregas y")} {data.acuerdos_con_uso_confirmado}
@@ -212,16 +253,8 @@ export default function Indicadores() {
                   </div>
                 </section>
               )}
-              <h2>{uiText("Seguimiento por etapas")}</h2>
-              <p>{funnel.criterio}</p>
-              <div className="team-grid">
-                {Object.entries(funnel.conteos).map(([name, value]) => (
-                  <article className="team-card" key={name}>
-                    <h3>{name.replaceAll("_", " ")}</h3>
-                    <p>{value}</p>
-                  </article>
-                ))}
-              </div>
+              <CurrentStagesChart counts={funnel.conteos} />
+              <p className="statistics-criterion">{uiText(funnel.criterio)}</p>
               <p>
                 {uiText("Conversi\xF3n solicitud \u2192 acuerdo:")}{" "}
                 {funnel.conversion_solicitud_acuerdo_pct === null

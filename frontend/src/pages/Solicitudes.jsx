@@ -278,7 +278,7 @@ export function SolicitudDetalle() {
   const open = data && ["enviada", "en_negociacion"].includes(data.estado),
     proponent = data?.proponente_empresa_id === session.empresa?.id;
   return (
-    <section className="section materials-page">
+    <section className="section materials-page request-detail-page">
       <Link to="/mi-espacio/solicitudes">{uiText("Volver a solicitudes")}</Link>
       <h1>
         {uiText("Solicitud #")}

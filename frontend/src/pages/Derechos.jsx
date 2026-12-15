@@ -268,7 +268,7 @@ export default function Derechos() {
     if (result) { setDeleteDone(true); window.dispatchEvent(new Event("session-ended")); }
   }
   return (
-    <section className="section">
+    <section className="section identity-page identity-page--wide rights-page">
       <h1>{uiText("Privacidad y derechos")}</h1>
       <p className="draft-notice">
         {uiText(

@@ -2,14 +2,20 @@ import { uiText } from "../services/i18n.js";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { useSession } from "./SessionProvider";
+
 export default function PrivateNav() {
   const [expanded, setExpanded] = useState(false);
-  const { session } = useSession(),
-    has = (p) => session.permisos.includes(p),
-    company = Boolean(session.empresa);
+  const { session } = useSession();
+  const has = (permission) => session.permisos.includes(permission);
+  const company = Boolean(session.empresa);
+  const canSeeStats =
+    has("indicadores.operativos") ||
+    has("reportes.exportar") ||
+    (session.roles.includes("administrador_plataforma") && has("plataforma.configurar"));
+
+  // Order the workspace by task and leave profile settings last.
   const links = [
-    ["/mi-espacio", company ? "Mi perfil y empresa" : "Mi cuenta", true],
-    ["/mi-espacio/mapa", "Mapa de empresas"],
+    ...(canSeeStats ? [["/mi-espacio/estadisticas", "Estad\u00edsticas"]] : []),
     ...(company && has("materiales.leer")
       ? [
           ["/mi-espacio/ofertas", "Ofertas"],
@@ -22,24 +28,21 @@ export default function PrivateNav() {
           ["/mi-espacio/mensajes", "Mensajes"],
         ]
       : []),
-    ...(has("indicadores.operativos") || has("reportes.exportar")
-      ? [["/mi-espacio/estadisticas", "Estadísticas"], ["/mi-espacio/indicadores", "Indicadores"]]
+    ...(company && canSeeStats
+      ? [["/mi-espacio/indicadores", "Indicadores"]]
       : []),
-    ...(!company && session.roles.includes("administrador_plataforma") && has("plataforma.configurar")
-      ? [["/mi-espacio/estadisticas", "Estadísticas"]] : []),
+    ["/mi-espacio/mapa", "Mapa de empresas"],
     ...(has("equipo.gestionar") ? [["/mi-espacio/equipo", "Equipo"]] : []),
     ...(has("categorias.gestionar")
-      ? [["/mi-espacio/catalogos", "Catálogos"]]
+      ? [["/mi-espacio/catalogos", "Cat\u00e1logos"]]
       : []),
     ...(has("incidencias.supervisar") || has("incidencias.resolver_caso")
-      ? [["/mi-espacio/incidencias", "Casos y moderación"]]
+      ? [["/mi-espacio/incidencias", "Casos y moderaci\u00f3n"]]
       : []),
     ...(has("roles_globales.gestionar")
       ? [["/mi-espacio/plataforma", "Plataforma"]]
       : []),
-    ...(!company &&
-    session.roles.includes("administrador_plataforma") &&
-    has("plataforma.configurar")
+    ...(!company && session.roles.includes("administrador_plataforma") && has("plataforma.configurar")
       ? [["/mi-espacio/avisos-plataforma", "Avisos generales"]]
       : []),
     ...(company || has("plataforma.configurar")
@@ -59,7 +62,9 @@ export default function PrivateNav() {
       ? [["/mi-espacio/ia/supervision", "Actividad de Nori"]]
       : []),
     ["/mi-espacio/derechos", "Privacidad y derechos"],
+    ["/mi-espacio", company ? "Mi perfil y empresa" : "Mi cuenta", true],
   ];
+
   return (
     <div className="workspace-navigation">
       <button
@@ -67,10 +72,9 @@ export default function PrivateNav() {
         className="workspace-sections-toggle"
         aria-expanded={expanded}
         aria-controls="workspace-sections"
-        onClick={() => setExpanded((v) => !v)}
+        onClick={() => setExpanded((value) => !value)}
       >
-        {uiText("Secciones de mi espacio")}{" "}
-        <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        {uiText("Secciones de mi espacio")} <span aria-hidden="true">{expanded ? "\u2212" : "+"}</span>
       </button>
       <nav
         id="workspace-sections"
